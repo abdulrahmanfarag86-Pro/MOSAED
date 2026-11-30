@@ -1523,7 +1523,9 @@ function openData(){var old=document.getElementById('mp-dn');if(old){old.remove(
  var bt=document.createElement('div');bt.className='mp-dn-b';
  var sv=document.createElement('button');sv.type='button';sv.className='mp-langbtn';sv.textContent=en?'Save':'حفظ';sv.onclick=function(){var n={};ins.forEach(function(i){var v=i.value.trim();if(v)n[i.getAttribute('data-k')]=v});try{localStorage.setItem('attapp:en.v1',JSON.stringify(n))}catch(e){}cache={};w.remove();setTimeout(apply,30)};
  var cb=document.createElement('button');cb.type='button';cb.className='mp-langbtn';cb.textContent=en?'Close':'إغلاق';cb.onclick=function(){w.remove()};bt.appendChild(sv);bt.appendChild(cb);w.appendChild(bt);document.body.appendChild(w)}
-function bar(){var b=document.getElementById('mp-bar');if(!b)return;var r=b.querySelector('.mp-bar-r');if(!r||b.querySelector('#mp-lang'))return;var x=document.createElement('button');x.id='mp-lang';x.type='button';x.className='mp-langbtn';x.setAttribute('data-lang',lang());x.textContent=lang()==='en'?'العربية':'English';x.onclick=function(){window.__langSwitch(lang()==='en'?'ar':'en')};r.insertBefore(x,r.firstChild);var y=document.createElement('button');y.id='mp-dnb';y.type='button';y.className='mp-langbtn';y.textContent=lang()==='en'?'Data names':'أسماء البيانات';y.onclick=openData;r.insertBefore(y,x.nextSibling)}
+function bar(){var b=document.getElementById('mp-bar');if(!b)return;var r=b.querySelector('.mp-bar-r');if(!r||b.querySelector('#mp-lang'))return;var x=document.createElement('button');x.id='mp-lang';x.type='button';x.className='mp-langbtn';x.setAttribute('data-lang',lang());x.textContent=lang()==='en'?'العربية':'English';x.onclick=function(){window.__langSwitch(lang()==='en'?'ar':'en')};r.insertBefore(x,r.firstChild);}
+function dnCard(){var g=document.getElementById('set-cards');if(!g)return;var l=lang(),x=document.getElementById('mp-dncard');if(x&&x.getAttribute('data-l')===l)return;if(x)x.remove();x=document.createElement('button');x.id='mp-dncard';x.type='button';x.className='att-btn set-card';x.setAttribute('data-l',l);x.onclick=openData;var ic={innerHTML:'<svg viewBox="0 0 24 24" class=\"gi\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d="M4 6h9M8.5 4v2M6 6c.6 3 2.6 5.4 5.5 7M12 6c-.6 3-3 5.8-7 7.5M13 20l4-9 4 9M14.5 17h5"/></svg>'};x.innerHTML='<span class="set-ic">'+(ic?ic.innerHTML:'')+'</span><span class="set-tx"><b>'+(l==='en'?'Data names':'أسماء البيانات')+'</b><small>'+(l==='en'?'English names for clinics, job titles, categories and finance items':'الأسماء الإنجليزية للعيادات والمسميات والفئات وبنود المالية')+'</small></span>';g.appendChild(x)}
+setInterval(dnCard,700);
 window.__langSwitch=function(l){
  if(window.__setLang){window.__setLang(l)}else{try{var c=JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}');c.lang=l;localStorage.setItem('attapp:cfg.v2',JSON.stringify(c))}catch(e){}}
  var x=document.getElementById('mp-lang');if(x){x.setAttribute('data-lang',l);x.textContent=l==='en'?'العربية':'English'}
@@ -1563,7 +1565,7 @@ var D={ar:{short:'مساعد الحضور',title:'مساعد الحضور وال
  claimed:'مفعّل',waiting:'بانتظار تسجيله',nocl:'بدون عيادة',noemails:'لا يوجد موظفون.',
  s4:'4) استيراد الحضور من تسجيل الحضور',month:'الشهر',preview:'معاينة',impclean:'استيراد السليم فقط',impall:'استيراد الكل (بما فيه ما يحتاج مراجعة)',
  pv:function(a){return 'جاهز: '+a.ok+' · يحتاج مراجعة: '+a.rev+' · موجود مسبقًا (تخطي): '+a.skip+' · شهر مقفل: '+a.closed+' · غير مربوط: '+a.unk},
- imported:function(n){return 'تمت إضافة '+n+' سجل حضور'},aion:'الاستيراد التلقائي: مفعّل',aioff:'الاستيراد التلقائي: متوقف',aihint:'يضيف تسجيلات الحضور السليمة تلقائيًا إلى الشهر الحالي المفتوح. ما يحتاج مراجعة والأشهر المقفلة تبقى في المعاينة.',aitoast:function(n){return 'تم استيراد حضور '+n+' تلقائيًا'},aireload:'تحديث الآن',pqt:'طلبات الحضور المعلقة',pqe:'لا توجد طلبات معلقة',pqh:'عند إيقاف الاستيراد التلقائي يظهر كل تسجيل حضور هنا: اعتماد يضيفه حاضرًا، ورفض يحسبه غياب. الإشعار داخل التطبيق فقط (شارة على زر السحابة)، وليس إشعار هاتف.',ap:'اعتماد',rj:'رفض (غياب)',apall:'اعتماد الكل',pqrev:'يحتاج مراجعة',pqlate:function(n){return 'متأخر '+n+' د'},pqlog:function(a,r){return 'اعتماد حضور من السحابة: '+a+' ، رفض (غياب): '+r},nodata:'لا توجد بيانات',saved:'تم الحفظ',
+ imported:function(n){return 'تمت إضافة '+n+' سجل حضور'},aion:'الاستيراد التلقائي: مفعّل',aioff:'الاستيراد التلقائي: متوقف',aihint:'يضيف تسجيلات الحضور السليمة تلقائيًا إلى الشهر الحالي المفتوح. ما يحتاج مراجعة والأشهر المقفلة تبقى في المعاينة.',aitoast:function(n){return 'تم استيراد حضور '+n+' تلقائيًا'},aireload:'تحديث الآن',cpa:'العنوان',cpna:'لم يُسجَّل عنوان. أضفه من الإعدادات > إعدادات العيادات.',cpd:'تفاصيل العيادة',cpdays:'أيام العمل',cphours:'ساعات العمل اليومية',cpsh:'الورديات',cphol:'الإجازات الرسمية',cpgps:'موقع الحضور (GPS)',cpnogps:'غير محدد',cprad:'النطاق',cpm:'متر',cpst:'الحالة',cpact:'نشطة',cpina:'متوقفة',cpemp:'الموظفون المسجلون في العيادة',cpnoe:'لا يوجد موظفون مسجلون',cpmore:function(n){return '+'+n},cpall:'كل العيادات',cpclose:'إغلاق',cpmap:'فتح الموقع على الخريطة',cptoday:'اليوم',cpnone:'لم يسجل',cpdn:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],cpcnt:function(n){return n+' موظف'},cpin:'حاضر',cplate:'متأخر',cardt:'السحابة والمزامنة',cardd:'الحساب، المزامنة، العيادات، الموظفون، الاستيراد التلقائي وطلبات الحضور',pqt:'طلبات الحضور المعلقة',pqe:'لا توجد طلبات معلقة',pqh:'عند إيقاف الاستيراد التلقائي يظهر كل تسجيل حضور هنا: اعتماد يضيفه حاضرًا، ورفض يحسبه غياب. الإشعار داخل التطبيق فقط (شارة حمراء على الإعدادات)، وليس إشعار هاتف.',ap:'اعتماد',rj:'رفض (غياب)',apall:'اعتماد الكل',pqrev:'يحتاج مراجعة',pqlate:function(n){return 'متأخر '+n+' د'},pqlog:function(a,r){return 'اعتماد حضور من السحابة: '+a+' ، رفض (غياب): '+r},nodata:'لا توجد بيانات',saved:'تم الحفظ',
  cnt:function(n){return n+' موظف'},stp:'حاضر',stl:'متأخر',stn:'لم يسجل بعد',stu:'غير مربوط',stlate:function(n){return 'متأخر '+n+' د'},stout:'انصرف',today2:'اليوم',addt:'إضافة موظف',fname:'الاسم بالعربية',fnameen:'الاسم بالإنجليزية (اختياري)',fjob:'المسمى الوظيفي',fclinic:'العيادة',fshift:'الوردية',fstart:'تاريخ بداية العمل',fsal:'الراتب الشهري',flate:'خصم التأخير لهذا الموظف',addb:'إضافة الموظف',needname:'اكتب اسم الموظف.',needclinic:'أضف عيادة أولًا من الإعدادات.',added:'تمت إضافة الموظف',emplist:'الموظفون'},
 en:{short:'Mosaed',title:'Mosaed Payroll & Attendance',sub:'One system: payroll and attendance check-in',login:'Sign in',signup:'New account',email:'Email',pass:'Password (min 6 characters)',
  es:'Email sign-up is disabled in Supabase (Email provider).',confirm:'Check your email to confirm, then sign in.',loading:'Loading...',
@@ -1585,7 +1587,7 @@ en:{short:'Mosaed',title:'Mosaed Payroll & Attendance',sub:'One system: payroll 
  claimed:'Active',waiting:'Waiting for sign-up',nocl:'No clinic',noemails:'No employees.',
  s4:'4) Import attendance from check-in',month:'Month',preview:'Preview',impclean:'Import clean only',impall:'Import all (including needs review)',
  pv:function(a){return 'Ready: '+a.ok+' · Needs review: '+a.rev+' · Already there (skipped): '+a.skip+' · Closed month: '+a.closed+' · Not linked: '+a.unk},
- imported:function(n){return n+' attendance record(s) added'},aion:'Auto-import: ON',aioff:'Auto-import: OFF',aihint:'Adds clean check-ins to the open current month automatically. Records needing review and closed months stay in the preview.',aitoast:function(n){return n+' check-in(s) imported automatically'},aireload:'Refresh now',pqt:'Pending check-ins',pqe:'No pending requests',pqh:'With auto-import off, every check-in appears here: Approve adds it as present, Reject counts it as absent. Notification is in-app only (a badge on the Cloud button), not a phone push.',ap:'Approve',rj:'Reject (absent)',apall:'Approve all',pqrev:'Needs review',pqlate:function(n){return 'Late '+n+' min'},pqlog:function(a,r){return 'Cloud check-ins approved: '+a+', rejected (absent): '+r},nodata:'No data',saved:'Saved',
+ imported:function(n){return n+' attendance record(s) added'},aion:'Auto-import: ON',aioff:'Auto-import: OFF',aihint:'Adds clean check-ins to the open current month automatically. Records needing review and closed months stay in the preview.',aitoast:function(n){return n+' check-in(s) imported automatically'},aireload:'Refresh now',cpa:'Address',cpna:'No address saved. Add it in Settings > Clinic settings.',cpd:'Clinic details',cpdays:'Working days',cphours:'Daily hours',cpsh:'Shifts',cphol:'Public holidays',cpgps:'Check-in location (GPS)',cpnogps:'Not set',cprad:'Radius',cpm:'m',cpst:'Status',cpact:'Active',cpina:'Inactive',cpemp:'Employees registered here',cpnoe:'No employees registered',cpmore:function(n){return '+'+n},cpall:'All clinics',cpclose:'Close',cpmap:'Open location on map',cptoday:'Today',cpnone:'Not in yet',cpdn:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],cpcnt:function(n){return n+' employee(s)'},cpin:'Present',cplate:'Late',cardt:'Cloud & sync',cardd:'Account, sync, clinics, employees, auto-import and check-in approvals',pqt:'Pending check-ins',pqe:'No pending requests',pqh:'With auto-import off, every check-in appears here: Approve adds it as present, Reject counts it as absent. Notification is in-app only (a red badge on Settings), not a phone push.',ap:'Approve',rj:'Reject (absent)',apall:'Approve all',pqrev:'Needs review',pqlate:function(n){return 'Late '+n+' min'},pqlog:function(a,r){return 'Cloud check-ins approved: '+a+', rejected (absent): '+r},nodata:'No data',saved:'Saved',
  cnt:function(n){return n+' employee(s)'},stp:'Present',stl:'Late',stn:'Not in yet',stu:'Not linked',stlate:function(n){return 'Late '+n+' min'},stout:'Left',today2:'Today',addt:'Add employee',fname:'Name in Arabic',fnameen:'Name in English (optional)',fjob:'Job title',fclinic:'Clinic',fshift:'Shift',fstart:'Start date',fsal:'Monthly salary',flate:'Lateness deduction for this employee',addb:'Add employee',needname:'Enter the employee name.',needclinic:'Add a clinic first in Settings.',added:'Employee added',emplist:'Employees'}};
 function t(k,a,b){var v=D[lang()][k];if(v===undefined)v=D.ar[k]||k;return typeof v==='function'?v(a,b):v}
 var IC={pin:'<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
@@ -1598,21 +1600,21 @@ var IC={pin:'<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c
 function msg(c,tx){return '<div class="gt-m gt-'+c+'">'+esc(tx)+'</div>'}
 var css=document.createElement('style');css.textContent='\
 html.mpg-pending body>*:not(#mp-gate){visibility:hidden!important}\
-#mp-gate,#mp-cl{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#f4fafc;font-family:Alexandria,Tahoma,sans-serif;color:#17323b;-webkit-text-size-adjust:100%}\
-#mp-cl{z-index:2147482000}\
-#mp-gate[hidden],#mp-cl[hidden]{display:none!important}\
+#mp-gate,#mp-cl,#mp-cp{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#f4fafc;font-family:Alexandria,Tahoma,sans-serif;color:#17323b;-webkit-text-size-adjust:100%}\
+#mp-cl{z-index:2147482000}#mp-cp{z-index:2147482500}\
+#mp-gate[hidden],#mp-cl[hidden],#mp-cp[hidden]{display:none!important}\
 .gt-top{position:sticky;top:0;z-index:5;background:#31accc;color:#fff;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 2px 8px rgba(30,86,104,.18)}\
 .gt-brand{display:flex;align-items:center;gap:10px;min-width:0;font-weight:700;font-size:15px}.gt-brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\
 .gt-logo{flex:none;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center}.gt-logo svg{width:22px;height:22px}\
 .gt-tools{display:flex;gap:8px;flex:none}\
-#mp-gate svg,#mp-cl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\
-#mp-gate button,#mp-cl button{font:inherit;border:0;border-radius:12px;min-height:44px;padding:10px 14px;background:#31accc;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .15s,background .15s}\
-#mp-gate button:hover,#mp-cl button:hover{background:#2597b5;transform:translateY(-1px)}#mp-gate button:active,#mp-cl button:active{transform:scale(.97)}\
-#mp-gate button.alt,#mp-cl button.alt{background:#e8f6fa;color:#1e5668}#mp-gate button.alt:hover,#mp-cl button.alt:hover{background:#d3edf5}\
+#mp-gate svg,#mp-cl svg,#mp-cp svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\
+#mp-gate button,#mp-cl button,#mp-cp button{font:inherit;border:0;border-radius:12px;min-height:44px;padding:10px 14px;background:#31accc;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .15s,background .15s}\
+#mp-gate button:hover,#mp-cl button:hover,#mp-cp button:hover{background:#2597b5;transform:translateY(-1px)}#mp-gate button:active,#mp-cl button:active{transform:scale(.97)}\
+#mp-gate button.alt,#mp-cl button.alt,#mp-cp button.alt{background:#e8f6fa;color:#1e5668}#mp-gate button.alt:hover,#mp-cl button.alt:hover{background:#d3edf5}\
 .gt-tools button{background:rgba(255,255,255,.95)!important;color:#1e5668!important;min-height:38px!important;min-width:38px;padding:0 12px!important;font-size:13px;font-weight:600}\
 button.gt-ai{width:100%;min-height:46px!important;border-radius:14px;background:#e4e8ea!important;color:#567!important;font-weight:700}button.gt-ai.on{background:#1b8a4b!important;color:#fff!important}.gt-hint{font-size:12px;color:#678;margin:6px 0 10px}\
-#mp-cloudbtn[data-n]:after{content:attr(data-n);position:absolute;top:-6px;inset-inline-end:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#d93b3b;color:#fff;font:700 11px/18px Alexandria,sans-serif;text-align:center}.gt-pq{border:1px solid #d6e6ec;border-radius:14px;padding:10px 12px;margin:8px 0}button.gt-yes{background:#1b8a4b!important;color:#fff!important}button.gt-no{background:#fff!important;color:#c0392b!important;border:1px solid #e3b3ad!important}\
-button.gt-big{width:100%;font-size:17px;font-weight:600;min-height:54px!important;margin:14px 0 4px}\
+#mp-cloudcard[data-n]:after,.att-tabs8 .att-seg[data-n]:after{content:attr(data-n);position:absolute;top:-6px;inset-inline-end:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#d93b3b;color:#fff;font:700 11px/18px Alexandria,sans-serif;text-align:center}.gt-pq{border:1px solid #d6e6ec;border-radius:14px;padding:10px 12px;margin:8px 0}button.gt-yes{background:#1b8a4b!important;color:#fff!important}button.gt-no{background:#fff!important;color:#c0392b!important;border:1px solid #e3b3ad!important}\
+#mp-cp .gt-w{max-width:620px;margin:0 auto;padding:14px 14px 40px}#mp-cp .cp-c{background:#fff;border:1px solid #d6e6ec;border-radius:18px;padding:14px;margin:12px 0}#mp-cp h2{font-size:17px;margin:0 0 8px}#mp-cp .cp-kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eef4f6;font-size:14px}#mp-cp .cp-kv:last-child{border:0}#mp-cp .cp-kv span:first-child{color:#678;flex:none}#mp-cp .cp-kv span:last-child{text-align:end;min-width:0;overflow-wrap:anywhere}#mp-cp .cp-e{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eef4f6}#mp-cp .cp-e:last-child{border:0}#mp-cp .cp-av{width:36px;height:36px;border-radius:50%;background:#e8f6fa;color:#1e5668;display:grid;place-items:center;font-weight:700;flex:none}#mp-cp .cp-e b{display:block;font-size:14px}#mp-cp .cp-e small{color:#678;font-size:12px}#mp-cp .cp-t{margin-inline-start:auto;font-size:12px;padding:2px 9px;border-radius:99px;background:#eef2f4;color:#567;white-space:nowrap}#mp-cp .cp-t.p{background:#e4f6ec;color:#146c3b}#mp-cp .cp-t.l{background:#fff1d6;color:#7a4b00}#mp-cp button.cp-l{background:#e8f6fa;color:#1e5668;width:100%;margin-top:8px}.mp-cls{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.mp-cls button{border:0;border-radius:99px;background:rgba(255,255,255,.22);color:#fff;font:600 13px Alexandria,sans-serif;padding:6px 14px;min-height:32px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.mp-cls button:active{background:rgba(255,255,255,.4)}button.gt-big{width:100%;font-size:17px;font-weight:600;min-height:54px!important;margin:14px 0 4px}\
 button.gt-in{background:#1b8a4b!important}button.gt-out{background:#d9822b!important}button:disabled{opacity:.55;cursor:default}\
 .gt-w{max-width:560px;margin:0 auto;padding:16px 14px 40px}\
 .gt-hero{text-align:center;margin:6px 0 16px}.gt-ic{width:60px;height:60px;border-radius:20px;background:#e8f6fa;color:#31accc;display:grid;place-items:center;margin:0 auto 10px}.gt-ic svg{width:30px!important;height:30px!important}\
@@ -1656,7 +1658,7 @@ button.gt-in{background:#1b8a4b!important}button.gt-out{background:#d9822b!impor
 .gt-leg .p{background:#d6f0e0;color:#146c3b}.gt-leg .l{background:#ffe6b8;color:#7a4b00}.gt-leg .n{background:#e3e9ec;color:#4a5a62}\
 #mp-cloudbtn{font-family:inherit;font-size:13px;font-weight:700;border:1px solid #31accc;background:#fff;color:#1d6f86;border-radius:999px;padding:4px 12px;min-height:32px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;position:relative}\
 #mp-cloudbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\
-#mp-cloudbtn.dot::after{content:"";position:absolute;top:-2px;inset-inline-end:-2px;width:10px;height:10px;border-radius:50%;background:#d9822b}';
+#mp-cloudcard.dot:not([data-n])::after{content:"";position:absolute;top:-2px;inset-inline-end:-2px;width:10px;height:10px;border-radius:50%;background:#d9822b}';
 document.head.appendChild(css);
 var gate=document.createElement('div');gate.id='mp-gate';gate.hidden=true;
 var cl=document.createElement('div');cl.id='mp-cl';cl.hidden=true;
@@ -1715,7 +1717,7 @@ async function managerEnter(){
  if(!LS.getItem('attapp:emp.v2')&&!LS.getItem('mpcloud:pulled')){
   var r=await sb.from('app_data').select('k').eq('org_id',ORG.id).limit(1);
   if(r.data&&r.data.length){LS.setItem('mpcloud:pulled','1');show(vLoading);try{await doPull(true)}catch(e){}return}}
- gate.hidden=true;release();installBtn();var pl=LS.getItem('mpcloud:lang');if(pl){LS.removeItem('mpcloud:lang');if(pl!==lang())setTimeout(function(){if(window.__langSwitch)window.__langSwitch(pl)},1500)}checkConflict();startAuto();if(sessionStorage.getItem('mp.reopen')){sessionStorage.removeItem('mp.reopen');setTimeout(function(){openPanel().then(function(){var x=document.getElementById('emp-sec');if(x)x.scrollIntoView()})},900)}}
+ gate.hidden=true;release();installBtn();var pl=LS.getItem('mpcloud:lang');if(pl){LS.removeItem('mpcloud:lang');if(pl!==lang())setTimeout(function(){if(window.__langSwitch)window.__langSwitch(pl)},1500)}checkConflict();startAuto();startClinics();if(sessionStorage.getItem('mp.reopen')){sessionStorage.removeItem('mp.reopen');setTimeout(function(){openPanel().then(function(){var x=document.getElementById('emp-sec');if(x)x.scrollIntoView()})},900)}}
 /* ---------- cloud sync ---------- */
 function getMeta(){try{return JSON.parse(LS.getItem('mpcloud:meta')||'{}')}catch(e){return{}}}
 function setMeta(m){try{LS.setItem('mpcloud:meta',JSON.stringify(m))}catch(e){}}
@@ -1728,7 +1730,7 @@ function canWrite(){return ORG&&(ORG.role==='owner'||ORG.role==='manager')}
 function localKeys(){var o=[];for(var i=0;i<LS.length;i++){var k=LS.key(i);if(syncable(k))o.push(k)}return o}
 async function cloudMax(){var r=await sb.from('app_data').select('updated_at').eq('org_id',ORG.id).order('updated_at',{ascending:false}).limit(1);return(r.data&&r.data[0])?r.data[0].updated_at:null}
 async function checkConflict(){try{var m=getMeta();if(!m.synced)return markDot(false);var c=await cloudMax();CONFLICT=!!(c&&m.last&&c>m.last);markDot(CONFLICT)}catch(e){}}
-function markDot(on){var b=$('#mp-cloudbtn');if(b)b.classList.toggle('dot',!!on)}
+function markDot(on){var b=document.getElementById('mp-cloudcard');if(b)b.classList.toggle('dot',!!on)}
 async function autoPush(){var keys=Object.keys(dirty),dels=Object.keys(delk);if(!keys.length&&!dels.length)return;
  try{var m=getMeta(),c=await cloudMax();if(c&&m.last&&c>m.last){CONFLICT=true;markDot(true);return}
   var rows=keys.map(function(k){return{org_id:ORG.id,k:k,v:{s:LS.getItem(k)},updated_at:new Date().toISOString()}}).filter(function(r){return r.v.s!=null});
@@ -1750,9 +1752,12 @@ async function doPull(silent){var r=await sb.from('app_data').select('k,v,update
   var m=getMeta();m.synced=true;m.last=mx;m.at=new Date().toISOString();rawSet.call(LS,'mpcloud:meta',JSON.stringify(m))}finally{PULLING=false}
  location.reload()}
 /* ---------- panel ---------- */
-function installBtn(){if(!ORG)return;var f=function(){var b=document.getElementById('mp-bar');if(!b)return;var r=b.querySelector('.mp-bar-r');if(!r)return;var x=document.getElementById('mp-cloudbtn');
-  if(!x){x=document.createElement('button');x.id='mp-cloudbtn';x.type='button';x.onclick=openPanel;r.insertBefore(x,r.firstChild);if(CONFLICT)x.classList.add('dot')}
-  var tx=IC.cloud+(lang()==='en'?'Cloud':'السحابة');if(x.getAttribute('data-l')!==lang()){x.innerHTML=tx;x.setAttribute('data-l',lang())}};
+function installBtn(){if(!ORG)return;var f=function(){var old=document.getElementById('mp-cloudbtn');if(old)old.remove();
+  var g=document.getElementById('set-cards');if(!g)return badge();
+  var x=document.getElementById('mp-cloudcard');
+  if(!x||x.getAttribute('data-l')!==lang()){if(x)x.remove();x=document.createElement('button');x.id='mp-cloudcard';x.type='button';x.className='att-btn set-card';x.setAttribute('data-l',lang());x.onclick=openPanel;
+   x.innerHTML='<span class="set-ic"><svg viewBox="0 0 24 24" class=\"gi\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5H7z"/></svg></span><span class="set-tx"><b>'+esc(t('cardt'))+'</b><small>'+esc(t('cardd'))+'</small></span>';g.insertBefore(x,g.firstChild);if(CONFLICT)x.classList.add('dot')}
+  badge()};
  f();setInterval(f,700)}
 var PV=null;
 function lastTxt(){var m=getMeta();return m.at?new Date(m.at).toLocaleString(lang()==='en'?'en-GB':'ar-EG',{dateStyle:'short',timeStyle:'short'}):t('never')}
@@ -1897,7 +1902,8 @@ function yms(){var d=new Date(),a=d.getFullYear()+'-'+String(d.getMonth()+1).pad
 async function computePQ(){var out=[];if(!ORG||!canWrite())return PQ=[];
  var L=yms();for(var i=0;i<L.length;i++){try{var P=await loadImport(L[i]);P.items.forEach(function(it){if(it.upd&&!it.rev)return;if(it.upd&&it.rev&&P.buckets[it.key][it.k]===it.rec)return;if(aiOn()&&!it.rev)return;out.push({P:P,it:it})})}catch(e){}}
  PQ=out;badge();return out}
-function badge(){var b=document.getElementById('mp-cloudbtn');if(!b)return;b.style.position='relative';if(PQ.length)b.setAttribute('data-n',PQ.length);else b.removeAttribute('data-n')}
+function badge(){var n=PQ.length,c=document.getElementById('mp-cloudcard');if(c){c.style.position='relative';if(n)c.setAttribute('data-n',n);else c.removeAttribute('data-n')}
+ [].forEach.call(document.querySelectorAll('.att-tabs8 .att-seg'),function(b){var x=b.textContent.trim();if(x==='الإعدادات'||x==='Settings'){b.style.position='relative';if(n)b.setAttribute('data-n',n);else b.removeAttribute('data-n')}})}
 function decide(list,ok){var n=0,A=0,R=0,seen={};
  list.forEach(function(q){var it=q.it,B=q.P.buckets;if(ok){B[it.key][it.k]=it.rec;A++}else{B[it.key][it.k]='A,,,,,رفض تسجيل الحضور (سحابي)';R++}seen[it.key]=B[it.key]});
  Object.keys(seen).forEach(function(key){LS.setItem(key,JSON.stringify(seen[key]))});
@@ -1911,6 +1917,34 @@ function wirePQ(){var a=$('#ap-all',cl);if(a)a.onclick=function(){decide(PQ,true
  [].forEach.call(cl.querySelectorAll('[data-ap]'),function(b){b.onclick=function(){decide([PQ[+b.getAttribute('data-ap')]],true)}});
  [].forEach.call(cl.querySelectorAll('[data-rj]'),function(b){b.onclick=function(){decide([PQ[+b.getAttribute('data-rj')]],false)}})}
 async function refreshAuto(){if(aiOn())await autoImport();await computePQ()}
+
+/* ---------- clinic links + profile ---------- */
+var cp=document.createElement('div');cp.id='mp-cp';cp.hidden=true;
+function cname(c){var en=enMap();return lang()==='en'&&en[c.name]?en[c.name]:c.name}
+function clinicList(){return(cfg().clinics||[]).filter(function(c){return c&&c.active!==false})}
+function lineOf(a){return String(a||'').split(',')}
+function todayRec(e,c){var d=new Date(),ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),day=d.getDate(),A={};try{A=JSON.parse(LS.getItem('attapp:a.'+ym+'.'+c.id)||'{}')}catch(x){}
+ var link=(e.links||[]).filter(function(l){return l.c===c.id})[0]||{},p=lineOf(A[e.id+'.'+day+'.'+(link.shift||0)]);return p[0]==='P'?p:null}
+function openClinic(id){var C=clinicList().concat((cfg().clinics||[]).filter(function(c){return c&&c.active===false})).filter(function(c){return c.id===id})[0];if(!C)return;
+ var k=t,dn=D[lang()].cpdn||D.ar.cpdn,loc=((chkCfg().clinics||{})[C.id])||{},E=emps().filter(function(e){return e.status==='A'&&(e.links||[]).some(function(l){return l.c===C.id})});
+ var kv=function(a,b){return '<div class="cp-kv"><span>'+esc(a)+'</span><span>'+b+'</span></div>'};
+ var days=(C.days||[]).slice().sort(function(a,b){return a-b}).map(function(x){return dn[x]}).join(' · ')||'-';
+ var sh=(C.shifts||[]).map(function(x){return esc(x.n||'')+' <bdi dir="ltr">'+esc((x.s||'')+'-'+(x.e||''))+'</bdi>'}).join('<br>')||'-';
+ var gps=loc.lat!=null?'<span dir="ltr">'+esc(Number(loc.lat).toFixed(5)+', '+Number(loc.lng).toFixed(5))+'</span><br>'+esc(k('cprad'))+' '+esc(loc.r||150)+' '+esc(k('cpm'))+'<br><a href="https://www.google.com/maps?q='+encodeURIComponent(loc.lat+','+loc.lng)+'" target="_blank" rel="noopener" style="color:#1e5668">'+esc(k('cpmap'))+'</a>':esc(k('cpnogps'));
+ var h='<div class="gt-top"><div class="gt-brand"><span class="gt-logo"><svg viewBox="0 0 24 24"><path d="M4 20V6l8-3 8 3v14M9 20v-5h6v5M8 9h2M14 9h2"/></svg></span><span>'+esc(cname(C))+'</span></div><div class="gt-tools"><button type="button" id="cp-x">'+esc(k('cpclose'))+'</button></div></div><div class="gt-w">'+
+ '<div class="cp-c"><h2>'+esc(k('cpa'))+'</h2>'+(C.address?'<div style="font-size:15px;line-height:1.6">'+esc(C.address)+'</div>':'<div class="gt-s">'+esc(k('cpna'))+'</div>')+'</div>'+
+ '<div class="cp-c"><h2>'+esc(k('cpd'))+'</h2>'+kv(k('cpst'),esc(C.active===false?k('cpina'):k('cpact')))+kv(k('cpdays'),esc(days))+kv(k('cphours'),esc(C.hours||'-'))+kv(k('cpsh'),sh)+kv(k('cphol'),esc((C.hol||[]).length))+kv(k('cpgps'),gps)+'</div>'+
+ '<div class="cp-c"><h2>'+esc(k('cpemp'))+' <span class="gt-s">('+esc(k('cpcnt',E.length))+')</span></h2>'+(E.length?E.map(function(e){var r=todayRec(e,C),tg='<span class="cp-t">'+esc(k('cpnone'))+'</span>';if(r){var lt=+r[3]>0;tg='<span class="cp-t '+(lt?'l':'p')+'">'+esc(lt?k('cplate')+' '+r[3]:k('cpin'))+(r[1]?' · '+esc(r[1]):'')+'</span>'}
+  return '<div class="cp-e"><span class="cp-av">'+esc(String(e.name||'').trim().charAt(0))+'</span><span><b>'+esc(lang()==='en'&&e.nameEn?e.nameEn:e.name)+'</b><small>'+esc(e.job||'')+'</small></span>'+tg+'</div>'}).join(''):'<div class="gt-s">'+esc(k('cpnoe'))+'</div>')+'</div></div>';
+ cp.dir=dirOf();cp.innerHTML=h;cp.hidden=false;$('#cp-x',cp).onclick=function(){cp.hidden=true}}
+function openClinicList(){var L=clinicList(),h='<div class="gt-top"><div class="gt-brand"><span>'+esc(t('cpall'))+'</span></div><div class="gt-tools"><button type="button" id="cp-x">'+esc(t('cpclose'))+'</button></div></div><div class="gt-w"><div class="cp-c">'+L.map(function(c){return '<button type="button" class="alt cp-l" data-cid="'+c.id+'">'+esc(cname(c))+'</button>'}).join('')+'</div></div>';
+ cp.dir=dirOf();cp.innerHTML=h;cp.hidden=false;$('#cp-x',cp).onclick=function(){cp.hidden=true};[].forEach.call(cp.querySelectorAll('[data-cid]'),function(b){b.onclick=function(){openClinic(+b.getAttribute('data-cid'))}})}
+function bannerLinks(){var bn=document.querySelector('.att-banner');if(!bn)return;var sp=bn.querySelector('span');if(!sp)return;var par=sp.parentNode,L=clinicList(),sig=lang()+'|'+L.map(function(c){return c.id+':'+cname(c)}).join(',');var x=par.querySelector('.mp-cls');
+ sp.style.display='none';if(x&&x.getAttribute('data-s')===sig)return;if(x)x.remove();x=document.createElement('div');x.className='mp-cls';x.setAttribute('data-s',sig);
+ L.slice(0,6).forEach(function(c){var b=document.createElement('button');b.type='button';b.textContent=cname(c);b.onclick=function(){openClinic(c.id)};x.appendChild(b)});
+ if(L.length>6){var m=document.createElement('button');m.type='button';m.textContent=t('cpmore',L.length-6);m.onclick=openClinicList;x.appendChild(m)}
+ par.appendChild(x)}
+function startClinics(){if(!cp.parentNode)document.body.appendChild(cp);setInterval(bannerLinks,700);bannerLinks()}
 /* ---------- start ---------- */
 function start(){
  var lib=window.__SB_MOCK||window.supabase;
