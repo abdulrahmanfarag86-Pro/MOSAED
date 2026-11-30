@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#31accc">
 <title>مساعد الحضور والرواتب | تسجيل الحضور</title>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -8,33 +9,51 @@
 :root{--b:#31accc;--bl:#e8f6fa;--d:#1e5668;--r:#c0392b;--g:#1b8a4b}
 *{box-sizing:border-box}body{margin:0;font-family:Alexandria,Tahoma,sans-serif;background:#f4fafc;color:#17323b}
 body.en{direction:ltr}
-.top{background:var(--b);color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.top b{font-size:16px}
-.wrap{max-width:720px;margin:0 auto;padding:14px}
-.card{background:#fff;border:1px solid #cfe9f1;border-radius:16px;padding:14px;margin:0 0 12px}
-h2{margin:0 0 10px;font-size:16px;color:var(--d)}
-label{display:block;font-size:13px;margin:8px 0 3px;color:#456}
-input,select{width:100%;padding:10px 12px;border:1px solid #b9dbe6;border-radius:12px;font:inherit;background:#fff}
-button{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--b);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .15s,background .15s}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+.top{position:sticky;top:0;z-index:10;background:var(--b);color:#fff;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 2px 8px rgba(30,86,104,.18)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{flex:none;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center}
+.logo svg{width:22px;height:22px}
+.top b{font-size:15px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;gap:8px;flex:none}
+.tools button{background:rgba(255,255,255,.95);color:var(--d);padding:0 12px;min-height:38px;min-width:38px;justify-content:center;font-size:13px;font-weight:600}
+.tools button:hover{background:#fff}
+.tools button svg{width:18px;height:18px}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+.hero{text-align:center;margin:6px 0 16px}
+.hero .ic{width:60px;height:60px;border-radius:20px;background:var(--bl);color:var(--b);display:grid;place-items:center;margin:0 auto 10px}
+.hero .ic svg{width:30px;height:30px}
+.hero h1{margin:0 0 4px;font-size:20px;color:var(--d)}
+.hero p{margin:0;font-size:13px;color:#678}
+.card{background:#fff;border:1px solid #cfe9f1;border-radius:18px;padding:18px 16px;margin:0 0 14px;box-shadow:0 2px 10px rgba(49,172,204,.08)}
+h2{margin:0 0 12px;font-size:17px;color:var(--d)}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px;color:#456}
+input,select{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid #b9dbe6;border-radius:12px;font:inherit;font-size:16px;background:#fff;color:#17323b}
+input:focus,select:focus{outline:0;border-color:var(--b);box-shadow:0 0 0 3px rgba(49,172,204,.2)}
+button{font:inherit;border:0;border-radius:12px;min-height:44px;padding:10px 14px;background:var(--b);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .15s,background .15s}
 button:hover{background:#2597b5;transform:translateY(-1px)}button:active{transform:scale(.97)}
 button.alt{background:var(--bl);color:var(--d)}button.alt:hover{background:#d3edf5}
-button.big{width:100%;justify-content:center;font-size:18px;padding:16px;margin:6px 0}
+button.big{width:100%;justify-content:center;font-size:17px;font-weight:600;min-height:54px;padding:14px;margin:14px 0 4px}
 button.in{background:var(--g)}button.out{background:#d9822b}
 button:disabled{opacity:.55;cursor:default;transform:none}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .msg{padding:10px;border-radius:12px;margin:8px 0;font-size:14px}
 .ok{background:#e4f6ec;color:#146c3b}.er{background:#fdeaea;color:#9b2c2c}.nt{background:var(--bl);color:var(--d)}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 4px;border-bottom:1px solid #e1f0f5;text-align:start}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 6px;border-bottom:1px solid #e1f0f5;text-align:start}
 .tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--bl)}
 .tag.w{background:#fff1d6}.small{font-size:12px;color:#678}
-.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;justify-content:center}.tabs button.on{background:var(--d)}
+.tabs{display:flex;gap:4px;margin-bottom:6px;background:var(--bl);padding:4px;border-radius:14px}.tabs button{flex:1;justify-content:center;background:transparent;color:var(--d);min-height:42px;font-weight:600}.tabs button.on{background:var(--b);color:#fff;box-shadow:0 2px 6px rgba(49,172,204,.35)}.tabs button:hover{transform:none}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.erow{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #e1f0f5;padding:10px 0}
+.erow button{min-height:38px;padding:6px 12px;font-size:13px;flex:none}
 </style></head><body>
-<div class="top"><b id="ttl">مساعد الحضور والرواتب</b><span><button class="alt" id="lng">English</button> <button class="alt" id="out" hidden></button></span></div>
+<div class="top"><div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><path d="M9.2 10.2l2 2 3.6-3.8"/></svg></span><b id="ttl">مساعد الحضور</b></div><div class="tools"><button id="lng" type="button">English</button><button id="out" type="button" hidden></button></div></div>
 <div class="wrap" id="app"></div>
 <script>
 var SB_URL='https://lvchyqtlxffoupvwnpuv.supabase.co',SB_KEY='sb_publishable_AAnr22BhFeJChGjmzUfQHQ_ZR21f8oq';
-var T={ar:{title:'مساعد الحضور والرواتب',login:'دخول',signup:'حساب جديد',email:'البريد الإلكتروني',pass:'كلمة المرور (6 أحرف على الأقل)',logout:'خروج',
+var T={ar:{title:'مساعد الحضور والرواتب',short:'مساعد الحضور',sub:'سجّل حضورك وانصرافك بموقعك',es:'التسجيل بالبريد غير مفعّل في Supabase (Email provider).',login:'دخول',signup:'حساب جديد',email:'البريد الإلكتروني',pass:'كلمة المرور (6 أحرف على الأقل)',logout:'خروج',
  checkin:'تسجيل حضور',checkout:'تسجيل انصراف',loc:'جاري تحديد موقعك...',nolocperm:'لم يتم السماح بالموقع. فعّل الموقع في المتصفح ثم أعد المحاولة.',
  done:'تم التسجيل',inside:'داخل نطاق العيادة',outside:'خارج نطاق العيادة (سيراجعه المدير)',late:'التأخير (دقيقة)',early:'الانصراف المبكر (دقيقة)',
  noemp:'حسابك غير مربوط بموظف. اطلب من المدير إضافة بريدك ثم ادخل مجددًا، أو أنشئ مساحة عمل جديدة كمدير.',mkorg:'إنشاء مساحة عمل (مدير)',orgname:'اسم الجهة/العيادة',create:'إنشاء',
@@ -42,7 +61,7 @@ var T={ar:{title:'مساعد الحضور والرواتب',login:'دخول',sig
  latededuct:'خصم التأخير',view:'يرى سجله',add:'إضافة',clinics:'العيادات',addcl:'إضافة عيادة',clname:'اسم العيادة',rad:'النطاق (متر)',useloc:'استخدم موقعي الحالي كموقع العيادة',
  today:'حضور اليوم',emp:'الموظف',inn:'حضور',outt:'انصراف',late2:'تأخير',rev:'مراجعة',my:'سجلي',none:'لا توجد بيانات',days:'الأيام',saved:'تم الحفظ',
  nopos:'حدد الموقع أولًا',sel:'(بدون)',invite:'الموظف يدخل بنفس البريد المكتوب هنا من صفحة التسجيل.',yes:'نعم',no:'لا',mgr:'المدير',empv:'الموظف'},
-en:{title:'Mosaed Payroll & Attendance',login:'Sign in',signup:'New account',email:'Email',pass:'Password (min 6 characters)',logout:'Sign out',
+en:{title:'Mosaed Payroll & Attendance',short:'Mosaed',sub:'Record your check-in and check-out with your location',es:'Email sign-up is disabled in Supabase (Email provider).',login:'Sign in',signup:'New account',email:'Email',pass:'Password (min 6 characters)',logout:'Sign out',
  checkin:'Check in',checkout:'Check out',loc:'Getting your location...',nolocperm:'Location was not allowed. Enable location in the browser and retry.',
  done:'Recorded',inside:'Inside the clinic area',outside:'Outside the clinic area (manager will review)',late:'Late (min)',early:'Early leave (min)',
  noemp:'Your account is not linked to an employee. Ask the manager to add your email, then sign in again, or create a new workspace as a manager.',mkorg:'Create workspace (manager)',orgname:'Organization name',create:'Create',
@@ -57,20 +76,20 @@ var IC={pin:'<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c
  out:'<svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>',
  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'};
 function setLang(l){lang=l;localStorage.setItem('mp.lang',l);document.documentElement.lang=l;document.documentElement.dir=l=='ar'?'rtl':'ltr';document.body.className=l=='en'?'en':'';
- $('#lng').textContent=l=='ar'?'English':'العربية';$('#ttl').textContent=t('title');document.title=t('title');$('#out').innerHTML=IC.out+t('logout');boot()}
+ $('#lng').textContent=l=='ar'?'English':'العربية';$('#ttl').textContent=t('short');document.title=t('title');$('#out').innerHTML=IC.out;$('#out').setAttribute('aria-label',t('logout'));$('#out').title=t('logout');boot()}
 $('#lng').onclick=function(){setLang(lang=='ar'?'en':'ar')};
 $('#out').onclick=function(){sb.auth.signOut().then(boot)};
 var A=$('#app');
 function msg(c,tx){return '<div class="msg '+c+'">'+esc(tx)+'</div>'}
 function getPos(){return new Promise(function(res,rej){if(!navigator.geolocation)return rej(new Error('no geolocation'));navigator.geolocation.getCurrentPosition(function(p){res(p.coords)},function(e){rej(new Error(t('nolocperm')))},{enableHighAccuracy:true,timeout:20000,maximumAge:0})})}
 function loginView(note){
- A.innerHTML='<div class="card"><div class="tabs"><button class="on" id="tl">'+t('login')+'</button><button class="alt" id="ts">'+t('signup')+'</button></div>'+
+ A.innerHTML='<div class="hero"><div class="ic">'+IC.pin+'</div><h1>'+t('title')+'</h1><p>'+t('sub')+'</p></div><div class="card"><div class="tabs"><button class="on" id="tl">'+t('login')+'</button><button class="alt" id="ts">'+t('signup')+'</button></div>'+
  '<label>'+t('email')+'</label><input id="em" type="email" autocomplete="email" dir="ltr"><label>'+t('pass')+'</label><input id="pw" type="password" autocomplete="current-password" dir="ltr"><div id="lm">'+(note||'')+'</div><button class="big" id="go">'+t('login')+'</button></div>';
  var mode='in';$('#tl').onclick=function(){mode='in';$('#tl').className='on';$('#ts').className='alt';$('#go').textContent=t('login')};
  $('#ts').onclick=function(){mode='up';$('#ts').className='on';$('#tl').className='alt';$('#go').textContent=t('signup')};
  $('#go').onclick=function(){var e=$('#em').value.trim(),p=$('#pw').value;$('#go').disabled=true;
   var q=mode=='in'?sb.auth.signInWithPassword({email:e,password:p}):sb.auth.signUp({email:e,password:p});
-  q.then(function(r){$('#go').disabled=false;if(r.error){$('#lm').innerHTML=msg('er',r.error.message);return}
+  q.then(function(r){$('#go').disabled=false;if(r.error){$('#lm').innerHTML=msg('er',/signups? (are )?disabled/i.test(r.error.message)?t('es'):r.error.message);return}
    if(!r.data.session){$('#lm').innerHTML=msg('nt','Check your email to confirm, then sign in. / افتح بريدك لتأكيد الحساب ثم سجل الدخول.');return}boot()})}}
 var boot;
 async function employeeView(){
@@ -85,7 +104,7 @@ async function employeeView(){
  $('#bi').onclick=act('in');$('#bo').onclick=act('out');
  async function mine(){var r=await sb.from('attendance_days').select('day,first_in,last_out,late_min,early_min').order('day',{ascending:false}).limit(14);
   if(r.error||!r.data.length){$('#mine').innerHTML='';return}
-  $('#mine').innerHTML='<div class="card"><h2>'+t('my')+'</h2><table><tr><th>'+t('days')+'</th><th>'+t('inn')+'</th><th>'+t('outt')+'</th><th>'+t('late2')+'</th></tr>'+r.data.map(function(x){return '<tr><td>'+esc(x.day)+'</td><td>'+esc((x.first_in||'').slice(0,5))+'</td><td>'+esc((x.last_out||'').slice(0,5))+'</td><td>'+x.late_min+'</td></tr>'}).join('')+'</table></div>'}
+  $('#mine').innerHTML='<div class="card"><h2>'+t('my')+'</h2><div class="tw"><table><tr><th>'+t('days')+'</th><th>'+t('inn')+'</th><th>'+t('outt')+'</th><th>'+t('late2')+'</th></tr>'+r.data.map(function(x){return '<tr><td>'+esc(x.day)+'</td><td>'+esc((x.first_in||'').slice(0,5))+'</td><td>'+esc((x.last_out||'').slice(0,5))+'</td><td>'+x.late_min+'</td></tr>'}).join('')+'</table></div>'}
  mine()}
 async function noOrg(){A.innerHTML=msg('nt',t('noemp'))+'<div class="card"><h2>'+t('mkorg')+'</h2><label>'+t('orgname')+'</label><input id="on"><button class="big" id="mk">'+IC.plus+t('create')+'</button><div id="mm"></div></div>';
  $('#mk').onclick=async function(){var r=await sb.rpc('create_org',{p_name:$('#on').value.trim()});if(r.error)$('#mm').innerHTML=msg('er',r.error.message);else boot()}}
@@ -98,10 +117,10 @@ async function managerView(mem){
  var C=cl.data||[],E=em.data||[],D=ad.data||[],byE={};E.forEach(function(e){byE[e.id]=e});
  var nm=function(e){return e?(lang=='en'&&e.name_en?e.name_en:e.name):''};
  var h='<div class="card"><h2>'+esc(mem.orgs&&mem.orgs.name)+' <span class="tag">'+t('mgr')+'</span></h2><div class="small">'+t('invite')+'</div></div>';
- h+='<div class="card"><h2>'+t('today')+'</h2>'+(D.length?'<table><tr><th>'+t('emp')+'</th><th>'+t('inn')+'</th><th>'+t('outt')+'</th><th>'+t('late2')+'</th><th></th></tr>'+D.map(function(x){return '<tr><td>'+esc(nm(byE[x.employee_id]))+'</td><td>'+esc((x.first_in||'').slice(0,5))+'</td><td>'+esc((x.last_out||'').slice(0,5))+'</td><td>'+x.late_min+'</td><td>'+(x.needs_review?'<span class="tag w">'+t('rev')+'</span>':'')+'</td></tr>'}).join('')+'</table>':'<div class="small">'+t('none')+'</div>')+'</div>';
+ h+='<div class="card"><h2>'+t('today')+'</h2>'+(D.length?'<div class="tw"><table><tr><th>'+t('emp')+'</th><th>'+t('inn')+'</th><th>'+t('outt')+'</th><th>'+t('late2')+'</th><th></th></tr>'+D.map(function(x){return '<tr><td>'+esc(nm(byE[x.employee_id]))+'</td><td>'+esc((x.first_in||'').slice(0,5))+'</td><td>'+esc((x.last_out||'').slice(0,5))+'</td><td>'+x.late_min+'</td><td>'+(x.needs_review?'<span class="tag w">'+t('rev')+'</span>':'')+'</td></tr>'}).join('')+'</table></div>':'<div class="small">'+t('none')+'</div>')+'</div>';
  h+='<div class="card"><h2>'+t('clinics')+'</h2>'+C.map(function(c){return '<div>'+esc(lang=='en'&&c.name_en?c.name_en:c.name)+' <span class="small">'+(c.lat!=null?c.lat.toFixed(5)+', '+c.lon.toFixed(5)+' · '+c.radius_m+'m':'')+'</span></div>'}).join('')+
-  '<h2 style="margin-top:12px">'+t('addcl')+'</h2><label>'+t('clname')+'</label><input id="cn"><label>'+t('clname')+' (EN)</label><input id="cne" dir="ltr"><label>'+t('rad')+'</label><input id="cr" type="number" value="150"><div class="row" style="margin-top:8px"><button class="alt" id="cp">'+IC.pin+t('useloc')+'</button><button id="ca">'+IC.plus+t('add')+'</button></div><div id="cm"></div></div>';
- h+='<div class="card"><h2>'+t('emps')+' ('+E.length+')</h2>'+E.map(function(e){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #e1f0f5;padding:6px 0"><span>'+esc(nm(e))+'<br><span class="small">'+esc(e.email||'')+' · '+e.shift_start.slice(0,5)+'-'+e.shift_end.slice(0,5)+'</span></span><button class="alt" data-v="'+e.id+'" data-on="'+(e.view_enabled?1:0)+'">'+t('view')+': '+(e.view_enabled?t('yes'):t('no'))+'</button></div>'}).join('')+
+  '<h2 style="margin-top:12px">'+t('addcl')+'</h2><label>'+t('clname')+'</label><input id="cn"><label>'+t('clname')+' (EN)</label><input id="cne" dir="ltr"><label>'+t('rad')+'</label><input id="cr" type="number" value="150"><div class="row" style="margin-top:10px;grid-template-columns:1fr"><button class="alt" id="cp" style="font-size:13px">'+IC.pin+t('useloc')+'</button><button id="ca">'+IC.plus+t('add')+'</button></div><div id="cm"></div></div>';
+ h+='<div class="card"><h2>'+t('emps')+' ('+E.length+')</h2>'+E.map(function(e){return '<div class="erow"><span>'+esc(nm(e))+'<br><span class="small">'+esc(e.email||'')+' · '+e.shift_start.slice(0,5)+'-'+e.shift_end.slice(0,5)+'</span></span><button class="alt" data-v="'+e.id+'" data-on="'+(e.view_enabled?1:0)+'">'+t('view')+': '+(e.view_enabled?t('yes'):t('no'))+'</button></div>'}).join('')+
   '<h2 style="margin-top:12px">'+t('addemp')+'</h2><label>'+t('name')+'</label><input id="en"><label>'+t('nameen')+'</label><input id="ene" dir="ltr"><label>'+t('job')+'</label><input id="ej"><label>'+t('email')+'</label><input id="ee" type="email" dir="ltr">'+
   '<label>'+t('clinic')+'</label><select id="ec"><option value="">'+t('sel')+'</option>'+C.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join('')+'</select>'+
   '<div class="row"><div><label>'+t('shs')+'</label><input id="es" type="time" value="09:00"></div><div><label>'+t('she')+'</label><input id="ef" type="time" value="17:00"></div></div>'+
