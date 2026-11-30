@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مساعد الحضور والرواتب | تسجيل الحضور</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--b:#31accc;--bl:#e8f6fa;--d:#1e5668;--r:#c0392b;--g:#1b8a4b}
+*{box-sizing:border-box}body{margin:0;font-family:Alexandria,Tahoma,sans-serif;background:#f4fafc;color:#17323b}
+body.en{direction:ltr}
+.top{background:var(--b);color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top b{font-size:16px}
+.wrap{max-width:720px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid #cfe9f1;border-radius:16px;padding:14px;margin:0 0 12px}
+h2{margin:0 0 10px;font-size:16px;color:var(--d)}
+label{display:block;font-size:13px;margin:8px 0 3px;color:#456}
+input,select{width:100%;padding:10px 12px;border:1px solid #b9dbe6;border-radius:12px;font:inherit;background:#fff}
+button{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--b);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .15s,background .15s}
+button:hover{background:#2597b5;transform:translateY(-1px)}button:active{transform:scale(.97)}
+button.alt{background:var(--bl);color:var(--d)}button.alt:hover{background:#d3edf5}
+button.big{width:100%;justify-content:center;font-size:18px;padding:16px;margin:6px 0}
+button.in{background:var(--g)}button.out{background:#d9822b}
+button:disabled{opacity:.55;cursor:default;transform:none}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.msg{padding:10px;border-radius:12px;margin:8px 0;font-size:14px}
+.ok{background:#e4f6ec;color:#146c3b}.er{background:#fdeaea;color:#9b2c2c}.nt{background:var(--bl);color:var(--d)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 4px;border-bottom:1px solid #e1f0f5;text-align:start}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--bl)}
+.tag.w{background:#fff1d6}.small{font-size:12px;color:#678}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;justify-content:center}.tabs button.on{background:var(--d)}
+</style></head><body>
+<div class="top"><b id="ttl">مساعد الحضور والرواتب</b><span><button class="alt" id="lng">English</button> <button class="alt" id="out" hidden></button></span></div>
+<div class="wrap" id="app"></div>
+<script>
+var SB_URL='https://lvchyqtlxffoupvwnpuv.supabase.co',SB_KEY='sb_publishable_AAnr22BhFeJChGjmzUfQHQ_ZR21f8oq';
+var T={ar:{title:'مساعد الحضور والرواتب',login:'دخول',signup:'حساب جديد',email:'البريد الإلكتروني',pass:'كلمة المرور (6 أحرف على الأقل)',logout:'خروج',
+ checkin:'تسجيل حضور',checkout:'تسجيل انصراف',loc:'جاري تحديد موقعك...',nolocperm:'لم يتم السماح بالموقع. فعّل الموقع في المتصفح ثم أعد المحاولة.',
+ done:'تم التسجيل',inside:'داخل نطاق العيادة',outside:'خارج نطاق العيادة (سيراجعه المدير)',late:'التأخير (دقيقة)',early:'الانصراف المبكر (دقيقة)',
+ noemp:'حسابك غير مربوط بموظف. اطلب من المدير إضافة بريدك ثم ادخل مجددًا، أو أنشئ مساحة عمل جديدة كمدير.',mkorg:'إنشاء مساحة عمل (مدير)',orgname:'اسم الجهة/العيادة',create:'إنشاء',
+ emps:'الموظفون',addemp:'إضافة موظف',name:'الاسم بالعربية',nameen:'الاسم بالإنجليزية (اختياري)',job:'المسمى',clinic:'العيادة',shs:'بداية الدوام',she:'نهاية الدوام',grace:'سماح بالدقائق',
+ latededuct:'خصم التأخير',view:'يرى سجله',add:'إضافة',clinics:'العيادات',addcl:'إضافة عيادة',clname:'اسم العيادة',rad:'النطاق (متر)',useloc:'استخدم موقعي الحالي كموقع العيادة',
+ today:'حضور اليوم',emp:'الموظف',inn:'حضور',outt:'انصراف',late2:'تأخير',rev:'مراجعة',my:'سجلي',none:'لا توجد بيانات',days:'الأيام',saved:'تم الحفظ',
+ nopos:'حدد الموقع أولًا',sel:'(بدون)',invite:'الموظف يدخل بنفس البريد المكتوب هنا من صفحة التسجيل.',yes:'نعم',no:'لا',mgr:'المدير',empv:'الموظف'},
+en:{title:'Mosaed Payroll & Attendance',login:'Sign in',signup:'New account',email:'Email',pass:'Password (min 6 characters)',logout:'Sign out',
+ checkin:'Check in',checkout:'Check out',loc:'Getting your location...',nolocperm:'Location was not allowed. Enable location in the browser and retry.',
+ done:'Recorded',inside:'Inside the clinic area',outside:'Outside the clinic area (manager will review)',late:'Late (min)',early:'Early leave (min)',
+ noemp:'Your account is not linked to an employee. Ask the manager to add your email, then sign in again, or create a new workspace as a manager.',mkorg:'Create workspace (manager)',orgname:'Organization name',create:'Create',
+ emps:'Employees',addemp:'Add employee',name:'Arabic name',nameen:'English name (optional)',job:'Job title',clinic:'Clinic',shs:'Shift start',she:'Shift end',grace:'Grace (min)',
+ latededuct:'Lateness deduction',view:'Can see own records',add:'Add',clinics:'Clinics',addcl:'Add clinic',clname:'Clinic name',rad:'Radius (m)',useloc:'Use my current location as the clinic location',
+ today:'Today attendance',emp:'Employee',inn:'In',outt:'Out',late2:'Late',rev:'Review',my:'My records',none:'No data',days:'Days',saved:'Saved',
+ nopos:'Get location first',sel:'(none)',invite:'The employee signs in on this page with the same email entered here.',yes:'Yes',no:'No',mgr:'Manager',empv:'Employee'}};
+var lang=localStorage.getItem('mp.lang')||'ar',sb=supabase.createClient(SB_URL,SB_KEY),$=function(s){return document.querySelector(s)};
+function t(k){return T[lang][k]||k}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var IC={pin:'<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+ out:'<svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>',
+ plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'};
+function setLang(l){lang=l;localStorage.setItem('mp.lang',l);document.documentElement.lang=l;document.documentElement.dir=l=='ar'?'rtl':'ltr';document.body.className=l=='en'?'en':'';
+ $('#lng').textContent=l=='ar'?'English':'العربية';$('#ttl').textContent=t('title');document.title=t('title');$('#out').innerHTML=IC.out+t('logout');boot()}
+$('#lng').onclick=function(){setLang(lang=='ar'?'en':'ar')};
+$('#out').onclick=function(){sb.auth.signOut().then(boot)};
+var A=$('#app');
+function msg(c,tx){return '<div class="msg '+c+'">'+esc(tx)+'</div>'}
+function getPos(){return new Promise(function(res,rej){if(!navigator.geolocation)return rej(new Error('no geolocation'));navigator.geolocation.getCurrentPosition(function(p){res(p.coords)},function(e){rej(new Error(t('nolocperm')))},{enableHighAccuracy:true,timeout:20000,maximumAge:0})})}
+function loginView(note){
+ A.innerHTML='<div class="card"><div class="tabs"><button class="on" id="tl">'+t('login')+'</button><button class="alt" id="ts">'+t('signup')+'</button></div>'+
+ '<label>'+t('email')+'</label><input id="em" type="email" autocomplete="email" dir="ltr"><label>'+t('pass')+'</label><input id="pw" type="password" autocomplete="current-password" dir="ltr"><div id="lm">'+(note||'')+'</div><button class="big" id="go">'+t('login')+'</button></div>';
+ var mode='in';$('#tl').onclick=function(){mode='in';$('#tl').className='on';$('#ts').className='alt';$('#go').textContent=t('login')};
+ $('#ts').onclick=function(){mode='up';$('#ts').className='on';$('#tl').className='alt';$('#go').textContent=t('signup')};
+ $('#go').onclick=function(){var e=$('#em').value.trim(),p=$('#pw').value;$('#go').disabled=true;
+  var q=mode=='in'?sb.auth.signInWithPassword({email:e,password:p}):sb.auth.signUp({email:e,password:p});
+  q.then(function(r){$('#go').disabled=false;if(r.error){$('#lm').innerHTML=msg('er',r.error.message);return}
+   if(!r.data.session){$('#lm').innerHTML=msg('nt','Check your email to confirm, then sign in. / افتح بريدك لتأكيد الحساب ثم سجل الدخول.');return}boot()})}}
+var boot;
+async function employeeView(){
+ A.innerHTML='<div class="card"><h2>'+t('empv')+'</h2><div id="st"></div><button class="big in" id="bi">'+IC.pin+t('checkin')+'</button><button class="big out" id="bo">'+IC.out+t('checkout')+'</button></div><div id="mine"></div>';
+ function act(kind){return async function(){$('#bi').disabled=$('#bo').disabled=true;$('#st').innerHTML=msg('nt',t('loc'));
+  try{var p=await getPos();var r=await sb.rpc('check_in',{p_kind:kind,p_lat:p.latitude,p_lon:p.longitude,p_acc:p.accuracy});
+   if(r.error){$('#st').innerHTML=msg('er',r.error.message.indexOf('no employee')>=0?t('noemp'):r.error.message)}
+   else{var d=r.data;$('#st').innerHTML=msg('ok',t('done')+' ('+(kind=='in'?t('inn'):t('outt'))+') '+(d.at||'').slice(0,5))+msg(d.inside===false?'er':'nt',d.inside===false?t('outside'):d.inside?t('inside'):'')+
+    (kind=='in'&&d.late_min!=null?msg('nt',t('late')+': '+d.late_min):'')+(kind=='out'&&d.early_min?msg('nt',t('early')+': '+d.early_min):'');mine()}
+  }catch(e){$('#st').innerHTML=msg('er',e.message)}
+  $('#bi').disabled=$('#bo').disabled=false}}
+ $('#bi').onclick=act('in');$('#bo').onclick=act('out');
+ async function mine(){var r=await sb.from('attendance_days').select('day,first_in,last_out,late_min,early_min').order('day',{ascending:false}).limit(14);
+  if(r.error||!r.data.length){$('#mine').innerHTML='';return}
+  $('#mine').innerHTML='<div class="card"><h2>'+t('my')+'</h2><table><tr><th>'+t('days')+'</th><th>'+t('inn')+'</th><th>'+t('outt')+'</th><th>'+t('late2')+'</th></tr>'+r.data.map(function(x){return '<tr><td>'+esc(x.day)+'</td><td>'+esc((x.first_in||'').slice(0,5))+'</td><td>'+esc((x.last_out||'').slice(0,5))+'</td><td>'+x.late_min+'</td></tr>'}).join('')+'</table></div>'}
+ mine()}
+async function noOrg(){A.innerHTML=msg('nt',t('noemp'))+'<div class="card"><h2>'+t('mkorg')+'</h2><label>'+t('orgname')+'</label><input id="on"><button class="big" id="mk">'+IC.plus+t('create')+'</button><div id="mm"></div></div>';
+ $('#mk').onclick=async function(){var r=await sb.rpc('create_org',{p_name:$('#on').value.trim()});if(r.error)$('#mm').innerHTML=msg('er',r.error.message);else boot()}}
+async function managerView(mem){
+ var org=mem.org_id;
+ var cl=await sb.from('clinics').select('*').eq('org_id',org).order('name');
+ var em=await sb.from('employees').select('*').eq('org_id',org).order('name');
+ var today=new Date().toLocaleDateString('en-CA');
+ var ad=await sb.from('attendance_days').select('*').eq('org_id',org).eq('day',today);
+ var C=cl.data||[],E=em.data||[],D=ad.data||[],byE={};E.forEach(function(e){byE[e.id]=e});
+ var nm=function(e){return e?(lang=='en'&&e.name_en?e.name_en:e.name):''};
+ var h='<div class="card"><h2>'+esc(mem.orgs&&mem.orgs.name)+' <span class="tag">'+t('mgr')+'</span></h2><div class="small">'+t('invite')+'</div></div>';
+ h+='<div class="card"><h2>'+t('today')+'</h2>'+(D.length?'<table><tr><th>'+t('emp')+'</th><th>'+t('inn')+'</th><th>'+t('outt')+'</th><th>'+t('late2')+'</th><th></th></tr>'+D.map(function(x){return '<tr><td>'+esc(nm(byE[x.employee_id]))+'</td><td>'+esc((x.first_in||'').slice(0,5))+'</td><td>'+esc((x.last_out||'').slice(0,5))+'</td><td>'+x.late_min+'</td><td>'+(x.needs_review?'<span class="tag w">'+t('rev')+'</span>':'')+'</td></tr>'}).join('')+'</table>':'<div class="small">'+t('none')+'</div>')+'</div>';
+ h+='<div class="card"><h2>'+t('clinics')+'</h2>'+C.map(function(c){return '<div>'+esc(lang=='en'&&c.name_en?c.name_en:c.name)+' <span class="small">'+(c.lat!=null?c.lat.toFixed(5)+', '+c.lon.toFixed(5)+' · '+c.radius_m+'m':'')+'</span></div>'}).join('')+
+  '<h2 style="margin-top:12px">'+t('addcl')+'</h2><label>'+t('clname')+'</label><input id="cn"><label>'+t('clname')+' (EN)</label><input id="cne" dir="ltr"><label>'+t('rad')+'</label><input id="cr" type="number" value="150"><div class="row" style="margin-top:8px"><button class="alt" id="cp">'+IC.pin+t('useloc')+'</button><button id="ca">'+IC.plus+t('add')+'</button></div><div id="cm"></div></div>';
+ h+='<div class="card"><h2>'+t('emps')+' ('+E.length+')</h2>'+E.map(function(e){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #e1f0f5;padding:6px 0"><span>'+esc(nm(e))+'<br><span class="small">'+esc(e.email||'')+' · '+e.shift_start.slice(0,5)+'-'+e.shift_end.slice(0,5)+'</span></span><button class="alt" data-v="'+e.id+'" data-on="'+(e.view_enabled?1:0)+'">'+t('view')+': '+(e.view_enabled?t('yes'):t('no'))+'</button></div>'}).join('')+
+  '<h2 style="margin-top:12px">'+t('addemp')+'</h2><label>'+t('name')+'</label><input id="en"><label>'+t('nameen')+'</label><input id="ene" dir="ltr"><label>'+t('job')+'</label><input id="ej"><label>'+t('email')+'</label><input id="ee" type="email" dir="ltr">'+
+  '<label>'+t('clinic')+'</label><select id="ec"><option value="">'+t('sel')+'</option>'+C.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join('')+'</select>'+
+  '<div class="row"><div><label>'+t('shs')+'</label><input id="es" type="time" value="09:00"></div><div><label>'+t('she')+'</label><input id="ef" type="time" value="17:00"></div></div>'+
+  '<div class="row"><div><label>'+t('grace')+'</label><input id="eg" type="number" value="0"></div><div><label>'+t('latededuct')+'</label><select id="el"><option value="1">'+t('yes')+'</option><option value="0">'+t('no')+'</option></select></div></div>'+
+  '<label>'+t('view')+'</label><select id="ev"><option value="0">'+t('no')+'</option><option value="1">'+t('yes')+'</option></select><button class="big" id="ea">'+IC.plus+t('add')+'</button><div id="em2"></div></div>';
+ A.innerHTML=h;
+ var pos=null;
+ $('#cp').onclick=async function(){try{pos=await getPos();$('#cm').innerHTML=msg('ok',pos.latitude.toFixed(5)+', '+pos.longitude.toFixed(5))}catch(e){$('#cm').innerHTML=msg('er',e.message)}};
+ $('#ca').onclick=async function(){if(!pos)return $('#cm').innerHTML=msg('er',t('nopos'));
+  var r=await sb.from('clinics').insert({org_id:org,name:$('#cn').value.trim(),name_en:$('#cne').value.trim()||null,lat:pos.latitude,lon:pos.longitude,radius_m:+$('#cr').value||150});
+  if(r.error)$('#cm').innerHTML=msg('er',r.error.message);else boot()};
+ $('#ea').onclick=async function(){var r=await sb.from('employees').insert({org_id:org,name:$('#en').value.trim(),name_en:$('#ene').value.trim()||null,job:$('#ej').value.trim()||null,email:$('#ee').value.trim().toLowerCase()||null,clinic_id:$('#ec').value||null,
+   shift_start:$('#es').value,shift_end:$('#ef').value,grace_min:+$('#eg').value||0,late_deduction:$('#el').value=='1',view_enabled:$('#ev').value=='1'});
+  if(r.error)$('#em2').innerHTML=msg('er',r.error.message);else boot()};
+ A.querySelectorAll('button[data-v]').forEach(function(b){b.onclick=async function(){var r=await sb.from('employees').update({view_enabled:b.dataset.on!='1'}).eq('id',b.dataset.v);if(r.error)alert(r.error.message);else boot()}})}
+// route: managers see manager view; others employee view; users with nothing can create an org
+async function route(){
+ var s=(await sb.auth.getSession()).data.session;$('#out').hidden=!s;if(!s)return loginView();
+ var m=await sb.from('org_members').select('org_id,role,orgs(name)').limit(1);
+ if(m.error)return A.innerHTML=msg('er',m.error.message);
+ if(m.data.length)return managerView(m.data[0]);
+ await sb.rpc('claim_employee');
+ employeeOrNew()}
+async function employeeOrNew(){employeeView();A.insertAdjacentHTML('beforeend','<div class="card"><button class="alt" id="mo">'+t('mkorg')+'</button></div>');$('#mo').onclick=noOrg}
+boot=route;
+setLang(lang);
+</script></body></html>
