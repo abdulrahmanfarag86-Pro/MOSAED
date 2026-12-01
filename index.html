@@ -3160,6 +3160,47 @@ var _rt=route;route=function(){if(REC.on)return;return _rt.apply(this,arguments)
   if(bar){var b=bar.querySelector('.xl-brand');if(!b){b=document.createElement('span');b.className='xl-brand';bar.appendChild(b)}
    var tx=(typeof t==='function')?t('short'):'';if(b.textContent!==tx)b.textContent=tx}}
  tick();setInterval(tick,700)})();
+/* ---------- gen48: platform co-admins (system owner only) ---------- */
+X.pa_tab=['فريق النظام','System team'];
+var _at=admTabs;
+admTabs=function(){var h=_at();if(ADM.role!=='owner')return h;var on=ADM.tab==='pa';
+ return h.replace(/<\/div>$/,'<button type="button" role="tab" data-t="pa" class="'+(on?'on':'')+'"'+(on?' aria-selected="true"':'')+'><span>'+IC2.users+'</span>'+esc(x('pa_tab'))+'</button></div>')};
+var _va=vAdmin;
+vAdmin=async function(){try{var r=await sb.rpc('my_platform_role');ADM.role=(r&&!r.error)?r.data:null}catch(e){ADM.role=null}
+ if(ADM.role!=='owner'&&ADM.tab==='pa')ADM.tab='ov';return _va()};
+var _ar=admRender;
+admRender=function(){
+ if(ADM.tab!=='pa'||ADM.role!=='owner')return _ar();
+ frame('<div class="xt-adh"><span>'+IC2.shield+'</span><div><h1>'+esc(x('ad_t'))+'</h1></div>'+(ADM.hasOrg?'<button type="button" class="alt" id="ad-app">'+esc(x('ad_openapp'))+'</button>':'')+'</div>'+admTabs()+'<div id="ad-b">'+skel(3)+'</div>',true);
+ $('.gt-w',gate).classList.add('xt-wide');
+ [].forEach.call(gate.querySelectorAll('.xt-tabs button'),function(b){b.onclick=function(){ADM.tab=b.getAttribute('data-t');admRender()}});
+ var oa=$('#ad-app',gate);if(oa)oa.onclick=function(){sessionStorage.setItem('mp.noadmin','1');route()};
+ aPa().catch(function(e){var b=$('#ad-b',gate);if(b)b.innerHTML=msg('er',errText(e))})};
+async function aPa(){
+ var b=$('#ad-b',gate),r=await sb.rpc('pa_list');
+ if(r.error){var e0=String(r.error.message||'');b.innerHTML=msg('er',/could not find|schema cache|does not exist/i.test(e0)?LL('الميزة تحتاج تشغيل ملف supabase-v7-4.sql مرة واحدة في Supabase.','This needs supabase-v7-4.sql run once in Supabase.'):errText(r.error));return}
+ var A=r.data||[];
+ var tg=function(c,t2){return '<span class="xt-st '+c+'">'+esc(t2)+'</span>'};
+ var h='<style>.pa-c{background:#fff;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 6px 18px rgba(30,86,104,.08)}.pa-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.pa-n{font-size:12.5px;opacity:.75;line-height:1.8}.pa-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pa-a button{flex:1 1 90px;min-height:40px;border-radius:12px;border:0;font:600 13px Alexandria,sans-serif;background:#31accc;color:#fff;cursor:pointer}.pa-a button.alt{background:#e3f4f9;color:#1e5668}.pa-a button.bad{background:#fbe9e7;color:#b4361f}.pa-in{width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border:1.5px solid #b9dbe6;border-radius:12px;font:inherit;font-size:16px;margin-top:8px}</style>'+
+  '<div class="pa-c"><div class="pa-h"><b>'+esc(LL('إضافة مساعد للنظام بالإيميل','Add a system assistant by email'))+'</b></div><div class="pa-n">'+esc(LL('اكتب الإيميل المسجل للشخص بالضبط. بعد الإضافة يقدر يدخل لوحة تحكم مدير النظام ويدير العملاء والباقات والمدفوعات والإعلانات معك. أنت وحدك تضيف وتعلّق وتزيل. لا يقدر هو يضيف أحدًا.','Type the exact email the person registered with. They can then enter the system admin panel and help with clients, plans, payments and announcements. Only you can add, suspend or remove. They cannot add anyone.'))+'</div><input id="pa-em" class="pa-in" type="email" dir="ltr" autocomplete="off" placeholder="name@example.com"><div class="pa-a"><button id="pa-add" type="button">'+esc(LL('إضافة','Add'))+'</button></div><div id="pa-m"></div></div>'+
+  '<h3>'+esc(LL('مديرو النظام','System admins'))+'</h3>'+
+  A.map(function(a,i){var own=a.role==='owner';return '<div class="pa-c"><div class="pa-h"><b>'+esc(a.name||a.email)+'</b><span>'+tg(own?'ok':'',own?LL('المالك','Owner'):LL('مساعد','Assistant'))+(a.suspended?' '+tg('bad',LL('معلّق','Suspended')):'')+'</span></div><div class="pa-n" dir="ltr">'+esc(a.email||'')+'</div>'+
+   (own?'':'<div class="pa-a"><button class="alt" data-pa="'+i+'|'+(a.suspended?'activate':'suspend')+'">'+esc(a.suspended?LL('تفعيل','Activate'):LL('تعليق','Suspend'))+'</button><button class="bad" data-pa="'+i+'|remove">'+esc(LL('إزالة','Remove'))+'</button></div>')+'</div>'}).join('');
+ b.innerHTML=h;
+ var msg2=function(c,t2){b.querySelector('#pa-m').innerHTML=msg(c,t2)};
+ b.querySelector('#pa-add').onclick=async function(){var btn=this,em=b.querySelector('#pa-em').value.trim();
+  if(!em)return msg2('er',LL('اكتب الإيميل أولاً.','Enter an email first.'));
+  if(!confirm(LL('هذا الشخص سيدخل لوحة تحكم النظام كلها. تأكيد الإضافة؟','This person will be able to enter the whole system admin panel. Add them?')))return;
+  btn.disabled=true;var rr=await sb.rpc('pa_add_by_email',{p_email:em});btn.disabled=false;
+  if(rr.error)return msg2('er',errText(rr.error));
+  var st=(rr.data||{}).status;
+  if(st==='added'){toast(LL('تمت الإضافة','Added'));await aPa();var m2=b.querySelector('#pa-m');if(m2)m2.innerHTML=msg('ok',LL('تمت إضافة '+((rr.data||{}).name||em)+'. وصله إشعار داخل التطبيق ويقدر يدخل لوحة النظام الآن.','Added '+((rr.data||{}).name||em)+'. They got an in-app notice and can open the admin panel now.'));return}
+  msg2(st==='already'?'nt':'er',{not_found:LL('لا يوجد حساب مسجل بهذا الإيميل. اطلب منه إنشاء حساب في التطبيق أولاً.','No account is registered with this email. Ask them to sign up first.'),already:LL('هذا الشخص مضاف بالفعل.','This person is already added.'),self:LL('هذا إيميلك أنت.','That is your own email.'),bad_email:LL('صيغة الإيميل غير صحيحة.','The email format is invalid.')}[st]||LL('تعذر التنفيذ.','Could not complete.'))};
+ [].forEach.call(b.querySelectorAll('[data-pa]'),function(bt){bt.onclick=async function(){var p=bt.getAttribute('data-pa').split('|'),a=A[+p[0]];
+  if(p[1]==='remove'&&!confirm(LL('إزالة هذا الشخص من مديري النظام؟','Remove this person from the system admins?')))return;
+  bt.disabled=true;var rr=await sb.rpc('pa_set',{p_user:a.user_id,p_action:p[1]});
+  if(rr.error){bt.disabled=false;return msg2('er',errText(rr.error))}
+  toast(LL('تم','Done'));aPa()}})}
 
 
 (function(){var s=document.createElement('style');s.textContent='.gt-logo{width:auto!important;height:36px!important;background:none!important;border-radius:0!important;padding:0 2px}.gt-logo img{height:34px;width:auto;display:block}.gt-ic{width:auto!important;height:auto!important;min-width:96px;padding:12px 18px;border-radius:22px!important}.gt-ic img{height:60px;width:auto;display:block}#ad-b input:not([type=checkbox]):not([type=file]):not([type=date]){width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #cfe6ee;border-radius:14px;font:inherit;background:#fff;min-height:46px;margin:4px 0 8px}#ad-b input[type=checkbox]{width:20px;height:20px;accent-color:#31accc}';document.head.appendChild(s)})();
