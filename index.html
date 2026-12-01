@@ -2971,13 +2971,13 @@ function amDd(){
   who.insertBefore(b,who.firstChild);
   b.onclick=function(ev){ev.stopPropagation();var m=document.getElementById('xa-dm');if(!m){m=document.createElement('div');m.id='xa-dm';m.setAttribute('role','menu');document.body.appendChild(m);document.addEventListener('click',function(){m.classList.remove('on')})}
    if(m.classList.contains('on')){m.classList.remove('on');return}
-   var it=own?[['team','users',LL('فريق الإدارة','Management team')],['my','coin',LL('أموالي','My Money')],['sub','crown',LL('اشتراكي','My subscription')],['cloud','cloud',LL('النسخة الاحتياطية / السحابة','Backup / Cloud')]]:[];
+   var it=own?[['team','users',LL('فريق الإدارة','Management team')],['my','coin',LL('أموالي','My Money')],['sub','crown',LL('اشتراكي','My subscription')],['cloud','cloud',LL('النسخة الاحتياطية / السحابة','Backup / Cloud')]]:(adm&&ADM.role==='owner'?[['pa','users',LL('فريق النظام','System team')]]:[]);
    var ac=[['name','user',LL('تعديل الاسم','Edit name')],['pw','lock',LL('تغيير كلمة المرور','Change password')],].concat(adm?[]:[['leave','leave',LL('مغادرة عيادة','Leave a clinic')]]).concat([['out','out',LL('تسجيل الخروج','Sign out')]]);
    var nm0=((ME&&ME.profile&&ME.profile.full_name)||(document.querySelector('#mp-bar .mp-who b')||{}).textContent||'').trim(),em0=(USER&&USER.email)||'';
    m.dir=dirOf();m.innerHTML='<div class="xa-me"><i>'+esc((nm0||em0||'?').charAt(0))+'</i><div><b id="xa-nm">'+esc(nm0||em0)+'</b><small dir="ltr">'+esc(em0)+'</small></div></div>'+
     it.map(function(a){return '<button type="button" data-s="'+a[0]+'">'+DDI[a[1]]+'<span>'+esc(a[2])+'</span></button>'}).join('')+(it.length?'<hr>':'')+
     ac.map(function(a){return '<button type="button" data-a="'+a[0]+'"'+(a[0]==='out'?' class="xa-red"':'')+'>'+DDI[a[1]]+'<span>'+esc(a[2])+'</span></button>'}).join('');
-   [].forEach.call(m.querySelectorAll('button[data-s]'),function(x2){x2.onclick=function(e2){e2.stopPropagation();m.classList.remove('on');amGo(x2.getAttribute('data-s'))}});
+   [].forEach.call(m.querySelectorAll('button[data-s]'),function(x2){x2.onclick=function(e2){e2.stopPropagation();m.classList.remove('on');var key=x2.getAttribute('data-s');if(key==='pa'){ADM.tab='pa';admRender();return}amGo(key)}});
    [].forEach.call(m.querySelectorAll('button[data-a]'),function(x2){x2.onclick=function(e2){e2.stopPropagation();m.classList.remove('on');amAcct(x2.getAttribute('data-a'))}});
    amMyName(m);
    var r=b.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.maxWidth='calc(100vw - 16px)';
@@ -3162,9 +3162,6 @@ var _rt=route;route=function(){if(REC.on)return;return _rt.apply(this,arguments)
  tick();setInterval(tick,700)})();
 /* ---------- gen48: platform co-admins (system owner only) ---------- */
 X.pa_tab=['فريق النظام','System team'];
-var _at=admTabs;
-admTabs=function(){var h=_at();if(ADM.role!=='owner')return h;var on=ADM.tab==='pa';
- return h.replace(/<\/div>$/,'<button type="button" role="tab" data-t="pa" class="'+(on?'on':'')+'"'+(on?' aria-selected="true"':'')+'><span>'+IC2.users+'</span>'+esc(x('pa_tab'))+'</button></div>')};
 var _va=vAdmin;
 vAdmin=async function(){try{var r=await sb.rpc('my_platform_role');ADM.role=(r&&!r.error)?r.data:null}catch(e){ADM.role=null}
  if(ADM.role!=='owner'&&ADM.tab==='pa')ADM.tab='ov';return _va()};
