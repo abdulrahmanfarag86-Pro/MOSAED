@@ -2505,7 +2505,7 @@ var xcss=document.createElement('style');xcss.textContent=`
 #mp-hx{margin:12px 0;font-family:Alexandria,Tahoma,sans-serif}
 .xt-ps{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-radius:16px;padding:12px 14px;margin:0 0 12px;font-size:13px;line-height:1.7}
 .xt-ps b{flex:1;min-width:150px}.xt-ps.ok{background:#e8f6fa;color:#1d6f86;border:1px solid #bfe3ee}
-.xt-bl{position:absolute;top:9px;left:11px;height:34px;width:auto;margin:0;z-index:1}
+.xt-bl{position:absolute;top:8px;left:10px;height:42px;width:auto;margin:0;z-index:1}
 .att-banner{position:relative}
 .xt-lg{height:30px;width:auto;display:block;flex:none}
 .xt-bell{position:relative;flex:none;width:34px;height:34px;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;border:0;display:grid;place-items:center;cursor:pointer;padding:0}
@@ -2614,12 +2614,14 @@ function logoFix(){
  [].forEach.call(document.querySelectorAll('.gt-top,.xt-adh,#mp-bar'),function(bar){
   var host=bar.id==='mp-bar'?bar:(bar.classList.contains('xt-adh')?bar:(bar.querySelector('.gt-tools')||bar));
   var lg=bar.querySelector('.xt-lg');
-  if(!lg){lg=document.createElement('img');lg.className='xt-lg';lg.src=LOGO_A;lg.alt='Mosaed';host.appendChild(lg)}
+  if(!lg){lg=document.createElement('img');lg.className='xt-lg';lg.alt='Mosaed';host.appendChild(lg)}
+  var lsrc=LOGO_B;if(lg.getAttribute('src')!==lsrc)lg.src=lsrc;
   var bl=bar.querySelector('.xt-bell');
   if(!bl){bl=document.createElement('button');bl.type='button';bl.className='xt-bell';bl.setAttribute('aria-label',x('nt_bell'));bl.innerHTML=IC2.bell+'<i></i>';bl.onclick=openNotif;host.appendChild(bl);ntBadge()}
   var inl=bar.querySelector('.xt-lg-in');
-  if(!bar.querySelector('.xt-lg-in')){inl=document.createElement('img');inl.className='xt-lg-in';inl.src=LOGO_A;inl.alt='Mosaed';
+  if(!bar.querySelector('.xt-lg-in')){inl=document.createElement('img');inl.className='xt-lg-in';inl.src=LOGO_B;inl.alt='Mosaed';
    var br=bar.querySelector('.gt-brand,.mp-who,.xt-adh div')||bar;br.insertBefore(inl,br.firstChild)}
+  if(inl||(inl=bar.querySelector('.xt-lg-in'))){var isrc=LOGO_B;if(inl.getAttribute('src')!==isrc)inl.src=isrc}
   var cs=getComputedStyle(bar),gap=parseFloat(cs.columnGap)||0,sum=0,k=[].slice.call(bar.children);
   k.forEach(function(c){if(c===lg&&bar.classList.contains('lg-tight'))return;var s=getComputedStyle(c);sum+=c.getBoundingClientRect().width+(parseFloat(s.marginLeft)||0)+(parseFloat(s.marginRight)||0)});
   sum+=gap*Math.max(0,k.length-1);
@@ -2760,7 +2762,7 @@ function pwaBoot(){
 /* ---------- floating logo (v5) ---------- */
 X.fl_on=['صوت الأيقونة العائمة: شغال (اضغط للإيقاف)','Floating logo sound: on (tap to mute)'];
 X.fl_off=['صوت الأيقونة العائمة: مقفول (اضغط للتشغيل)','Floating logo sound: off (tap to turn on)'];
-var FLS=[{"in": [[0.0, "sine", 523.2511306011972, 523.2511306011972, 0.5, 0.04], [0.09, "sine", 659.2551138257398, 659.2551138257398, 0.5, 0.04], [0.18, "sine", 783.9908719634985, 783.9908719634985, 0.5, 0.04], [0.27, "sine", 1046.5022612023945, 1046.5022612023945, 0.5, 0.04]], "hop": [[0, "sine", 1318.5102276514797, 1318.5102276514797, 0.35, 0.03]], "out": [[0.0, "sine", 1046.5022612023945, 1046.5022612023945, 0.45, 0.035], [0.09, "sine", 783.9908719634985, 783.9908719634985, 0.45, 0.035], [0.18, "sine", 659.2551138257398, 659.2551138257398, 0.45, 0.035], [0.27, "sine", 523.2511306011972, 523.2511306011972, 0.45, 0.035]]}, {"in": [[0, "noise", 400, 2500, 0.35, 0.09]], "hop": [[0, "sine", 700, 160, 0.09, 0.08]], "out": [[0, "noise", 2500, 300, 0.35, 0.09]]}, {"in": [[0.0, "square", 261.6255653005986, 261.6255653005986, 0.07, 0.018], [0.06, "square", 329.6275569128699, 329.6275569128699, 0.07, 0.018], [0.12, "square", 391.99543598174927, 391.99543598174927, 0.07, 0.018], [0.18, "square", 523.2511306011972, 523.2511306011972, 0.07, 0.018]], "hop": [[0, "square", 783.9908719634985, 783.9908719634985, 0.05, 0.016]], "out": [[0.0, "square", 523.2511306011972, 523.2511306011972, 0.07, 0.018], [0.06, "square", 391.99543598174927, 391.99543598174927, 0.07, 0.018], [0.12, "square", 329.6275569128699, 329.6275569128699, 0.07, 0.018], [0.18, "square", 261.6255653005986, 261.6255653005986, 0.07, 0.018]]}, {"in": [[0.0, "sine", 293.6647679174076, 293.6647679174076, 0.22, 0.06], [0.11, "sine", 369.9944227116344, 369.9944227116344, 0.22, 0.06], [0.22, "sine", 440.0, 440.0, 0.22, 0.06]], "hop": [[0, "triangle", 900, 420, 0.05, 0.08]], "out": [[0.0, "sine", 440.0, 440.0, 0.22, 0.055], [0.11, "sine", 369.9944227116344, 369.9944227116344, 0.22, 0.055], [0.22, "sine", 293.6647679174076, 293.6647679174076, 0.22, 0.055]]}, {"in": [[0, "saw", 150, 700, 0.4, 0.012], [0, "sine", 300, 1400, 0.4, 0.03]], "hop": [[0, "sine", 1568, 1568, 0.12, 0.03], [0.07, "sine", 2093, 2093, 0.15, 0.025]], "out": [[0, "saw", 700, 120, 0.45, 0.012], [0, "sine", 1400, 250, 0.45, 0.03]]}, {"in": [[0, "sine", 300, 900, 0.12, 0.06], [0.1, "sine", 450, 1200, 0.12, 0.06], [0.2, "sine", 350, 1000, 0.14, 0.05]], "hop": [[0, "sine", 400, 1100, 0.1, 0.07]], "out": [[0, "sine", 1100, 350, 0.14, 0.06], [0.12, "sine", 900, 300, 0.16, 0.055]]}, {"in": [[0, "triangle", 150, 520, 0.12, 0.07], [0.12, "triangle", 520, 200, 0.22, 0.07]], "hop": [[0, "triangle", 200, 420, 0.07, 0.07], [0.07, "triangle", 420, 230, 0.1, 0.07]], "out": [[0, "triangle", 300, 600, 0.1, 0.065], [0.1, "triangle", 600, 120, 0.3, 0.07]]}],FL_AP=0,FL_AC=null,FL_ON=true,FL_CUR=FLS[0],FL_DUR=5500,FL_LAND=[1300,1950,3750],FL_EXIT=4900,FL_EL=null,FL_BUSY=false;
+var FLS=[{"in": [[0.0, "sine", 523.2511306011972, 523.2511306011972, 0.5, 0.04], [0.09, "sine", 659.2551138257398, 659.2551138257398, 0.5, 0.04], [0.18, "sine", 783.9908719634985, 783.9908719634985, 0.5, 0.04], [0.27, "sine", 1046.5022612023945, 1046.5022612023945, 0.5, 0.04]], "hop": [[0, "sine", 1318.5102276514797, 1318.5102276514797, 0.35, 0.03]], "out": [[0.0, "sine", 1046.5022612023945, 1046.5022612023945, 0.45, 0.035], [0.09, "sine", 783.9908719634985, 783.9908719634985, 0.45, 0.035], [0.18, "sine", 659.2551138257398, 659.2551138257398, 0.45, 0.035], [0.27, "sine", 523.2511306011972, 523.2511306011972, 0.45, 0.035]]}, {"in": [[0, "noise", 400, 2500, 0.35, 0.09]], "hop": [[0, "sine", 700, 160, 0.09, 0.08]], "out": [[0, "noise", 2500, 300, 0.35, 0.09]]}, {"in": [[0.0, "square", 261.6255653005986, 261.6255653005986, 0.07, 0.018], [0.06, "square", 329.6275569128699, 329.6275569128699, 0.07, 0.018], [0.12, "square", 391.99543598174927, 391.99543598174927, 0.07, 0.018], [0.18, "square", 523.2511306011972, 523.2511306011972, 0.07, 0.018]], "hop": [[0, "square", 783.9908719634985, 783.9908719634985, 0.05, 0.016]], "out": [[0.0, "square", 523.2511306011972, 523.2511306011972, 0.07, 0.018], [0.06, "square", 391.99543598174927, 391.99543598174927, 0.07, 0.018], [0.12, "square", 329.6275569128699, 329.6275569128699, 0.07, 0.018], [0.18, "square", 261.6255653005986, 261.6255653005986, 0.07, 0.018]]}, {"in": [[0.0, "sine", 293.6647679174076, 293.6647679174076, 0.22, 0.06], [0.11, "sine", 369.9944227116344, 369.9944227116344, 0.22, 0.06], [0.22, "sine", 440.0, 440.0, 0.22, 0.06]], "hop": [[0, "triangle", 900, 420, 0.05, 0.08]], "out": [[0.0, "sine", 440.0, 440.0, 0.22, 0.055], [0.11, "sine", 369.9944227116344, 369.9944227116344, 0.22, 0.055], [0.22, "sine", 293.6647679174076, 293.6647679174076, 0.22, 0.055]]}, {"in": [[0, "saw", 150, 700, 0.4, 0.012], [0, "sine", 300, 1400, 0.4, 0.03]], "hop": [[0, "sine", 1568, 1568, 0.12, 0.03], [0.07, "sine", 2093, 2093, 0.15, 0.025]], "out": [[0, "saw", 700, 120, 0.45, 0.012], [0, "sine", 1400, 250, 0.45, 0.03]]}, {"in": [[0, "sine", 300, 900, 0.12, 0.06], [0.1, "sine", 450, 1200, 0.12, 0.06], [0.2, "sine", 350, 1000, 0.14, 0.05]], "hop": [[0, "sine", 400, 1100, 0.1, 0.07]], "out": [[0, "sine", 1100, 350, 0.14, 0.06], [0.12, "sine", 900, 300, 0.16, 0.055]]}, {"in": [[0, "triangle", 150, 520, 0.12, 0.07], [0.12, "triangle", 520, 200, 0.22, 0.07]], "hop": [[0, "triangle", 200, 420, 0.07, 0.07], [0.07, "triangle", 420, 230, 0.1, 0.07]], "out": [[0, "triangle", 300, 600, 0.1, 0.065], [0.1, "triangle", 600, 120, 0.3, 0.07]]}],FL_AP=0,FL_AC=null,FL_ON=true,FL_CUR=FLS[0],FL_DUR=14000,FL_LAND=[1300,1950,3750],FL_EXIT=13400,FL_EL=null,FL_BUSY=false;
 function flOn(){try{FL_ON=localStorage.getItem('mp.snd')!=='0'}catch(e){FL_ON=true}return FL_ON}
 function fbToggle(){flOn();FL_ON=!FL_ON;try{localStorage.setItem('mp.snd',FL_ON?'1':'0')}catch(e){}flUnlock()}
 function flUnlock(){try{if(!FL_AC)FL_AC=new (window.AudioContext||window.webkitAudioContext)();if(FL_AC.state!=='running')FL_AC.resume()}catch(e){}}
@@ -2776,7 +2778,8 @@ function flPose(t){var x=0,y=0,sx=1,sy=1,o=1,ry=0,rx=0;
  else if(t<FL_EXIT){hop(800,30,500);hop(1500,24,450);hop(3300,18,450);
   if(t>=800&&t<1300)ry=180*flEase((t-800)/500);else if(t>=1300&&t<1500)ry=180;else if(t>=1500&&t<1950)ry=180+180*flEase((t-1500)/450);else if(t>=1950)ry=360;
   if(t>=1950&&t<3300)y+=-4*Math.sin((t-1950)/1350*Math.PI*2);
-  if(t>=3300&&t<3750){rx=-8*Math.sin((t-3300)/450*Math.PI)}}
+  if(t>=3300&&t<3750){rx=-8*Math.sin((t-3300)/450*Math.PI)}
+  if(t>=3750)y+=-3*Math.sin((t-3750)/1500*Math.PI*2)}
  else if(t<FL_DUR){var b=flIn((t-FL_EXIT)/600);x=-70*b;o=1-b*.6;ry=70*b}
  else o=0;
  return {ry:ry,rx:rx,x:x,y:y,sx:sx,sy:sy,o:Math.max(0,o)}}
@@ -2786,11 +2789,11 @@ function flMake(){if(FL_EL)return;var st=document.createElement('style');st.text
  d.querySelector('.f img').src=LOGO_B;d.querySelector('.b img').src=LOGO_A;document.body.appendChild(d);FL_EL=d}
 function flPlay(){if(FL_BUSY||document.visibilityState==='hidden')return;flMake();FL_BUSY=true;flOn();
  var reduce=false;try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
- if(reduce){FL_EL.style.opacity=1;FL_EL.style.transform='none';setTimeout(function(){FL_EL.style.opacity=0;FL_BUSY=false},5500);return}
+ if(reduce){FL_EL.style.opacity=1;FL_EL.style.transform='none';setTimeout(function(){FL_EL.style.opacity=0;FL_BUSY=false},14000);return}
  FL_CUR=FLS[FL_AP++%FLS.length];var lead=.05,t0=performance.now()+lead*1000;
  flEv(FL_CUR['in'],lead);FL_LAND.forEach(function(l){flEv(FL_CUR.hop,lead+l/1000)});flEv(FL_CUR.out,lead+FL_EXIT/1000);
  (function f(){var t=performance.now()-t0;flApply(t);if(t<FL_DUR)requestAnimationFrame(f);else{flApply(FL_DUR);FL_BUSY=false}})()}
-function flBoot(){setTimeout(function loop(){flPlay();setTimeout(loop,60000)},8000)}
+function flBoot(){setTimeout(function loop(){flPlay();setTimeout(loop,22000)},8000)}
 
 /* ---------- background refresh (no page reload) ---------- */
 var BG_LAST=Date.now(),BG_N=0;
