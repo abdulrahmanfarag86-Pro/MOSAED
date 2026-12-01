@@ -2736,7 +2736,7 @@ X.pwa_man=['لو مفيش نافذة تثبيت: من قائمة المتصفح 
 function pwaHead(){
  try{var m=document.createElement('link');m.rel='manifest';m.href='manifest.webmanifest';document.head.appendChild(m);
   var t=document.createElement('meta');t.name='theme-color';t.content='#31accc';document.head.appendChild(t);
-  var a=document.createElement('link');a.rel='apple-touch-icon';a.href='icon-180.png';document.head.appendChild(a);
+  var a=document.createElement('link');a.rel='apple-touch-icon';a.href='apple-touch-icon.png';document.head.appendChild(a);
   var mt=document.createElement('meta');mt.name='apple-mobile-web-app-capable';mt.content='yes';document.head.appendChild(mt);
   var ms=document.createElement('meta');ms.name='apple-mobile-web-app-status-bar-style';ms.content='black-translucent';document.head.appendChild(ms)}catch(e){}}
 function pwaSW(){
@@ -2834,23 +2834,39 @@ async function openTeam(){
  function sw(id,k,on){var p=PERMS.filter(function(a){return a[0]===k})[0];return '<label class="tm-sw'+(k==='pay'?' warn':'')+'"><input type="checkbox" data-k="'+k+'"'+(on?' checked':'')+'><span>'+esc(LL(p[1],p[2]))+'</span></label>'}
  var h='<style>.tm-c{background:#fff;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 6px 18px rgba(30,86,104,.08)}.tm-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.tm-h b{font-size:15px}.tm-sw{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #e6eef1;font-size:14px}.tm-sw.warn span{color:#b4361f;font-weight:700}.tm-sw input{width:20px;height:20px;accent-color:#31accc}.tm-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tm-a button{flex:1 1 90px;min-height:40px;border-radius:12px;border:0;font:600 13px Alexandria,sans-serif;background:#31accc;color:#fff}.tm-a button.alt{background:#e3f4f9;color:#1e5668}.tm-a button.bad{background:#fbe9e7;color:#b4361f}.tm-n{font-size:12px;opacity:.75;margin-top:6px;line-height:1.7}.tm-log{font-size:12px;line-height:1.9}</style>'+
   '<p class="gt-hint">'+esc(LL('اختر من موظفيك المرتبطين بحسابات مساعدا يساعدك في الإدارة، وحدد صلاحياته بمفاتيح. المالك وحده يغير الباقة والدفع والفريق.','Pick one of your linked employees as an assistant and set what they can do. Only the owner changes the plan, payment and the team.'))+'</p>'+
-  '<div class="tm-c"><div class="tm-h"><b>'+esc(LL('إضافة مساعد بالإيميل','Add assistant by email'))+'</b></div><div class="tm-n">'+esc(LL('اكتب الإيميل المسجل للشخص في النظام بالضبط. بعد الإضافة فعّل له الصلاحيات من بطاقته.','Type the exact email the person registered with. After adding, turn on permissions from their card.'))+'</div><input id="tm-em" type="email" dir="ltr" autocomplete="off" placeholder="name@example.com" style="width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border:1.5px solid #b9dbe6;border-radius:12px;font:inherit;font-size:16px;margin-top:8px"><div class="tm-a"><button id="tm-add" type="button">'+esc(LL('إضافة كمساعد','Add as assistant'))+'</button></div><div id="tm-am"></div></div>'+
-  '<h3>'+esc(LL('المساعدون','Assistants'))+'</h3>';
- h+=M.length?M.map(function(m,i){return '<div class="tm-c" data-m="'+i+'"><div class="tm-h"><b>'+esc(m.name||m.email)+'</b>'+(m.suspended?tmTag('bad',LL('معلّق','Suspended')):tmTag('ok',LL('نشط','Active')))+'</div>'+PERMS.map(function(p){return sw(i,p[0],m.perms&&m.perms[p[0]])}).join('')+
-   '<div class="tm-n">'+esc(LL('الرواتب مقفولة إلا لو فتحتها. التغيير يسري فورا.','Payroll stays locked unless you turn it on. Changes apply at once.'))+'</div>'+
-   '<div class="tm-a"><button data-save="'+i+'">'+esc(LL('حفظ الصلاحيات','Save'))+'</button><button class="alt" data-st="'+i+'|'+(m.suspended?'activate':'suspend')+'">'+esc(m.suspended?LL('تفعيل','Activate'):LL('تعليق','Suspend'))+'</button><button class="bad" data-st="'+i+'|remove">'+esc(LL('إزالة','Remove'))+'</button></div></div>'}).join(''):'<div class="tm-n">'+esc(LL('لا يوجد مساعدون بعد.','No assistants yet.'))+'</div>';
+  '<div class="tm-c"><div class="tm-h"><b>'+esc(LL('إضافة مدير أو مساعد بالإيميل','Add a manager or assistant by email'))+'</b></div><div class="tm-n">'+esc(LL('اكتب الإيميل المسجل للشخص في النظام بالضبط. تقدر تضيف أكتر من شخص، واحد بعد الآخر.','Type the exact email the person registered with. You can add several people, one after another.'))+'</div><input id="tm-em" type="email" dir="ltr" autocomplete="off" placeholder="name@example.com" style="width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border:1.5px solid #b9dbe6;border-radius:12px;font:inherit;font-size:16px;margin-top:8px">'+
+  '<div class="tm-a" id="tm-role"><button type="button" data-r="assistant">'+esc(LL('مساعد','Assistant'))+'</button><button type="button" class="alt" data-r="manager">'+esc(LL('مدير','Manager'))+'</button></div>'+
+  '<div id="tm-pp"><label class="tm-sw" style="border-top:0"><input type="checkbox" id="tm-all"><span><b>'+esc(LL('كل الصلاحيات','All permissions'))+'</b></span></label>'+PERMS.map(function(p){return '<label class="tm-sw'+(p[0]==='pay'?' warn':'')+'"><input type="checkbox" data-n="'+p[0]+'"><span>'+esc(LL(p[1],p[2]))+'</span></label>'}).join('')+'</div>'+
+  '<div class="tm-n" id="tm-rn"></div><div class="tm-a"><button id="tm-add" type="button">'+esc(LL('إضافة','Add'))+'</button></div><div id="tm-am"></div></div>'+
+  '<h3>'+esc(LL('المديرون والمساعدون','Managers and assistants'))+'</h3>';
+ h+=M.length?M.map(function(m,i){return '<div class="tm-c" data-m="'+i+'"><div class="tm-h"><b>'+esc(m.name||m.email)+'</b>'+(m.role==='manager'?tmTag('ok',LL('مدير','Manager')):'')+(m.suspended?tmTag('bad',LL('معلّق','Suspended')):tmTag('ok',LL('نشط','Active')))+'</div><div class="tm-n" dir="ltr" style="margin:0 0 6px">'+esc(m.email||'')+'</div>'+(m.role==='manager'?'<div class="tm-n">'+esc(LL('مدير: كل الصلاحيات بما فيها الرواتب. لتغيير ذلك أزله وأضفه كمساعد.','Manager: all permissions including payroll. To change that, remove and re-add as an assistant.'))+'</div>':PERMS.map(function(p){return sw(i,p[0],m.perms&&m.perms[p[0]])}).join('')+
+   (m.role==='manager'?'':'<div class="tm-n">'+esc(LL('الرواتب مقفولة إلا لو فتحتها. التغيير يسري فورا.','Payroll stays locked unless you turn it on. Changes apply at once.'))+'</div>'))+
+   '<div class="tm-a">'+(m.role==='manager'?'':'<button data-save="'+i+'">'+esc(LL('حفظ الصلاحيات','Save'))+'</button>')+'<button class="alt" data-st="'+i+'|'+(m.suspended?'activate':'suspend')+'">'+esc(m.suspended?LL('تفعيل','Activate'):LL('تعليق','Suspend'))+'</button><button class="bad" data-st="'+i+'|remove">'+esc(LL('إزالة','Remove'))+'</button></div></div>'}).join(''):'<div class="tm-n">'+esc(LL('لا يوجد مساعدون بعد.','No assistants yet.'))+'</div>';
  h+='<h3>'+esc(LL('حسابات الموظفين','Employee accounts'))+'</h3>';
  h+=C.length?C.map(function(c,i){var sus=c.status==='S';return '<div class="tm-c"><div class="tm-h"><b>'+esc(c.name)+'</b>'+(sus?tmTag('bad',LL('معلّق','Suspended')):tmTag('ok',LL('نشط','Active')))+'</div><div class="tm-n" dir="ltr">'+esc(c.email||'')+'</div><div class="tm-a">'+
    '<button data-mk="'+i+'">'+esc(LL('اجعله مساعدا','Make assistant'))+'</button><button class="alt" data-cs="'+i+'|'+(sus?'activate':'suspend')+'">'+esc(sus?LL('تفعيل','Activate'):LL('تعليق','Suspend'))+'</button><button class="bad" data-cs="'+i+'|remove">'+esc(LL('إزالة من المنشأة','Remove'))+'</button></div></div>'}).join(''):'<div class="tm-n">'+esc(LL('لا توجد حسابات موظفين مرتبطة.','No linked employee accounts.'))+'</div>';
  h+='<h3>'+esc(LL('سجل التغييرات','Change log'))+'</h3><div class="tm-c tm-log">'+(G.length?G.map(function(g){return esc(new Date(g.at).toLocaleString(lang()==='en'?'en-GB':'ar-EG'))+' · '+esc(g.action)}).join('<br>'):esc(LL('لا يوجد.','Empty.')))+'</div><div id="tm-m"></div>';
  tmHost().innerHTML=h;
- var ab=tmHost().querySelector('#tm-add');if(ab)ab.onclick=async function(){var em=tmHost().querySelector('#tm-em').value.trim(),mm=tmHost().querySelector('#tm-am');
+var ROLE='assistant',HH=tmHost();
+ function rnote(){var m=ROLE==='manager';HH.querySelector('#tm-pp').style.display=m?'none':'';HH.querySelector('#tm-rn').textContent=m?LL('المدير يحصل على كل الصلاحيات بما فيها الرواتب وكل مبالغها. المالك وحده يبقى المتحكم في الباقة والدفع والفريق.','A manager gets every permission including payroll and all salary amounts. Only the owner keeps control of the plan, payment and team.'):LL('المساعد يحصل فقط على ما تفعّله له. الرواتب مقفولة إلا لو فعّلتها.','An assistant only gets what you turn on. Payroll stays locked unless you enable it.');
+  [].forEach.call(HH.querySelectorAll('#tm-role button'),function(x2){x2.className=x2.getAttribute('data-r')===ROLE?'':'alt'})}
+ [].forEach.call(HH.querySelectorAll('#tm-role button'),function(x2){x2.onclick=function(){ROLE=x2.getAttribute('data-r');rnote()}});
+ var al=HH.querySelector('#tm-all');al.onchange=function(){[].forEach.call(HH.querySelectorAll('#tm-pp input[data-n]'),function(i){i.checked=al.checked})};
+ [].forEach.call(HH.querySelectorAll('#tm-pp input[data-n]'),function(i){i.onchange=function(){var all=[].every.call(HH.querySelectorAll('#tm-pp input[data-n]'),function(q){return q.checked});al.checked=all}});
+ rnote();
+ var ab=HH.querySelector('#tm-add');if(ab)ab.onclick=async function(){var em=HH.querySelector('#tm-em').value.trim(),mm=HH.querySelector('#tm-am'),pp={};
+  [].forEach.call(HH.querySelectorAll('#tm-pp input[data-n]'),function(i){pp[i.getAttribute('data-n')]=i.checked});
   if(!em){mm.innerHTML=msg('er',LL('اكتب الإيميل أولاً.','Enter an email first.'));return}
-  ab.disabled=true;var rr=await sb.rpc('team_add_by_email',{p_org:ORG.id,p_email:em});ab.disabled=false;
-  if(rr.error){var e0=String(rr.error.message||'');mm.innerHTML=msg('er',/could not find|schema cache|does not exist/i.test(e0)?LL('الميزة تحتاج تشغيل ملف supabase-v6.sql مرة واحدة في Supabase.','This needs supabase-v6.sql run once in Supabase.'):errText(rr.error));return}
+  if(ROLE==='manager'||pp.pay){if(!confirm(ROLE==='manager'?LL('المدير يرى كل مبالغ الرواتب ويملك كل الصلاحيات. تأكيد إضافته كمدير؟','A manager sees all salary amounts and has every permission. Add as manager?'):LL('الرواتب حساسة: هذا المساعد سيرى كل مبالغ الرواتب. تفعيل؟','Payroll is sensitive: this assistant will see all salary amounts. Turn it on?')))return}
+  ab.disabled=true;var rr=await sb.rpc('team_add_by_email',{p_org:ORG.id,p_email:em,p_role:ROLE,p_perms:pp});ab.disabled=false;
+  if(rr.error){var e0=String(rr.error.message||'');mm.innerHTML=msg('er',/could not find|schema cache|does not exist/i.test(e0)?LL('الميزة تحتاج تشغيل ملف supabase-v7-3.sql مرة واحدة في Supabase.','This needs supabase-v7-3.sql run once in Supabase.'):errText(rr.error));return}
   var st=(rr.data||{}).status;
-  if(st==='added'){toast(LL('تمت إضافة المساعد، فعّل صلاحياته الآن','Assistant added, now turn on permissions'));openTeam();return}
-  mm.innerHTML=msg(st==='already'?'nt':'er',{not_found:LL('لا يوجد حساب مسجل بهذا الإيميل. اطلب منه إنشاء حساب في التطبيق أولاً ثم أعد المحاولة.','No account is registered with this email. Ask them to sign up in the app first.'),already:LL('هذا الشخص موجود بالفعل في فريقك.','This person is already on your team.'),self:LL('هذا إيميلك أنت.','That is your own email.'),bad_email:LL('صيغة الإيميل غير صحيحة.','The email format is invalid.')}[st]||LL('تعذر التنفيذ.','Could not complete.'))};
+  if(st==='added'){var rl=(rr.data||{}).role==='manager'?LL('مدير','manager'):LL('مساعد','assistant'),nm=(rr.data||{}).name||em;
+   var sub=LL('تم تعيينك في '+(ORG.name||'المنشأة'),'You were added to '+(ORG.name||'the facility')),bd=LL('تم تعيينك '+rl+' في "'+(ORG.name||'المنشأة')+'" على تطبيق مساعد الحضور والرواتب.\nسجّل الدخول بنفس هذا الإيميل من الرابط: '+recUrl(),'You were added as '+rl+' of "'+(ORG.name||'the facility')+'" on the Mosaed Payroll & Attendance app.\nSign in with this same email: '+recUrl());
+   var ml='mailto:'+encodeURIComponent(em)+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(bd);
+   toast(LL('تمت إضافة '+rl,'Added as '+rl));
+   await openTeam();var m2=tmHost().querySelector('#tm-am');if(m2)m2.innerHTML=msg('ok',LL('تمت إضافة '+nm+' كـ'+rl+'. وصله إشعار داخل التطبيق.','Added '+nm+' as '+rl+'. They got an in-app notification.'))+'<div class="tm-a"><a class="tm-mail" href="'+ml+'" style="flex:1 1 100%;text-align:center;text-decoration:none;min-height:40px;line-height:40px;border-radius:12px;background:#e3f4f9;color:#1e5668;font:600 13px Alexandria,sans-serif">'+esc(LL('أرسل له إشعارًا بالإيميل من بريدك','Email them a notice from your mail app'))+'</a></div>';return}
+  mm.innerHTML=msg(st==='already'?'nt':'er',{not_found:LL('لا يوجد حساب مسجل بهذا الإيميل. اطلب منه إنشاء حساب في التطبيق أولاً ثم أعد المحاولة.','No account is registered with this email. Ask them to sign up in the app first.'),already:LL('هذا الشخص موجود بالفعل في فريقك.','This person is already on your team.'),self:LL('هذا إيميلك أنت.','That is your own email.'),bad_email:LL('صيغة الإيميل غير صحيحة.','The email format is invalid.'),bad_role:LL('الدور غير صحيح.','Invalid role.')}[st]||LL('تعذر التنفيذ.','Could not complete.'))};
  function perms(card){var o={};[].forEach.call(card.querySelectorAll('input[data-k]'),function(i){o[i.getAttribute('data-k')]=i.checked});return o}
  async function call(fn,args,ok){var rr=await sb.rpc(fn,args);if(rr.error){tmHost().querySelector('#tm-m').innerHTML=msg('er',errText(rr.error));return}toast(ok);openTeam()}
  [].forEach.call(tmHost().querySelectorAll('[data-save]'),function(b){b.onclick=function(){var i=+b.getAttribute('data-save'),card=b.closest('.tm-c'),p=perms(card);
@@ -3108,6 +3124,42 @@ var _rt=route;route=function(){if(REC.on)return;return _rt.apply(this,arguments)
 
 (function(){var s=document.createElement('style');s.textContent='#gt-lng,#mp-lang{min-width:34px!important;min-height:34px!important;padding:0 9px!important;font-size:13px!important;font-weight:700!important;letter-spacing:.3px;line-height:1}.gt-top{gap:8px 10px;flex-wrap:wrap}.gt-brand{min-width:150px;flex:1 1 150px}.gt-brand span{display:block;font-size:15px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}.gt-tools{flex:none;gap:6px!important;margin-inline-start:auto}html.mpg-pending body>#xa-dm,html.mpg-pending body>#xa-dlg,html.mpg-pending body>#mp-toast{visibility:visible!important}';document.head.appendChild(s);
  setInterval(function(){['gt-lng','mp-lang'].forEach(function(id){var e=document.getElementById(id);if(e){e.title=(e.textContent==='EN'?'English':'العربية');e.setAttribute('aria-label',e.title)}})},900)})();
+/* ---------- gen47: top-bar layout (physical): logo + 3 buttons at the left, app name + حسابي at the right ---------- */
+(function(){
+ var s=document.createElement('style');s.id='xl-bar-css';
+ s.textContent=
+ '#mp-bar,.gt-top{direction:ltr!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center!important;justify-content:flex-start!important;gap:8px 8px!important;min-height:62px;padding-top:8px;padding-bottom:8px}'+
+ '#mp-bar .mp-bar-r,.gt-top .gt-tools{display:contents!important}'+
+ '.gt-top .xt-lg,#mp-bar .xt-lg{position:static!important;display:block!important;height:46px!important;width:auto;order:1;margin:0 8px 0 0;transform:none!important}'+
+ '.xt-lg-in{display:none!important}'+
+ '#mp-bar .mp-b.out,#gt-out{order:2}'+
+ '#mp-lang,#gt-lng{order:3}'+
+ '.gt-top .xt-bell,#mp-bar .xt-bell{position:relative!important;order:4;inset:auto!important;margin:0}'+
+ '#mp-bar .mp-who{order:5;margin-left:auto;direction:ltr}'+
+ '#mp-bar .xl-brand,.gt-top .gt-brand{order:6;font-weight:700;font-size:15px;white-space:nowrap}'+
+ '.gt-top .gt-brand{margin-left:auto;min-width:0}'+
+ '.gt-top .gt-brand span{white-space:nowrap}'+
+ '#mp-bar .xl-brand{color:#1e5668}'+
+ '#xa-dd{order:7}'+
+ '#mp-bar button.mp-hide{display:none!important}'+
+ '#mp-bar::before,.gt-top::before{content:"";display:none}'+
+ 'html.xl-ar #mp-bar button,html.xl-ar .gt-top button,html.xl-ar .gt-brand,html.xl-ar .xl-brand,html.xl-ar #mp-bar .mp-who{direction:rtl}'+
+ 'html:not(.xl-ar) #mp-bar button,html:not(.xl-ar) .gt-top button,html:not(.xl-ar) .gt-brand,html:not(.xl-ar) .xl-brand{direction:ltr}'+
+ '@media(max-width:600px){'+
+  '#mp-bar::before,.gt-top::before{display:block;order:3;flex:0 0 100%;height:0}'+
+  '#mp-bar .xl-brand,.gt-top .gt-brand{order:1;margin-left:auto}'+
+  '#xa-dd{order:2}'+
+  '.gt-top .xt-lg,#mp-bar .xt-lg{order:4;height:42px!important}'+
+  '#mp-bar .mp-b.out,#gt-out{order:5}#mp-lang,#gt-lng{order:6}.gt-top .xt-bell,#mp-bar .xt-bell{order:7}'+
+  '#mp-bar .mp-who{display:none}'+
+ '}';
+ document.head.appendChild(s);
+ function tick(){
+  var ar=(typeof lang==='function'&&lang()!=='en');document.documentElement.classList.toggle('xl-ar',ar);
+  var bar=document.getElementById('mp-bar');
+  if(bar){var b=bar.querySelector('.xl-brand');if(!b){b=document.createElement('span');b.className='xl-brand';bar.appendChild(b)}
+   var tx=(typeof t==='function')?t('short'):'';if(b.textContent!==tx)b.textContent=tx}}
+ tick();setInterval(tick,700)})();
 
 
 (function(){var s=document.createElement('style');s.textContent='.gt-logo{width:auto!important;height:36px!important;background:none!important;border-radius:0!important;padding:0 2px}.gt-logo img{height:34px;width:auto;display:block}.gt-ic{width:auto!important;height:auto!important;min-width:96px;padding:12px 18px;border-radius:22px!important}.gt-ic img{height:60px;width:auto;display:block}#ad-b input:not([type=checkbox]):not([type=file]):not([type=date]){width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #cfe6ee;border-radius:14px;font:inherit;background:#fff;min-height:46px;margin:4px 0 8px}#ad-b input[type=checkbox]{width:20px;height:20px;accent-color:#31accc}';document.head.appendChild(s)})();
