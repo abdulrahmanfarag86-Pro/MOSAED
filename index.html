@@ -3203,7 +3203,8 @@ async function aPa(){
 
 /* ---------- gen46: clickable stat cards, hover/press motion, tappable floating logo ---------- */
 function mCss(){if(document.getElementById('xm-css'))return;var s=document.createElement('style');s.id='xm-css';
- s.textContent="button.xt-kpi{font:inherit;color:inherit;text-align:start;width:100%;cursor:pointer;-webkit-appearance:none;appearance:none}"+
+ s.textContent="#mp-gate button.xt-kpi,#mp-gate button.xt-kpi:hover,#mp-gate button.xt-kpi:active,#mp-gate button.xt-kpi:focus,#mp-gate button.xt-kpi:focus-visible{background:#fff!important;color:#17323b!important}#mp-gate button.xt-kpi:hover,#mp-gate button.xt-kpi:active{border-color:#31accc!important}#mp-gate button.xt-kpi span{background:#e4f5fa!important;color:#31accc!important}"+
+ "button.xt-kpi{font:inherit;color:inherit;text-align:start;width:100%;cursor:pointer;-webkit-appearance:none;appearance:none}"+
  ".xt-go,.att-stat>div.xm-go{cursor:pointer}"+
  ".xt-kpi,.xt-card,.gt-card,.att-card,.att-stat>div,.xt-rq,.xt-fr,.att-seg,.att-btn,.xt-chips button,.xt-tabs button,.xs-l button,.gt-c,.att-trow,.att-sumbar{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,filter .18s ease}"+
  "@media (hover:hover){.xt-kpi:hover,.att-stat>div.xm-go:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 10px 22px rgba(30,86,104,.16);border-color:#31accc}.xt-card:hover,.gt-card:hover,.xt-rq:hover,.att-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(30,86,104,.12)}.att-seg:hover,.att-btn:hover,.xt-chips button:hover,.xt-tabs button:hover{transform:translateY(-1px);filter:brightness(1.04)}.att-btn,.att-seg,.xt-chips button,.xt-tabs button,.gt-card summary,.xt-card button{cursor:pointer}}"+
@@ -3211,7 +3212,7 @@ function mCss(){if(document.getElementById('xm-css'))return;var s=document.creat
  ".xt-kpi,.att-stat>div{-webkit-tap-highlight-color:transparent;touch-action:manipulation}"+
  ".xt-fl.xm-on{pointer-events:auto;cursor:pointer}"+
  "@media (prefers-reduced-motion:reduce){.xt-kpi,.xt-card,.gt-card,.att-card,.att-stat>div,.xt-rq,.xt-fr,.att-seg,.att-btn,.xt-chips button,.xt-tabs button,.gt-c,.att-trow,.att-sumbar{transition:none}.xt-kpi:hover,.xt-kpi:active,.xt-card:hover,.att-seg:active,.att-btn:active,.att-stat>div.xm-go:hover,.att-stat>div.xm-go:active,.gt-card:hover,.att-card:hover{transform:none}}"+
- "html.mpg-pending body>div.xt-fl{visibility:visible!important}";
+ "html.mpg-pending body>div.xt-fl:not(#x){visibility:visible!important}";
  document.head.appendChild(s)}
 var XM_MAP=[[/الموظفون|staff/i,'emp'],[/صافي|net pay/i,'pay'],[/الغياب|absent/i,'att'],[/التأخير|late/i,'att'],[/معلقة|pending/i,'adv'],[/السلف|advance/i,'adv']];
 function xmTab(key){var t=sbTabs();if(!t)return null;var f=null;[].forEach.call(t.children,function(b){if(tabKey(b)===key&&b.style.display!=='none')f=b});return f}
