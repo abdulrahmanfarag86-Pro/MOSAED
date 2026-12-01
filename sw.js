@@ -1,5 +1,5 @@
 /* Mosaed attendance app - simple offline shell. Works on GitHub Pages (same folder as index.html). */
-const C = 'mosaed-v7';
+const C = 'mosaed-v7-1';
 const A = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(A).catch(() => {})).then(() => self.skipWaiting()));
