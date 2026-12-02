@@ -4363,6 +4363,9 @@ setInterval(commTick,800);
 /* ---------------- v8.5: restore reliability + legacy offline-backup import ---------------- */
 X.bk_start=['جارٍ قراءة الملف…','Reading the file…'];
 X.bk_bad2=['هذا الملف ليس نسخة احتياطية من البرنامج. الملف المتوقع: «mosaed-backup-….json» من زر «تنزيل كل بياناتي»، أو ملف النسخة القديمة «attendance-backup-….txt».','This file is not an app backup. Expected: "mosaed-backup-….json" from "Download all my data", or the old version\'s "attendance-backup-….txt".'];
+X.bk_bad_csv=['الملف المختار هو تصدير Excel لسجل تسجيل الحضور (checkins-….csv)، وليس نسخة احتياطية. اختر «mosaed-backup-….json» من زر «تنزيل كل بياناتي»، أو ملف النسخة القديمة «attendance-backup-….txt».','The chosen file is the Excel check-in log export (checkins-….csv), not a backup. Pick "mosaed-backup-….json" from "Download all my data", or the old version\'s "attendance-backup-….txt".'];
+X.bk_bad_json=['الملف بصيغة JSON لكنه ليس نسخة احتياطية من البرنامج. المتوقع: «mosaed-backup-….json» من زر «تنزيل كل بياناتي»، أو ملف النسخة القديمة «attendance-backup-….txt».','The file is JSON but not an app backup. Expected: "mosaed-backup-….json" from "Download all my data", or the old version\'s "attendance-backup-….txt".'];
+X.bk_bad_old=['الملف مشفّر لكنه ليس ملف النسخة القديمة الصحيح. المتوقع: «attendance-backup-….txt» من النظام القديم، أو «mosaed-backup-….json» من زر «تنزيل كل بياناتي».','The file is encoded but not a valid old-version backup. Expected: "attendance-backup-….txt" from the old system, or "mosaed-backup-….json" from "Download all my data".'];
 X.bk_readerr=['تعذّرت قراءة الملف. حاول مرة أخرى أو اختر ملفًا آخر.','Could not read the file. Try again or pick another file.'];
 X.bk_cancel=['لم يتم اختيار ملف. الملف المتوقع: «mosaed-backup-….json» أو ملف النسخة القديمة «attendance-backup-….txt».','No file chosen. Expected: "mosaed-backup-….json" or the old version\'s "attendance-backup-….txt".'];
 X.bk_oldok=['تم التعرف على ملف النسخة القديمة. راجع المعاينة قبل الاستيراد.','Old-version backup recognized. Review the preview before importing.'];
@@ -4398,9 +4401,11 @@ function bkSay(c,txt){
  clearTimeout(d.__tm);d.__tm=setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},7000)}
 
 function bkDetect(txt){
- try{var o=JSON.parse(txt);if(o&&o.kind==='mosaed-full-backup'&&o.local&&typeof o.local==='object')return{f:'cur',o:o}}catch(e){}
- try{var s=String(txt).replace(/\s+/g,'');var o2=JSON.parse(decodeURIComponent(escape(atob(s))));
-  if(o2&&o2.v===1&&o2.cfg&&o2.cfg.clinics&&o2.emp)return{f:'old',o:o2}}catch(e){}
+ txt=String(txt||'');
+ if(/^\uFEFF?employee,kind,time/.test(txt))return{f:'badcsv'};
+ try{var o=JSON.parse(txt);if(o&&o.kind==='mosaed-full-backup'&&o.local&&typeof o.local==='object')return{f:'cur',o:o};return{f:'badjson'}}catch(e){}
+ try{var s=txt.replace(/\s+/g,'');var o2=JSON.parse(decodeURIComponent(escape(atob(s))));
+  if(o2&&o2.v===1&&o2.cfg&&o2.cfg.clinics&&o2.emp)return{f:'old',o:o2};return{f:'badold'}}catch(e){}
  return{f:'bad'}}
 
 doRestore=function(file){
@@ -4409,7 +4414,8 @@ doRestore=function(file){
  rd.onerror=function(){bkSay('er',x('bk_readerr'))};
  rd.onload=function(){
   var d=bkDetect(String(rd.result||''));
-  if(d.f==='bad'){bkSay('er',x('bk_bad2'));return}
+  if(d.f==='bad'&&/\.csv$/i.test(file&&file.name||''))d={f:'badcsv'};
+  if(d.f!=='cur'&&d.f!=='old'){bkSay('er',x(d.f==='badcsv'?'bk_bad_csv':d.f==='badjson'?'bk_bad_json':d.f==='badold'?'bk_bad_old':'bk_bad2'));return}
   if(d.f==='old'){bkSay('ok',x('bk_oldok'));openLegacyImport(d.o);return}
   var o=d.o;
   if(!confirm(t('bkcf')))return;
