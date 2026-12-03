@@ -1306,6 +1306,29 @@ function setBusy(b,on){b.disabled=on;b.style.opacity=on?'.6':'1'}
 function throttleLeft(a){return Math.max(0,Math.ceil(((a.fail&&a.fail.until)||0)-Date.now())/1000)}
 function bumpFail(a){a.fail=a.fail||{n:0,until:0};a.fail.n++;if(a.fail.n>=5){a.fail.until=Date.now()+Math.min(600,30*Math.pow(2,a.fail.n-5))*1000}save(a)}
 function okFail(a){a.fail={n:0,until:0};save(a)}
+/* v8-5-21: a cleared browser must never trap a returning cloud user in first-run */
+function cloudRescue(){
+ try{sessionStorage.setItem('attauth:cloud','1')}catch(e){}
+ if(lock){try{lock.remove()}catch(e){}lock=null}
+ try{document.documentElement.classList.remove('att-locked')}catch(e){}
+ var b=document.getElementById('mp-bar');if(b)b.style.display='none';
+ var g=document.getElementById('mp-gate');if(g)g.hidden=false;
+}
+window.__mpCloudRescue=cloudRescue;
+window.__mpBootFromCloud=async function(email,pw){
+ try{
+  if(!email||!pw)return false;
+  var a=load();if(a.users&&a.users.length)return false;
+  var c=await mkCred(String(pw)),code=newRecCode(),rc=await mkCred(normRec(code));
+  a.users=[{id:'u'+Date.now().toString(36),u:String(email),role:'admin',active:true,perms:{},cred:c,created:Date.now()}];
+  a.rec=rc;save(a);
+  try{sessionStorage.removeItem('attauth:cloud')}catch(e){}
+  cloudRescue();
+  try{start(a.users[0])}catch(e){}
+  window.__mpCloudCode=code;
+  return true;
+ }catch(e){return false}
+};
 function showSetup(){
  var b=lockShell('أول تشغيل: أنشئ حساب المدير');
  b.appendChild(h('p','mp-p','لا يوجد حساب بعد. اختر اسم مستخدم وكلمة مرور للمدير. المدير يفتح كل شيء ويضيف المساعدين.'));
@@ -1314,7 +1337,7 @@ function showSetup(){
  go.onclick=async function(){m.textContent='';var un=u.input.value.trim();if(un.length<3){m.textContent='اسم المستخدم 3 أحرف على الأقل.';return}if(p1.input.value.length<6){m.textContent='كلمة المرور 6 أحرف على الأقل.';return}if(p1.input.value!==p2.input.value){m.textContent='كلمتا المرور غير متطابقتين.';return}
   setBusy(go,true);try{var a=load(),c=await mkCred(p1.input.value),code=newRecCode(),rc=await mkCred(normRec(code));
    a.users=[{id:'u'+Date.now().toString(36),u:un,role:'admin',active:true,perms:{},cred:c,created:Date.now()}];a.rec=rc;save(a);showRecCode(code,a.users[0])}catch(e){m.textContent='تعذّر الإنشاء: '+e.message}setBusy(go,false)};
- [u,p1,p2].forEach(function(f){b.appendChild(f)});b.appendChild(m);b.appendChild(go);b.appendChild(noteBox());u.input.focus()}
+ [u,p1,p2].forEach(function(f){b.appendChild(f)});b.appendChild(m);b.appendChild(go);b.appendChild(btn('عندي حساب وبيانات سابقة على السيرفر — الدخول بحساب السحابة','',function(){cloudRescue()}));b.appendChild(noteBox());u.input.focus()}
 function showRecCode(code,user,afterMsg){
  var b=lockShell('كود الاسترداد');
  b.appendChild(h('p','mp-p',(afterMsg||'تم إنشاء حساب المدير.')+' احفظ كود الاسترداد هذا الآن في مكان آمن (صورة أو ورقة). يُعرض مرة واحدة فقط، وبه تستطيع إعادة ضبط كلمة مرور المدير لو نسيتها دون فقد أي بيانات.'));
@@ -1423,7 +1446,18 @@ function renderPanel(){var s=document.getElementById('mp-psheet');if(!s)return;c
 /* ---------- init ---------- */
 function init(){
  watch();var a=load();
- if(!a.users.length){showSetup();return}
+ if(!a.users.length){
+  var cr=false;try{cr=sessionStorage.getItem('attauth:cloud')==='1'}catch(e){}
+  if(cr){cloudRescue();return}
+  var done=false,rescued=false;
+  function later(){if(done||rescued)return;done=true;showSetup()}
+  try{
+   if(window.sb&&window.sb.auth&&window.sb.auth.getSession){
+    window.sb.auth.getSession().then(function(r){var s2=r&&r.data&&r.data.session;if(s2){rescued=true;cloudRescue()}else later()},later);
+    setTimeout(later,2500);return;
+   }
+  }catch(e){}
+  later();return}
  var ss=null;try{ss=JSON.parse(sessionStorage.getItem(SKEY))}catch(e){}
  if(ss&&ss.exp>Date.now()){var us=a.users.filter(function(x){return x.id===ss.id&&x.active})[0];if(us){start(us);return}}
  showLogin()}
@@ -1745,7 +1779,8 @@ async function autoPush(){var keys=Object.keys(dirty),dels=Object.keys(delk);if(
   rows=await teamSplit(rows);if(rows.length){var r=await sb.from('app_data').upsert(rows,{onConflict:'org_id,k'});if(r.error)throw r.error}
   for(var i=0;i<dels.length;i++){await sb.from('app_data').delete().eq('org_id',ORG.id).eq('k',dels[i])}
   dirty={};delk={};m.last=now;setMeta(m)}catch(e){}}
-async function doPush(){var now=new Date().toISOString(),keys=localKeys(),rows=keys.map(function(k){return{org_id:ORG.id,k:k,v:{s:LS.getItem(k)},updated_at:now}});
+async function doPush(){if(!LS.getItem('attapp:emp.v2')){var _cm=await cloudMax();if(_cm)throw new Error('هذا الجهاز لا يحتوي على بيانات. اضغط «تنزيل بيانات النسخة الاحتياطية لهذا الجهاز» أولًا، ولا ترفع من جهاز فاضي.');}
+var now=new Date().toISOString(),keys=localKeys(),rows=keys.map(function(k){return{org_id:ORG.id,k:k,v:{s:LS.getItem(k)},updated_at:now}});
  rows=await teamSplit(rows);
  for(var i=0;i<rows.length;i+=40){var r=await sb.from('app_data').upsert(rows.slice(i,i+40),{onConflict:'org_id,k'});if(r.error)throw r.error}
  var ex=await sb.from('app_data').select('k').eq('org_id',ORG.id);var have={};keys.forEach(function(k){have[k]=1});
@@ -2206,6 +2241,7 @@ function vLogin2(note){
    b.disabled=true;
    try{var r=await TMO(sb.auth.signInWithPassword({email:e,password:p}),25000);b.disabled=false;
     if(r.error){var me=mapAuthErr(r.error.message);if(me&&me.f){bad(me.f,me.t);scrollBad()}else lm('er',me?me.t:r.error.message);return}
+    try{await (window.__mpBootFromCloud&&window.__mpBootFromCloud(e,p))}catch(eb){}
     var done2=await TMO(route(),35000).then(function(){return true},function(){return false});
     if(!done2){vLogin2(msg('er',ve('slow')));return}}catch(er){b.disabled=false;var me3=mapAuthErr(er&&er.message);lm('er',me3?me3.t:errText(er))}return}
   var g=function(k){return String(S[k]==null?'':S[k]).trim()};
@@ -5069,7 +5105,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 (function(){
  var st=document.createElement('style');st.id='xm-noselect';
  st.textContent=
- 'html,body{overflow-x:hidden;overscroll-behavior:none}'+
+ ''+
  '#root,#root *,#mp-bar,#mp-bar *,.att-sec,.att-card,button,[role=button],label,span,div,p,b,small,i{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}'+
  'input,textarea,select,[contenteditable="true"],.xm-sel,.xm-sel *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}';
  document.head.appendChild(st);
@@ -5215,6 +5251,135 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
  '@media print{.xm-sf{break-inside:avoid}}'+
  '';
  document.head.appendChild(st);
+})();
+
+/* ---------- v8.5-20: header one line at every width (left group + right group) ---------- */
+(function(){
+ var st=document.createElement('style');st.id='xm-hdr15';
+ st.textContent=
+ '#mp-bar{display:flex!important;flex-wrap:nowrap!important;flex-direction:row!important;direction:ltr!important;align-items:center!important;justify-content:flex-start!important;column-gap:6px!important;row-gap:0!important;overflow:hidden!important;padding-block:4px!important}'+
+ '#mp-bar .mp-bar-r{display:contents!important}'+
+ '#mp-bar .mp-who{display:none!important}'+
+ '#mp-bar .mp-b.sm.mp-hide{display:none!important}'+
+ '#mp-bar .xl-brand{display:none!important;max-width:100%!important;overflow:hidden!important}'+
+ '#mp-bar img.xt-lg,#mp-bar .xt-lg{order:1!important;flex:none!important;margin:0!important;margin-inline-start:0!important}'+
+ '#mp-bar .mp-b.out{order:2!important;flex:none!important;width:30px!important;min-width:30px!important;height:30px!important;padding:0!important}'+
+ '#mp-bar .mp-langbtn{order:3!important;flex:none!important;width:32px!important;min-width:32px!important;height:30px!important;padding:0!important;font-size:11.4px!important}'+
+ '#mp-bar .xt-bell{order:4!important;flex:none!important;width:30px!important;min-width:30px!important;height:30px!important;padding:0!important}'+
+ '#mp-bar #xa-dd{order:9!important;flex:none!important;direction:rtl!important;margin-left:auto!important;margin-inline-start:auto!important;margin-right:0!important;margin-inline-end:0!important;max-width:calc(100% - 160px)!important;white-space:nowrap!important;overflow:hidden!important}'+
+ '#xa-dd[data-xmf]:not([data-xmf=""])::after{content:" \u00b7 " attr(data-xmf)!important;font-size:12px!important;font-weight:700!important;opacity:.92!important}'+
+ '@media (min-width:761px){'+
+  '#mp-bar{column-gap:10px!important;padding-block:6px!important}'+
+  '#mp-bar img.xt-lg,#mp-bar .xt-lg{height:38px!important}'+
+  '#mp-bar .mp-b.out,#mp-bar .xt-bell{width:36px!important;min-width:36px!important;height:36px!important}'+
+  '#mp-bar .mp-langbtn{width:40px!important;min-width:40px!important;height:36px!important;font-size:12.5px!important}'+
+  '#mp-bar #xa-dd{font-size:14px!important}'+
+  '#xa-dd[data-xmf]:not([data-xmf=""])::after{font-size:13px!important}'+
+ '}';
+ document.head.appendChild(st);
+ function cut(s,n){s=String(s||'').trim();return s.length>n?s.slice(0,n-1)+'\u2026':s}
+ function apply(){
+  var bar=document.getElementById('mp-bar');if(!bar)return;
+  var dd=document.getElementById('xa-dd');if(!dd)return;
+  try{dd.style.setProperty('margin-right','0','important');dd.style.setProperty('margin-inline-end','0','important');dd.style.setProperty('margin-left','auto','important');}catch(e){}
+  var nm=dd.getAttribute('data-xmn')||'';
+  var brs=bar.querySelectorAll('.xl-brand');
+  for(var i=0;i<brs.length;i++){try{brs[i].style.setProperty('display','none','important')}catch(e){}}
+  var br=brs[0];
+  var fac=br?(br.textContent||'').split('\u00b7')[0].trim():'';
+  var t=cut(nm,16)+(fac&&innerWidth>=420?' · '+cut(fac,14):'');
+  if(dd.getAttribute('data-xmf')!==t)dd.setAttribute('data-xmf',t);
+ }
+ setInterval(function(){try{apply()}catch(e){}},1500);apply();
+ setTimeout(apply,300);setTimeout(apply,1200);setTimeout(apply,3000);
+})();
+
+/* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
+(function(){
+ var BUILD='v8-5-21';
+ function tag(){
+  try{
+   var s=document.createElement('style');s.id='xm-ver-css';
+   s.textContent='#xm-ver{position:fixed;left:6px;bottom:6px;z-index:2147483000;font:10px/1.2 Alexandria,sans-serif;color:#0f5f75;background:rgba(255,255,255,.72);border:1px solid rgba(49,172,204,.35);border-radius:8px;padding:1px 5px;pointer-events:none;opacity:.85}'+
+   '#root{overflow-x:clip!important}';
+   document.head.appendChild(s);
+   if(!document.getElementById('xm-ver')){
+    var d=document.createElement('div');d.id='xm-ver';d.textContent=BUILD;document.body.appendChild(d);
+   }
+  }catch(e){}
+ }
+ if(document.body)tag();else addEventListener('DOMContentLoaded',tag);
+ function fixOverlay(){
+  try{
+   var el=document.getElementById('xm-ss');
+   if(el){
+    var op=parseFloat(getComputedStyle(el).opacity||'0');
+    if(op<0.05)el.style.setProperty('pointer-events','none','important');
+    else el.style.removeProperty('pointer-events');
+   }
+   document.querySelectorAll('body > div, body > section').forEach(function(e){
+    var s=getComputedStyle(e);
+    if(s.position!=='fixed')return;
+    var r=e.getBoundingClientRect();
+    if(r.width<innerWidth*0.9||r.height<innerHeight*0.9)return;
+    if(e.id==='xm-ss'||e.id==='root'||e.id==='mp-gate'||e.id==='xm-dbg'||e.id==='xm-ver')return;
+    var o=parseFloat(s.opacity||'1');
+    if(o<0.05||s.visibility==='hidden')e.style.setProperty('pointer-events','none','important');
+   });
+  }catch(e){}
+ }
+ setInterval(function(){
+  try{
+   var d=document.documentElement,b=document.body;
+   var need=(d.scrollHeight-innerHeight)>4;
+   var ds=getComputedStyle(d),bs=getComputedStyle(b);
+   if(need&&/hidden|clip/.test(ds.overflowY))d.style.setProperty('overflow-y','auto','important');
+   if(need&&/hidden|clip/.test(bs.overflowY))b.style.setProperty('overflow-y','auto','important');
+  }catch(e){}
+ },1200);
+ setInterval(fixOverlay,900);setTimeout(fixOverlay,800);setTimeout(fixOverlay,2500);
+ var WN=0,WLAST='-',MISS=0;
+ addEventListener('wheel',function(e){
+  if(e.ctrlKey)return;
+  var dd=e.deltaY*(e.deltaMode===1?16:(e.deltaMode===2?innerHeight:1));
+  if(!dd)return;
+  WN++;
+  var y0=window.scrollY;
+  WLAST='dy='+Math.round(dd)+' y0='+Math.round(y0)+' miss='+MISS;
+  if(MISS>=2){
+   e.preventDefault();
+   window.scrollBy(0,dd);
+   return;
+  }
+  setTimeout(function(){
+   if(Math.abs(window.scrollY-y0)<2)MISS++;else MISS=0;
+  },260);
+ },{passive:false,capture:true});
+ if(!/[?&]dbg=1/.test(location.search))return;
+ var d=document.createElement('div');d.id='xm-dbg';
+ d.style.cssText='position:fixed;left:6px;top:6px;z-index:2147483600;background:rgba(0,0,0,.86);color:#fff;font:12px/1.45 monospace;padding:8px;border-radius:8px;max-width:96vw;white-space:pre-wrap;direction:ltr;pointer-events:none';
+ document.body.appendChild(d);
+ var tn=0,mn=0,pn=0,lastT='-';
+ ['touchstart','touchmove','pointerdown'].forEach(function(n){addEventListener(n,function(e){if(n==='touchstart')tn++;else if(n==='touchmove')mn++;else pn++;lastT=n+':'+Math.round(e.clientX||0)+','+Math.round(e.clientY||0)},{passive:true,capture:true})});
+ function line(){
+  var out=['BUILD '+BUILD];
+  out.push('vw='+innerWidth+'x'+innerHeight+' scrollY='+Math.round(scrollY)+' docH='+document.documentElement.scrollHeight);
+  out.push('touch/pointer = '+tn+'/'+mn+'/'+pn+' last='+lastT);
+  out.push('wheel ticks='+WN+' last='+WLAST);
+  var cx=Math.round(innerWidth/2),cy=Math.round(innerHeight/2);
+  var hit=document.elementFromPoint(cx,cy);
+  if(hit){var hs=getComputedStyle(hit);out.push('center: '+hit.tagName+'.'+String(hit.className||'').slice(0,24)+' ta='+hs.touchAction+' pe='+hs.pointerEvents)}
+  var fixed=[];
+  document.querySelectorAll('body *').forEach(function(e){
+   var s=getComputedStyle(e);if(s.position!=='fixed')return;
+   var r=e.getBoundingClientRect();if(r.width<innerWidth*0.85||r.height<innerHeight*0.85)return;
+   fixed.push((e.id||String(e.className||'').slice(0,14)||e.tagName)+' op='+s.opacity+' pe='+s.pointerEvents+' ov='+s.overflowY+' z='+s.zIndex);
+  });
+  out.push('fixed fullscreen ('+fixed.length+'):');
+  out.push(fixed.slice(0,4).join(' | ')||'-');
+  d.textContent=out.join('\n');
+ }
+ setInterval(line,600);line();
 })();
 
 
