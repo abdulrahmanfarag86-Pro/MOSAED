@@ -5089,15 +5089,16 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
  document.head.appendChild(st);
 })();
 
-/* ---------- v8.5-13: screensaver — every shape carries the logo (CSS); sizes handled in ext44o ---------- */
+/* ---------- v8.5-23: screensaver — every shape carries the logo, centred in the shape ---------- */
 (function(){
  var st=document.createElement('style');st.id='xm-ss-plus';
  st.textContent=
- '#xm-ss .xm-ssb img{display:block!important;width:64%!important;height:64%!important;object-fit:contain!important;margin:auto!important;position:relative!important}'+
- '#xm-ss .xm-ss-mo{background:#fff!important;box-shadow:0 10px 26px rgba(0,0,0,.35),0 0 0 2px rgba(49,172,204,.35)!important;display:grid!important;place-items:center!important}'+
- '#xm-ss .xm-ss-mo img{display:block!important;width:74%!important;height:74%!important;position:static!important;transform:none!important}'+
+ '#xm-ss .xm-ssb img{display:block!important;position:absolute!important;inset:0!important;margin:auto!important;width:64%!important;height:64%!important;max-width:64%!important;max-height:64%!important;object-fit:contain!important;object-position:center center!important;transform:none!important}'+
+ '#xm-ss .xm-ss-mo{background:#fff!important;box-shadow:0 10px 26px rgba(0,0,0,.35),0 0 0 2px rgba(49,172,204,.35)!important}'+
+ '#xm-ss .xm-ss-mo img{width:74%!important;height:74%!important;max-width:74%!important;max-height:74%!important;position:absolute!important;inset:0!important;margin:auto!important}'+
  '#xm-ss .xm-ss-mo span{display:none!important}'+
- '#xm-ss .xm-ss-ball img{width:56%!important;height:56%!important}';
+ '#xm-ss .xm-ss-ball img{width:56%!important;height:56%!important;max-width:56%!important;max-height:56%!important}'+
+ '#xm-ss .xm-ss-wd img{width:64%!important;height:64%!important;max-width:64%!important;max-height:64%!important;position:absolute!important;inset:0!important;margin:auto!important}';
  document.head.appendChild(st);
 })();
 
@@ -5300,7 +5301,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v8-5-22';
+ var BUILD='v8-5-23';
  function tag(){
   try{
    var s=document.createElement('style');s.id='xm-ver-css';
