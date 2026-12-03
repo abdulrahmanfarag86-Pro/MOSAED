@@ -2950,7 +2950,7 @@ function pwaBoot(){
 X.fl_on=['صوت الأيقونة العائمة: شغال (اضغط للإيقاف)','Floating logo sound: on (tap to mute)'];
 X.fl_off=['صوت الأيقونة العائمة: مقفول (اضغط للتشغيل)','Floating logo sound: off (tap to turn on)'];
 var FLS=[{"in": [[0.0, "sine", 523.2511306011972, 523.2511306011972, 0.5, 0.04], [0.09, "sine", 659.2551138257398, 659.2551138257398, 0.5, 0.04], [0.18, "sine", 783.9908719634985, 783.9908719634985, 0.5, 0.04], [0.27, "sine", 1046.5022612023945, 1046.5022612023945, 0.5, 0.04]], "hop": [[0, "sine", 1318.5102276514797, 1318.5102276514797, 0.35, 0.03]], "out": [[0.0, "sine", 1046.5022612023945, 1046.5022612023945, 0.45, 0.035], [0.09, "sine", 783.9908719634985, 783.9908719634985, 0.45, 0.035], [0.18, "sine", 659.2551138257398, 659.2551138257398, 0.45, 0.035], [0.27, "sine", 523.2511306011972, 523.2511306011972, 0.45, 0.035]]}, {"in": [[0, "noise", 400, 2500, 0.35, 0.09]], "hop": [[0, "sine", 700, 160, 0.09, 0.08]], "out": [[0, "noise", 2500, 300, 0.35, 0.09]]}, {"in": [[0.0, "square", 261.6255653005986, 261.6255653005986, 0.07, 0.018], [0.06, "square", 329.6275569128699, 329.6275569128699, 0.07, 0.018], [0.12, "square", 391.99543598174927, 391.99543598174927, 0.07, 0.018], [0.18, "square", 523.2511306011972, 523.2511306011972, 0.07, 0.018]], "hop": [[0, "square", 783.9908719634985, 783.9908719634985, 0.05, 0.016]], "out": [[0.0, "square", 523.2511306011972, 523.2511306011972, 0.07, 0.018], [0.06, "square", 391.99543598174927, 391.99543598174927, 0.07, 0.018], [0.12, "square", 329.6275569128699, 329.6275569128699, 0.07, 0.018], [0.18, "square", 261.6255653005986, 261.6255653005986, 0.07, 0.018]]}, {"in": [[0.0, "sine", 293.6647679174076, 293.6647679174076, 0.22, 0.06], [0.11, "sine", 369.9944227116344, 369.9944227116344, 0.22, 0.06], [0.22, "sine", 440.0, 440.0, 0.22, 0.06]], "hop": [[0, "triangle", 900, 420, 0.05, 0.08]], "out": [[0.0, "sine", 440.0, 440.0, 0.22, 0.055], [0.11, "sine", 369.9944227116344, 369.9944227116344, 0.22, 0.055], [0.22, "sine", 293.6647679174076, 293.6647679174076, 0.22, 0.055]]}, {"in": [[0, "saw", 150, 700, 0.4, 0.012], [0, "sine", 300, 1400, 0.4, 0.03]], "hop": [[0, "sine", 1568, 1568, 0.12, 0.03], [0.07, "sine", 2093, 2093, 0.15, 0.025]], "out": [[0, "saw", 700, 120, 0.45, 0.012], [0, "sine", 1400, 250, 0.45, 0.03]]}, {"in": [[0, "sine", 300, 900, 0.12, 0.06], [0.1, "sine", 450, 1200, 0.12, 0.06], [0.2, "sine", 350, 1000, 0.14, 0.05]], "hop": [[0, "sine", 400, 1100, 0.1, 0.07]], "out": [[0, "sine", 1100, 350, 0.14, 0.06], [0.12, "sine", 900, 300, 0.16, 0.055]]}, {"in": [[0, "triangle", 150, 520, 0.12, 0.07], [0.12, "triangle", 520, 200, 0.22, 0.07]], "hop": [[0, "triangle", 200, 420, 0.07, 0.07], [0.07, "triangle", 420, 230, 0.1, 0.07]], "out": [[0, "triangle", 300, 600, 0.1, 0.065], [0.1, "triangle", 600, 120, 0.3, 0.07]]}],FL_AP=0,FL_AC=null,FL_ON=true,FL_CUR=FLS[0],FL_DUR=14000,FL_LAND=[1300,1950,3750],FL_EXIT=13400,FL_EL=null,FL_BUSY=false;
-function flOn(){try{FL_ON=localStorage.getItem('mp.snd')==='1'}catch(e){FL_ON=false}return FL_ON}
+function flOn(){try{var v=localStorage.getItem('mp.snd');FL_ON=(v==null?true:v==='1')}catch(e){FL_ON=true}return FL_ON}
 function fbToggle(){flOn();FL_ON=!FL_ON;try{localStorage.setItem('mp.snd',FL_ON?'1':'0')}catch(e){}flUnlock()}
 function flUnlock(){try{if(!FL_AC)FL_AC=new (window.AudioContext||window.webkitAudioContext)();if(FL_AC.state!=='running')FL_AC.resume()}catch(e){}}
 ['pointerdown','touchstart','keydown','click'].forEach(function(n){addEventListener(n,flUnlock,{once:true,passive:true})});
@@ -3746,7 +3746,7 @@ qcCss();setInterval(qcTick,700);
 var SS_T0=Date.now(),SS_ON=false,SS_EL=null,SS_RA=0,SS_B=[],SS_M=0,SS_M0=0,
  SS_NM=21; // formations: 0 free bounce + 20 patterns in a shuffled cycle (circle, grid wave, spiral, double ring, star, sine wave, ring drift, heart, check, clock, crescent, lightning, diamond, star outline, infinity, arrow, drop, triangle, smiley, square)
 var SS_LSK='attapp:xm.ss';
-function ssCfg(){var d={idle:1,snd:false};try{var v=JSON.parse(localStorage.getItem(SS_LSK)||'null');if(v&&typeof v==='object'){if(+v.idle>=0)d.idle=+v.idle;d.snd=!!v.snd;if(d.idle===2){d.idle=1;try{localStorage.setItem(SS_LSK,JSON.stringify({idle:1,snd:d.snd}))}catch(e){}}}}catch(e){}return d}
+function ssCfg(){var d={idle:1,snd:true};try{var v=JSON.parse(localStorage.getItem(SS_LSK)||'null');if(v&&typeof v==='object'){if(+v.idle>=0)d.idle=+v.idle;d.snd=(v.snd==null?true:!!v.snd);if(d.idle===2){d.idle=1;try{localStorage.setItem(SS_LSK,JSON.stringify({idle:1,snd:d.snd}))}catch(e){}}}}catch(e){}return d}
 function ssSetCfg(c){try{localStorage.setItem(SS_LSK,JSON.stringify(c))}catch(e){}}
 function ssIdleMs(){var o=(typeof window!=='undefined'&&window.XM_SS_IDLE);if(o)return o;return ssCfg().idle*60000}
 function ssEn(){try{return typeof lang==='function'&&lang()==='en'}catch(e){return false}}
@@ -5301,7 +5301,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v8-5-23';
+ var BUILD='v8-5-27';
  function tag(){
   try{
    var s=document.createElement('style');s.id='xm-ver-css';
@@ -5385,6 +5385,86 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
   d.textContent=out.join('\n');
  }
  setInterval(line,600);line();
+})();
+
+/* ---------- v8.5-24: 3D cards + 3D header logo, reliable scroll (keys + edge drag) ---------- */
+(function(){
+ var st=document.createElement('style');st.id='xm-3d24';
+ st.textContent=
+ '#xm-ss{perspective:1100px!important}'+
+ '@keyframes xmss3d{0%{rotate:y -19deg}50%{rotate:y 19deg}100%{rotate:y -19deg}}'+
+ '@keyframes xmhdr3d{0%,100%{rotate:y -15deg}50%{rotate:y 15deg}}'+
+ '#xm-ss .xm-ssb{transform-style:preserve-3d!important;background-image:linear-gradient(155deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.18) 32%,rgba(255,255,255,0) 52%,rgba(0,0,0,.17) 100%)!important;box-shadow:0 22px 38px rgba(0,0,0,.45),0 8px 14px rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -8px 16px rgba(0,0,0,.16)!important;animation:xmss3d 7.5s ease-in-out infinite}'+
+ '#xm-ss .xm-ssb:nth-child(3n){animation-duration:9.5s}'+
+ '#xm-ss .xm-ssb:nth-child(3n+1){animation-duration:8.2s;animation-delay:-2.4s}'+
+ '#xm-ss .xm-ssb:nth-child(4n+2){animation-duration:10.5s;animation-delay:-4s}'+
+ '#mp-bar img.xt-lg{transform-style:preserve-3d!important;rotate:y -15deg;animation:xmhdr3d 5.6s ease-in-out infinite}'+
+ '@keyframes xmbl3d{0%,100%{transform:perspective(150px) rotateY(-30deg) rotateX(11deg)}50%{transform:perspective(150px) rotateY(30deg) rotateX(-11deg)}}'+
+ '.att-banner img.xt-bl{transform-style:preserve-3d!important;transform-origin:50% 50%!important;rotate:none!important;animation:xmbl3d 5.6s ease-in-out infinite!important;filter:drop-shadow(0 3px 4px rgba(0,0,0,.38))}'+
+ '#xm-ss .xm-ss-ball{background-image:radial-gradient(circle at 32% 26%,rgba(255,255,255,.85) 0%,rgba(255,255,255,.34) 22%,rgba(255,255,255,0) 47%,rgba(0,0,0,.22) 100%)!important;box-shadow:0 22px 38px rgba(0,0,0,.45),0 8px 14px rgba(0,0,0,.28),inset 0 -10px 18px rgba(0,0,0,.22),inset 0 6px 12px rgba(255,255,255,.55)!important}'+
+ '#xm-ss .xm-ss-tile{background-image:linear-gradient(160deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,0) 36%,rgba(0,0,0,.05) 64%,rgba(0,0,0,.17) 100%)!important;box-shadow:0 22px 38px rgba(0,0,0,.45),0 8px 14px rgba(0,0,0,.26),inset 0 2px 0 rgba(255,255,255,.95),inset 0 -10px 16px rgba(0,0,0,.15),inset 0 0 0 1px rgba(20,60,75,.12)!important}'+
+ '@media (prefers-reduced-motion:reduce){#xm-ss .xm-ssb{animation:none!important}#mp-bar img.xt-lg,.att-banner img.xt-bl{animation:none!important;rotate:none}}';
+ document.head.appendChild(st);
+
+ function SC(){return document.scrollingElement||document.documentElement}
+ function maxY(){var d=SC();return Math.max(0,d.scrollHeight-d.clientHeight)}
+ function goTo(t){var d=SC();t=Math.max(0,Math.min(maxY(),t));try{d.scrollTop=t}catch(e){}try{window.scrollTo(0,t)}catch(e){}}
+ function typing(el){if(!el)return false;var t=(el.tagName||'').toLowerCase();return t==='input'||t==='textarea'||t==='select'||el.isContentEditable}
+ addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  if(typing(e.target))return;
+  if(document.getElementById('xm-ss'))return;
+  var step=Math.max(120,Math.round(innerHeight*.86)),k=e.key,done=true;
+  if(k==='PageDown')goTo(SC().scrollTop+step);
+  else if(k==='PageUp')goTo(SC().scrollTop-step);
+  else if(k==='Home')goTo(0);
+  else if(k==='End')goTo(maxY());
+  else if(k===' '||k==='Spacebar')goTo(SC().scrollTop+(e.shiftKey?-step:step));
+  else if(k==='ArrowDown')goTo(SC().scrollTop+60);
+  else if(k==='ArrowUp')goTo(SC().scrollTop-60);
+  else done=false;
+  if(done)e.preventDefault();
+ },true);
+ var DRAG=null;
+ addEventListener('pointerdown',function(e){
+  if(e.pointerType&&e.pointerType!=='mouse')return;
+  if(e.button!==0)return;
+  if(e.clientX<innerWidth-18)return;
+  if(maxY()<=0)return;
+  var d=SC();
+  DRAG={y:e.clientY,top:d.scrollTop,k:d.scrollHeight/Math.max(1,innerHeight)};
+  try{e.preventDefault()}catch(x){}
+ },true);
+ addEventListener('pointermove',function(e){
+  if(!DRAG)return;var dy=e.clientY-DRAG.y;if(!dy)return;
+  goTo(DRAG.top+dy*DRAG.k);
+  try{e.preventDefault()}catch(x){}
+ },true);
+ addEventListener('pointerup',function(){DRAG=null},true);
+ addEventListener('pointercancel',function(){DRAG=null},true);
+ setInterval(function(){
+  try{
+   var r=document.getElementById('root');
+   if(r&&getComputedStyle(r).overflowY==='clip')r.style.setProperty('overflow-y','visible','important');
+   var de=document.documentElement;
+   if(de.scrollHeight>innerHeight+4&&/hidden|clip/.test(getComputedStyle(de).overflowY))de.style.setProperty('overflow-y','auto','important');
+  }catch(e){}
+ },1500);
+})();
+
+/* ---------- v8.5-26: every screensaver card variant gets the same 3D lighting ---------- */
+(function(){
+ var st=document.createElement('style');st.id='xm-3d26';
+ st.textContent=
+ /* MO white plates: same rounded corners, sheen, depth shading and ring as the tiles */
+ '#xm-ss .xm-ss-mo{border-radius:22%!important;overflow:hidden!important;background-color:#fff!important;'+
+ 'background-image:linear-gradient(158deg,rgba(255,255,255,1) 0%,rgba(255,255,255,.62) 22%,rgba(255,255,255,0) 46%,rgba(0,0,0,.09) 72%,rgba(0,0,0,.26) 100%)!important;'+
+ 'box-shadow:0 22px 38px rgba(0,0,0,.45),0 8px 14px rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.95),inset 0 -10px 18px rgba(0,0,0,.20),inset 0 0 0 1px rgba(20,60,75,.10)!important}'+
+ /* word dots: same lighting and depth shading (no tilt, the word shape must stay readable) */
+ '#xm-ss .xm-ss-wd{background-image:linear-gradient(155deg,rgba(255,255,255,.75) 0%,rgba(255,255,255,.22) 34%,rgba(0,0,0,.06) 66%,rgba(0,0,0,.20) 100%)!important;'+
+ 'box-shadow:0 6px 14px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -4px 8px rgba(0,0,0,.18)!important}'+
+ '@media (prefers-reduced-motion:reduce){#xm-ss .xm-ss-mo{border-radius:22%!important}}';
+ document.head.appendChild(st);
 })();
 
 
