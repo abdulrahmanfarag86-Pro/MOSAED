@@ -5264,15 +5264,19 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
  '#mp-bar .xl-brand{display:none!important;max-width:100%!important;overflow:hidden!important}'+
  '#mp-bar img.xt-lg,#mp-bar .xt-lg{order:1!important;flex:none!important;margin:0!important;margin-inline-start:0!important}'+
  '#mp-bar .mp-b.out{order:2!important;flex:none!important;width:30px!important;min-width:30px!important;height:30px!important;padding:0!important}'+
- '#mp-bar .mp-langbtn{order:3!important;flex:none!important;width:32px!important;min-width:32px!important;height:30px!important;padding:0!important;font-size:11.4px!important}'+
+ '#mp-bar .mp-langbtn{order:3!important;flex:none!important;width:32px!important;min-width:32px!important;max-width:32px!important;height:32px!important;padding:0!important;padding-inline:0!important;margin:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;letter-spacing:0!important;text-indent:0!important;text-align:center!important;font-size:11.2px!important;box-sizing:border-box!important;overflow:visible!important;white-space:nowrap!important}'+
  '#mp-bar .xt-bell{order:4!important;flex:none!important;width:30px!important;min-width:30px!important;height:30px!important;padding:0!important}'+
- '#mp-bar #xa-dd{order:9!important;flex:none!important;direction:rtl!important;margin-left:auto!important;margin-inline-start:auto!important;margin-right:0!important;margin-inline-end:0!important;max-width:calc(100% - 160px)!important;white-space:nowrap!important;overflow:hidden!important}'+
+ '#mp-bar #xa-dd{order:9!important;flex:none!important;direction:rtl!important;margin-left:auto!important;margin-inline-start:auto!important;margin-right:0!important;margin-inline-end:0!important;max-width:calc(100% - 152px)!important;white-space:nowrap!important;overflow:hidden!important;font-size:12px!important;padding:4px 8px!important;min-height:32px!important;height:32px!important;gap:4px!important;box-sizing:border-box!important}'+
  '#xa-dd[data-xmf]:not([data-xmf=""])::after{content:" \u00b7 " attr(data-xmf)!important;font-size:12px!important;font-weight:700!important;opacity:.92!important}'+
+ '@media (max-width:520px){'+
+  '#mp-bar #xa-dd{flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;height:auto!important;min-height:40px!important;max-width:124px!important;padding:3px 7px!important;font-size:11.5px!important;gap:0 4px!important;line-height:1.2!important}'+
+  '#xa-dd[data-xmf]:not([data-xmf=""])::after{content:attr(data-xmf)!important;flex:0 0 100%!important;display:block!important;width:100%!important;text-align:center!important;font-size:9.5px!important;font-weight:600!important;opacity:.85!important;line-height:1.15!important;margin-top:1px!important;overflow:hidden!important;text-overflow:ellipsis!important}'+
+ '}'+
  '@media (min-width:761px){'+
   '#mp-bar{column-gap:10px!important;padding-block:6px!important}'+
   '#mp-bar img.xt-lg,#mp-bar .xt-lg{height:38px!important}'+
   '#mp-bar .mp-b.out,#mp-bar .xt-bell{width:36px!important;min-width:36px!important;height:36px!important}'+
-  '#mp-bar .mp-langbtn{width:40px!important;min-width:40px!important;height:36px!important;font-size:12.5px!important}'+
+  '#mp-bar .mp-langbtn{width:40px!important;min-width:40px!important;max-width:40px!important;height:36px!important;font-size:12.5px!important}'+
   '#mp-bar #xa-dd{font-size:14px!important}'+
   '#xa-dd[data-xmf]:not([data-xmf=""])::after{font-size:13px!important}'+
  '}';
@@ -5287,7 +5291,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
   for(var i=0;i<brs.length;i++){try{brs[i].style.setProperty('display','none','important')}catch(e){}}
   var br=brs[0];
   var fac=br?(br.textContent||'').split('\u00b7')[0].trim():'';
-  var t=cut(nm,16)+(fac&&innerWidth>=420?' · '+cut(fac,14):'');
+  var t=cut(nm,innerWidth>=420?16:13)+(fac?' · '+cut(fac,14):'');
   if(dd.getAttribute('data-xmf')!==t)dd.setAttribute('data-xmf',t);
  }
  setInterval(function(){try{apply()}catch(e){}},1500);apply();
@@ -5296,7 +5300,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v8-5-21';
+ var BUILD='v8-5-22';
  function tag(){
   try{
    var s=document.createElement('style');s.id='xm-ver-css';
