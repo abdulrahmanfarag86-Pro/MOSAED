@@ -867,7 +867,7 @@ var HOL26=[["2026-01-07","عيد الميلاد المجيد"],["2026-01-25","ع
 function HOLC(){let{cfg:t,setCfg:n,tr:e}=Nt(),[m,sm]=jt.useState(""),ld=(L,yr)=>{let add=0;n({...t,clinics:t.clinics.map(cl=>{let have=new Set((cl.hol||[]).map(h=>h.d)),nw=L.filter(z=>!have.has(z[0])).map(z=>({d:z[0],n:z[1],paid:!0}));add+=nw.length;return{...cl,hol:[...(cl.hol||[]),...nw]}})});sm(e("تمت إضافة ","Added ")+add+e(" عطلة لعام "+yr+" في كل المنشآت (بدون تكرار)."," holidays for "+yr+" to every facility (no duplicates)."))};return(0,S.jsxs)(Ot,{title:e("العطلات الرسمية الجاهزة","Ready official holidays"),icon:"leave",children:[(0,S.jsx)(w,{children:e("2026: حسب قرار وزير العمل 294 لسنة 2025 (القطاع الخاص). 2027: الثابتة فقط مع العيد الصغير المتوقع؛ باقي الأعياد الهجرية وشم النسيم تُضاف يدويًا بعد إعلانها. قد يصدر مجلس الوزراء ترحيلًا، فراجع قائمة كل منشأة.","2026: per Labour Minister decree 294 of 2025 (private sector). 2027: fixed-date holidays and the expected Eid al-Fitr only; add the other Hijri holidays and Sham el-Nessim by hand once announced. The cabinet may move days, so review each clinic's list.")}),(0,S.jsxs)("div",{className:"att-actions",children:[(0,S.jsxs)(L,{onClick:()=>ld(HOL26,2026),id:"hol26",children:[IC("leave"),e("تحميل عطلات 2026","Load 2026 holidays")]}),(0,S.jsxs)(L,{onClick:()=>ld(HOL27,2027),id:"hol27",children:[IC("leave"),e("تحميل عطلات 2027 (جزئي)","Load 2027 (partial)")]})]}),m?(0,S.jsx)(w,{id:"hol-msg",children:m}):null]})}
 function BKXC(){let{tr:e}=Nt(),[m,sm]=jt.useState(""),lb=+(function(){try{return localStorage.getItem("attapp:lastbk")}catch(x){return 0}})()||0,go=()=>{let b=[...document.querySelectorAll("#root button")].find(x=>/إنشاء كود النسخة الاحتياطية/.test(x.textContent));if(!b){sm(e("زر إنشاء الكود غير موجود","Create-code button not found"));return}b.click();setTimeout(()=>{let ta=[...document.querySelectorAll("#root textarea")].map(x=>x.value).filter(v=>v.length>50)[0];if(!ta){sm(e("تعذر قراءة الكود","Could not read the code"));return}let bl=new Blob([ta],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="attendance-backup-"+Nn(new Date())+".txt";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);try{localStorage.setItem("attapp:lastbk",String(Date.now()))}catch(x){}sm(e("تم تنزيل ملف النسخة الاحتياطية. احتفظ به خارج هذا الجهاز.","Backup file downloaded. Keep it off this device."))},500)};return(0,S.jsxs)(Ot,{title:e("نسخة احتياطية سريعة (ملف)","Quick backup (file)"),icon:"dl",children:[(0,S.jsx)(w,{children:e("ينزّل نفس كود النسخة الاحتياطية كملف نصي. للاسترجاع الصق محتوى الملف في «استعادة من الكود». لا يمكن المزامنة التلقائية مع Google Drive لأن الملف يعمل بدون خادم؛ احفظ الملف في Drive بنفسك. آخر نسخة: ","Downloads the same backup code as a text file. To restore, paste the file content into Restore from code. Automatic Google Drive sync is not possible because this file runs without a server; save the file to Drive yourself. Last backup: ")+(lb?new Date(lb).toLocaleDateString("ar-EG"):e("لا يوجد","none"))}),(0,S.jsx)("div",{className:"att-actions",children:(0,S.jsx)(L,{kind:"primary",onClick:go,id:"bk-file",children:[IC("dl"),e("تنزيل النسخة كملف","Download backup file")]})}),m?(0,S.jsx)(w,{children:m}):null]})}
 function SRENDER(X,sec,ss,t,e){var C=[["cl",e("إعدادات المنشآت","Facilities settings"),e("المنشآت المسجلة وإضافة منشأة جديدة","Registered facilities and adding a new facility")+" ("+t.clinics.length+")","cl",(X.csel>0?[X.cls]:[X.cls,X.add,X.hol])],["fin",e("إعدادات المالية","Finance settings"),e("حساب الراتب والتأخير وتشغيل أو إيقاف أنواع البنود المالية","Salary calculation, lateness, and turning finance item types on or off"),"pay",[X.pay,X.late,X.fe,X.law]],["gen",e("الإعدادات العامة","General settings"),e("اللغة واسم المنشأة وملفات الموظفين والنسخ الاحتياطي واستعادته وأكواد الاسترداد","Language, organisation name, employee files, backup, restore and recovery codes"),"set",[X.lang,X.gen,X.files,X.store,X.bkx]],["usr",e("إعدادات المستخدمين","Users settings"),e("المستخدمون وصلاحيات المساعدين وكلمات المرور وأكواد الاسترداد","Users, assistant permissions, passwords and recovery codes"),"emp",null]];var cur=C.find(z=>z[0]===sec);if(cur)return(0,S.jsxs)(S.Fragment,{children:[(0,S.jsx)("div",{className:"att-actions",children:(0,S.jsx)(L,{onClick:()=>{if(sec==="cl"&&X.csel>0)X.setCsel(0);else ss(null)},children:[IC("back"),(sec==="cl"&&X.csel>0)?e("رجوع إلى قائمة المنشآت","Back to facilities"):e("رجوع إلى الإعدادات","Back to settings")]})}),(0,S.jsxs)("div",{className:"set-head",children:[IC(cur[3]),cur[1]]}),...cur[4]]});return(0,S.jsx)("div",{className:"set-cards",id:"set-cards",children:C.map(z=>(0,S.jsxs)("button",{type:"button",className:"att-btn set-card","data-sec":z[0],onClick:()=>z[0]==="usr"?SUO():ss(z[0]),children:[(0,S.jsx)("span",{className:"set-ic",children:IC(z[3])}),(0,S.jsxs)("span",{className:"set-tx",children:[(0,S.jsx)("b",{children:z[1]}),(0,S.jsx)("small",{children:z[2]})]})]},z[0]))})}
-function SUO(){var b=[...document.querySelectorAll("#mp-bar button")].find(x=>x.textContent.trim()==="المستخدمون");if(b)b.click()}var at=ot(Xt()),Mv=[["dash","\u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629","Home"],["att","\u0627\u0644\u062D\u0636\u0648\u0631","Attendance"],["pay","\u0627\u0644\u0631\u0648\u0627\u062A\u0628","Payroll"],["fin","\u0627\u0644\u0645\u0627\u0644\u064A\u0629","Finance"],["adv","\u0627\u0644\u0633\u0644\u0641","Advances"],["emp","\u0627\u0644\u0645\u0648\u0638\u0641\u0648\u0646","Staff"],["rep","\u0627\u0644\u062A\u0642\u0627\u0631\u064A\u0631","Reports"],["set","\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A","Settings"],["my","\u0623\u0645\u0648\u0627\u0644\u064A","My Money"]];function Fv(t){AUT();window.__navC=t.g.cfg.clinics.length;let{ym:n,g:e}=t,[l,a,i]=qt(`a.${n}.1`,{}),[u,c,s]=qt(`a.${n}.2`,{}),[f,v,y]=qt(`f.${n}`,{next:1,list:[]}),X3=XL(Math.max(8,Math.ceil(e.cfg.clinics.length/8)*8)).map(k=>qt(`a.${n}.${k}`,{})),XE=X3.some(z=>Object.keys(z[0]).length>0);if((0,tu.useEffect)(()=>{if(!i.ready||!s.ready||!y.ready)return;(Object.keys(l).length>0||Object.keys(u).length>0||XE||f.list.length>0)&&!e.months.includes(n)&&e.setMonths([...e.months,n].sort())},[i.ready,s.ready,y.ready,l,u,XE,f,e.months,n]),!i.ready||!s.ready||!y.ready)return(0,at.jsx)(jc,{children:e.tr("\u062C\u0627\u0631\u064A \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u2026","Loading\u2026")});let m=e.closed.m[n],r=!!m&&m.st==="closed",E=[l,u,...X3.map(z=>z[0])],C={...e,ym:n,att:E,fin:f,setFin:function(x){v(x&&f&&f.absRej&&x.absRej===void 0?{...x,absRej:f.absRej}:x)},isClosed:r,isClosedC:c9=>CLP(m,c9),lines:()=>r&&m.lines?m.lines:(m&&m.st==="partial"?CLMERGE(m,am({cfg:e.cfg,emps:e.emps,advs:e.advs,recs:e.recs,fin:f,att:E,ym:n}),e.cfg.clinics.map((_,k9)=>k9+1)):am({cfg:e.cfg,emps:e.emps,advs:e.advs,recs:e.recs,fin:f,att:E,ym:n})),setAtt:(d,g)=>{CLP(m,d)||(d===1?a(g):d===2?c(g):X3[d-3]&&X3[d-3][1](g))},sizes:{a1:JSON.stringify(l).length,a2:JSON.stringify(u).length+X3.reduce((q,z)=>q+JSON.stringify(z[0]).length,0),f:JSON.stringify(f).length}},o=NAVOK(t.tab);return(0,at.jsxs)(s0.Provider,{value:CRX(C),children:[(o==="fin"||o==="adv")&&(0,at.jsx)(APRC,{}),o==="dash"&&(0,at.jsx)(Tm,{}),o==="att"&&(0,at.jsx)(ym,{}),o==="pay"&&(0,at.jsx)(Nm,{}),o==="fin"&&(0,at.jsx)(Dm,{}),o==="adv"&&(0,at.jsx)(pm,{}),o==="emp"&&(0,at.jsx)(gm,{}),o==="rep"&&(0,at.jsx)(Bm2,{}),o==="set"&&(0,at.jsx)(Om,{}),o==="my"&&(0,at.jsx)(MYT,{}),(i.message||s.message||y.message)&&(0,at.jsx)(jc,{children:i.message||s.message||y.message})]})}function Rm(){AUT();let[t,n,e]=qt("cfg.v2",V2),[l,a,i]=qt("emp.v2",{next:1,list:[]}),[u,c,s]=qt("adv.v2",{next:1,list:[]}),[f,v,y]=qt("rec.v2",{next:1,list:[]}),[m,r,E]=qt("log.v2",[]),[p,C,o]=qt("cl.v2",{m:{}}),[d,g,h]=qt("months.v1",[]),[D,z]=NS("tab","dash"),[A,M]=NS("date",Nn(new Date)),$=e.ready&&i.ready&&s.ready&&y.ready&&E.ready&&o.ready&&h.ready,N=t.lang==="ar",R=(H,k)=>N?H:k,F=(H,k,et)=>r([...m,{t:De(),a:H,r:k,k:et,u:(window.__attUser&&window.__attUser())||void 0}].slice(-400)),O=R("\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u062D\u0636\u0648\u0631 \u0648\u0627\u0644\u0631\u0648\u0627\u062A\u0628","Mosaed Payroll & Attendance"),q={cfg:t,setCfg:n,emps:l,setEmps:a,advs:u,setAdvs:c,recs:f,setRecs:v,log:m,addLog:F,setLog:r,closed:p,setClosed:C,months:d,setMonths:g,date:A,setDate:M,tr:R};window.__setLang=function(l){n({...t,lang:l})};tu.useEffect(()=>{try{if(localStorage.getItem("attapp:cfg.v2")==null)localStorage.setItem("attapp:cfg.v2",JSON.stringify(t))}catch(x){}},[]);return(0,at.jsxs)(Q2,{lang:N?"ar":"en",dir:N?"rtl":"ltr",children:[(0,at.jsx)("div",{className:"att-banner",children:(0,at.jsxs)("div",{children:[(0,at.jsx)("strong",{children:O}),(0,at.jsx)("br",{}),(0,at.jsxs)("span",{children:[CLnames(t)]})]})}),(0,at.jsx)(J2,{title:O,intro:R("\u0633\u062C\u0651\u0644 \u0627\u0644\u062D\u0636\u0648\u0631\u060C \u0631\u0627\u062C\u0639 \u0627\u0644\u0628\u0646\u0648\u062F \u0627\u0644\u0645\u0627\u0644\u064A\u0629\u060C \u0648\u0627\u0633\u062A\u062E\u0631\u062C \u0631\u0648\u0627\u062A\u0628 \u0627\u0644\u0634\u0647\u0631 \u0648\u0642\u0633\u0627\u0626\u0645\u0647\u0627.","Record attendance, review financial items, and get month payroll and pay slips.")}),(0,at.jsx)("div",{className:"att-tabs8",role:"tablist",children:Mv.map(H=>(0,at.jsx)(rt,{on:D===H[0],onClick:()=>z(H[0]),children:[IC(H[0]),N?H[1]:H[2]]},H[0]))}),(0,at.jsxs)("div",{className:"att-datebar",children:[(0,at.jsx)(L,{onClick:()=>M($e(A.slice(0,7),-1)+"-01"),children:N?"\u2192":"\u2190"}),(0,at.jsxs)("div",{className:"att-date",children:[(0,at.jsx)("strong",{children:(0,at.jsx)("bdi",{dir:"ltr",children:A.slice(0,7)})}),(0,at.jsx)("span",{className:"att-sub",children:R("\u0627\u0644\u0634\u0647\u0631 \u0627\u0644\u062D\u0627\u0644\u064A \u0641\u064A \u0627\u0644\u0639\u0631\u0636","Month in view")})]}),(0,at.jsx)(L,{onClick:()=>M($e(A.slice(0,7),1)+"-01"),children:N?"\u2190":"\u2192"})]}),$?(0,at.jsx)(Fv,{ym:A.slice(0,7),g:q,tab:D},A.slice(0,7)+"|"+Math.max(8,Math.ceil(t.clinics.length/8)*8)):(0,at.jsx)(jc,{children:R("\u062C\u0627\u0631\u064A \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u2026","Loading\u2026")}),(0,at.jsx)(Z2,{children:R("\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632 \u0648\u0647\u0630\u0627 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0641\u0642\u0637. \u0627\u0639\u0645\u0644 \u0643\u0648\u062F \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u0645\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0648\u0627\u062D\u062A\u0641\u0638 \u0628\u0647.","Data is saved on this device and browser only. Create a backup code in Settings and keep it safe.")}),(0,at.jsx)(BTT,{tr:R})]})}var g0=ot(Xt());(0,Mm.createRoot)(document.getElementById("root")).render((0,g0.jsx)(w2,{children:(0,g0.jsx)(Rm,{})}));})();
+function SUO(){var b=[...document.querySelectorAll("#mp-bar button")].find(x=>x.textContent.trim()==="المستخدمون");if(b)b.click()}var at=ot(Xt()),Mv=[["dash","\u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629","Home"],["att","\u0627\u0644\u062D\u0636\u0648\u0631","Attendance"],["pay","\u0627\u0644\u0631\u0648\u0627\u062A\u0628","Payroll"],["fin","\u0627\u0644\u0645\u0627\u0644\u064A\u0629","Finance"],["adv","\u0627\u0644\u0633\u0644\u0641","Advances"],["emp","\u0627\u0644\u0645\u0648\u0638\u0641\u0648\u0646","Staff"],["rep","\u0627\u0644\u062A\u0642\u0627\u0631\u064A\u0631","Reports"],["set","\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A","Settings"],["my","\u0623\u0645\u0648\u0627\u0644\u064A","My Money"]];function Fv(t){AUT();window.__navC=t.g.cfg.clinics.length;let{ym:n,g:e}=t,[l,a,i]=qt(`a.${n}.1`,{}),[u,c,s]=qt(`a.${n}.2`,{}),[f,v,y]=qt(`f.${n}`,{next:1,list:[]}),X3=XL(Math.max(8,Math.ceil(e.cfg.clinics.length/8)*8)).map(k=>qt(`a.${n}.${k}`,{})),XE=X3.some(z=>Object.keys(z[0]).length>0);if((0,tu.useEffect)(()=>{if(!i.ready||!s.ready||!y.ready)return;(Object.keys(l).length>0||Object.keys(u).length>0||XE||f.list.length>0)&&!e.months.includes(n)&&e.setMonths([...e.months,n].sort())},[i.ready,s.ready,y.ready,l,u,XE,f,e.months,n]),!i.ready||!s.ready||!y.ready)return(0,at.jsx)(jc,{children:e.tr("\u062C\u0627\u0631\u064A \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u2026","Loading\u2026")});let m=e.closed.m[n],r=!!m&&m.st==="closed",E=[l,u,...X3.map(z=>z[0])],C={...e,ym:n,att:E,fin:f,setFin:function(x){v(x&&f&&f.absRej&&x.absRej===void 0?{...x,absRej:f.absRej}:x)},isClosed:r,isClosedC:c9=>CLP(m,c9),lines:()=>r&&m.lines?m.lines:(m&&m.st==="partial"?CLMERGE(m,am({cfg:e.cfg,emps:e.emps,advs:e.advs,recs:e.recs,fin:f,att:E,ym:n}),e.cfg.clinics.map((_,k9)=>k9+1)):am({cfg:e.cfg,emps:e.emps,advs:e.advs,recs:e.recs,fin:f,att:E,ym:n})),setAtt:(d,g)=>{CLP(m,d)||(d===1?a(g):d===2?c(g):X3[d-3]&&X3[d-3][1](g))},sizes:{a1:JSON.stringify(l).length,a2:JSON.stringify(u).length+X3.reduce((q,z)=>q+JSON.stringify(z[0]).length,0),f:JSON.stringify(f).length}},o=NAVOK(t.tab);return(0,at.jsxs)(s0.Provider,{value:CRX(C),children:[(o==="fin"||o==="adv")&&(0,at.jsx)(APRC,{}),o==="dash"&&(0,at.jsx)(Tm,{}),o==="att"&&(0,at.jsx)(ym,{}),o==="pay"&&(0,at.jsx)(Nm,{}),o==="fin"&&(0,at.jsx)(Dm,{}),o==="adv"&&(0,at.jsx)(pm,{}),o==="emp"&&(0,at.jsx)(gm,{}),o==="rep"&&(0,at.jsx)(Bm2,{}),o==="set"&&(0,at.jsx)(Om,{}),o==="my"&&(0,at.jsx)(MYT,{}),(i.message||s.message||y.message)&&(0,at.jsx)(jc,{children:i.message||s.message||y.message})]})}function Rm(){AUT();let[t,n,e]=qt("cfg.v2",V2),[l,a,i]=qt("emp.v2",{next:1,list:[]}),[u,c,s]=qt("adv.v2",{next:1,list:[]}),[f,v,y]=qt("rec.v2",{next:1,list:[]}),[m,r,E]=qt("log.v2",[]),[p,C,o]=qt("cl.v2",{m:{}}),[d,g,h]=qt("months.v1",[]),[D,z]=NS("tab","dash"),[A,M]=NS("date",Nn(new Date)),$=e.ready&&i.ready&&s.ready&&y.ready&&E.ready&&o.ready&&h.ready,N=t.lang==="ar",R=(H,k)=>N?H:k,F=(H,k,et)=>r([...m,{t:De(),a:H,r:k,k:et,u:(window.__attUser&&window.__attUser())||void 0}].slice(-400)),O=R("\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u062D\u0636\u0648\u0631 \u0648\u0627\u0644\u0631\u0648\u0627\u062A\u0628","Mosaed Payroll & Attendance"),q={cfg:t,setCfg:n,emps:l,setEmps:a,advs:u,setAdvs:c,recs:f,setRecs:v,log:m,addLog:F,setLog:r,closed:p,setClosed:C,months:d,setMonths:g,date:A,setDate:M,tr:R};window.__setLang=function(l){n({...t,lang:l})};window.__setLate=function(p){try{n({...t,late:Object.assign({},t.late||{},p)})}catch(e){}};tu.useEffect(()=>{try{if(localStorage.getItem("attapp:cfg.v2")==null)localStorage.setItem("attapp:cfg.v2",JSON.stringify(t))}catch(x){}},[]);return(0,at.jsxs)(Q2,{lang:N?"ar":"en",dir:N?"rtl":"ltr",children:[(0,at.jsx)("div",{className:"att-banner",children:(0,at.jsxs)("div",{children:[(0,at.jsx)("strong",{children:O}),(0,at.jsx)("br",{}),(0,at.jsxs)("span",{children:[CLnames(t)]})]})}),(0,at.jsx)(J2,{title:O,intro:R("\u0633\u062C\u0651\u0644 \u0627\u0644\u062D\u0636\u0648\u0631\u060C \u0631\u0627\u062C\u0639 \u0627\u0644\u0628\u0646\u0648\u062F \u0627\u0644\u0645\u0627\u0644\u064A\u0629\u060C \u0648\u0627\u0633\u062A\u062E\u0631\u062C \u0631\u0648\u0627\u062A\u0628 \u0627\u0644\u0634\u0647\u0631 \u0648\u0642\u0633\u0627\u0626\u0645\u0647\u0627.","Record attendance, review financial items, and get month payroll and pay slips.")}),(0,at.jsx)("div",{className:"att-tabs8",role:"tablist",children:Mv.map(H=>(0,at.jsx)(rt,{on:D===H[0],onClick:()=>z(H[0]),children:[IC(H[0]),N?H[1]:H[2]]},H[0]))}),(0,at.jsxs)("div",{className:"att-datebar",children:[(0,at.jsx)(L,{onClick:()=>M($e(A.slice(0,7),-1)+"-01"),children:N?"\u2192":"\u2190"}),(0,at.jsxs)("div",{className:"att-date",children:[(0,at.jsx)("strong",{children:(0,at.jsx)("bdi",{dir:"ltr",children:A.slice(0,7)})}),(0,at.jsx)("span",{className:"att-sub",children:R("\u0627\u0644\u0634\u0647\u0631 \u0627\u0644\u062D\u0627\u0644\u064A \u0641\u064A \u0627\u0644\u0639\u0631\u0636","Month in view")})]}),(0,at.jsx)(L,{onClick:()=>M($e(A.slice(0,7),1)+"-01"),children:N?"\u2190":"\u2192"})]}),$?(0,at.jsx)(Fv,{ym:A.slice(0,7),g:q,tab:D},A.slice(0,7)+"|"+Math.max(8,Math.ceil(t.clinics.length/8)*8)):(0,at.jsx)(jc,{children:R("\u062C\u0627\u0631\u064A \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u2026","Loading\u2026")}),(0,at.jsx)(Z2,{children:R("\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632 \u0648\u0647\u0630\u0627 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0641\u0642\u0637. \u0627\u0639\u0645\u0644 \u0643\u0648\u062F \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u0645\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0648\u0627\u062D\u062A\u0641\u0638 \u0628\u0647.","Data is saved on this device and browser only. Create a backup code in Settings and keep it safe.")}),(0,at.jsx)(BTT,{tr:R})]})}var g0=ot(Xt());(0,Mm.createRoot)(document.getElementById("root")).render((0,g0.jsx)(w2,{children:(0,g0.jsx)(Rm,{})}));})();
 /*! Bundled license information:
 
 scheduler/cjs/scheduler.production.js:
@@ -4042,44 +4042,14 @@ function lgCard(){
  var cfg=lgCfg(),cl=cfg.clinics||[],emps=lgEmps().filter(function(e){return e.status!=='x'}),g=lgGet(),en=lgEn();
  var p=document.createElement('div');p.id='xm-legal';p.className='att-card';p.dir='rtl';
  var h='<b>'+lgT('الامتثال القانوني والموارد البشرية','Legal & HR compliance')+'</b><div class="xm-qc-s">'+lgT('أدوات استرشادية تساعد على الالتزام بقانون العمل 14 لسنة 2025 — ليست بديلًا عن محاسب أو محامٍ.','Indicative tools aligned with Labor Law 14/2025 — not a substitute for an accountant or lawyer.')+'</div>';
- // 1 disciplinary reminder
- h+='<div class="xm-lg-sec"><b>'+lgT('حدود الجزاءات','Penalty limits')+'</b><div class="xm-qc-s">'+lgT('لائحة جزاءات معتمدة إلزامية لمن لديه 10 عمال فأكثر (م137). لا يجوز أن يتجاوز الجزاء أجر 5 أيام عن المخالفة الواحدة ولا 5 أيام في الشهر (م143). اضبط «سقف خصم التأخير الشهري» من إعدادات المالية (الافتراضي 5 أيام).','An approved disciplinary policy is mandatory for 10+ workers (Art. 137). Penalties are capped at 5 days per violation and 5 days per month (Art. 143). Set the monthly lateness cap in Finance settings (default 5 days).')+'</div></div>';
- // 2 employee legal data
- h+='<div class="xm-lg-sec"><b>'+lgT('البيانات القانونية للموظف','Employee legal data')+'</b>';
- h+='<select id="xm-lg-emp" class="xm-lg-in">'+emps.map(function(e){return'<option value="'+e.id+'"'+(String(e.id)===String(LG_SEL.emp)?' selected':'')+'>'+lgEsc(e.name)+'</option>'}).join('')+'</select>';
+ // 2 (employee legal data moved into each employee file; company-wide insurance CSV stays here)
  var ce=emps.filter(function(e){return String(e.id)===String(LG_SEL.emp)})[0]||emps[0];
- if(ce){var le=lgEmp(ce.id);
-  h+='<div class="xm-lg-grid">'+
-   '<label>'+lgT('الرقم القومي','National ID')+'<input id="xm-lg-nid" class="xm-lg-in" dir="ltr" inputmode="numeric" maxlength="14" value="'+lgEsc(le.nid||'')+'"></label>'+
-   '<label>'+lgT('رقم التأمين الاجتماعي','Social insurance no.')+'<input id="xm-lg-ins" class="xm-lg-in" dir="ltr" inputmode="numeric" value="'+lgEsc(le.ins||'')+'"></label>'+
-   (lgIsTrainee(ce)?'<label>'+lgT('نهاية فترة التدريب (اختياري)','Training end date (optional)')+'<input id="xm-lg-prob" class="xm-lg-in" dir="ltr" type="date" value="'+lgEsc(le.prob||'')+'"></label>':'')+
-   '<label>'+lgT('تاريخ التعيين','Hire date')+'<input class="xm-lg-in" dir="ltr" value="'+lgEsc(ce.start||lgT('غير مسجل','not set'))+'" disabled></label>'+
-  '</div>'+
-  '<div class="xm-qc-cl">'+(lgIsTrainee(ce)?'<button type="button" class="xm-qc-chip" id="xm-lg-p3">'+lgT('نهاية التدريب = التعيين + 3 أشهر','Training ends = hire + 3 months')+'</button>':'')+
-  '<button type="button" class="xm-qc-chip" id="xm-lg-csv">'+lgT('تصدير بيانات التأمينات CSV','Export insurance data CSV')+'</button></div>'}
- h+='</div>';
+ h+='<div class="xm-qc-cl"><button type="button" class="xm-qc-chip" id="xm-lg-csv">'+lgT('تصدير بيانات التأمينات CSV','Export insurance data CSV')+'</button></div>';
  // 3 training-period alerts (tied to the existing trainee category)
  var soon=[],today=new Date().toLocaleDateString('en-CA'),in7=new Date(Date.now()+7*864e5).toLocaleDateString('en-CA'),pc=lgPermCat();
  emps.forEach(function(e){if(!lgIsTrainee(e))return;var le=lgEmp(e.id),pr=le.prob||(e.start?lgPlus3(e.start):'');
   if(pr&&pr<=in7)soon.push({id:e.id,n:e.name,pr:pr,late:pr<today})});
  h+='<div class="xm-lg-sec"><b>'+lgT('تنبيهات نهاية التدريب','Training-end alerts')+'</b>'+(soon.length?soon.map(function(s){return'<div class="xm-qc-s">'+(s.late?'⚠️ ':'🕐 ')+lgEsc(s.n)+' — '+(s.late?lgT('انتهت في','ended'):lgT('تنتهي في','ends'))+' <bdi dir="ltr">'+s.pr+'</bdi>'+(pc?' <button type="button" class="xm-qc-chip xm-lg-perm" data-e="'+s.id+'">'+lgT('تحويل إلى «','Switch to «')+lgEsc(pc.name)+'»</button>':'')+'</div>'}).join(''):'<div class="xm-qc-s">'+lgT('لا متدربين تنتهي فترتهم خلال 7 أيام.','No trainees ending within 7 days.')+'</div>')+(pc?'':'<div class="xm-qc-s">'+lgT('لتفعيل زر التحويل السريع أضف فئة باسم «دائم» من الإعدادات.','To enable quick switching, add a category named «permanent» in Settings.')+'</div>')+'</div>';
- // 4 leave types & balances
- h+='<div class="xm-lg-sec"><b>'+lgT('أنواع الإجازات والأرصدة','Leave types & balances')+'</b>';
- if(ce){var yr=LG_SEL.ym.slice(0,4),recs=[],m1=+LG_SEL.ym.slice(5,7),days=new Date(+yr,m1,0).getDate();
-  for(var mm=1;mm<=12;mm++){var ym2=yr+'-'+(mm<10?'0':'')+mm;lgMonth(ym2).forEach(function(r){if(String(r.emp)===String(ce.id)&&(r.st==='L'||r.st==='H'))recs.push(r)})}
-  var lv=(g.leaves||{}),used={annual:0,casual:0,maternity:0,unpaid:0},hDays=0;
-  recs.forEach(function(r){if(r.st==='H'){hDays++;return}
-   var t=lv[ce.id+'.'+yr+'.'+r.day+'.'+r.c]||'annual';used[t]=(used[t]||0)+1});
-  var ent=lgEntitle(ce),rem=Math.max(0,ent.days-used.annual-used.casual),rest=Math.max(0,hDays-lgNum((g.restUsed||{})[ce.id]));
-  h+='<div class="xm-qc-s">'+lgT('الاستحقاق السنوي','Annual entitlement')+': '+ent.days+' · '+lgT('المتبقي','Remaining')+': <b>'+rem+'</b> · '+lgT('عارضة المستخدمة (من 7)','Casual used (of 7)')+': '+used.casual+' · '+lgT('أمومة مستخدمة (من 120 يوم)','Maternity used (of 120d)')+': '+used.maternity+'</div>';
-  h+='<div class="xm-qc-s">'+lgT('عمل في العطلات هذا العام','Holiday-work days this year')+': '+hDays+' · '+lgT('رصيد أيام الراحة البديلة','Substitute rest-day balance')+': <b id="xm-lg-restn">'+rest+'</b> <button type="button" class="xm-qc-chip" id="xm-lg-restm">−</button> <button type="button" class="xm-qc-chip" id="xm-lg-restp">+</button> <small>'+lgT('(الأيام المأخوذة)','(days taken)')+'</small></div>';
-  var ldays=recs.filter(function(r){return r.st==='L'}).sort(function(a,b){return a.day-b.day}).slice(-40);
-  if(ldays.length){h+='<div class="xm-lg-lvs">'+ldays.map(function(r){var key=ce.id+'.'+yr+'.'+r.day+'.'+r.c,t=lv[key]||'annual';
-    return'<div class="xm-lg-lv"><bdi dir="ltr">'+yr+'-'+(r.day<10?'0':'')+r.day+'</bdi> <select class="xm-lg-in xm-lg-lvt" data-k="'+key+'">'+
-     ['annual','casual','maternity','unpaid'].map(function(x){return'<option value="'+x+'"'+(x===t?' selected':'')+'>'+lgT({annual:'سنوية',casual:'عارضة',maternity:'أمومة',unpaid:'بدون أجر'}[x],x)+'</option>'}).join('')+'</select></div>'}).join('')+'</div>'}
-  else h+='<div class="xm-qc-s">'+lgT('لا إجازات مسجلة هذا العام.','No leave recorded this year.')+'</div>';
-  if(used.unpaid)h+='<div class="xm-qc-s">⚠️ '+used.unpaid+' '+lgT('يوم بدون أجر — أضف خصمه يدويًا من المالية.','unpaid day(s) — add the deduction manually in Finance.')+'</div>'}
- h+='</div>';
  // 5 twelve-hour alerts (current month)
  var recs5=lgMonth(LG_SEL.ym),over=[];
  recs5.forEach(function(r){if(!r.inn||!r.out)return;var a=r.inn.split(':'),b2=r.out.split(':');if(a.length<2||b2.length<2)return;
@@ -4087,6 +4057,7 @@ function lgCard(){
  h+='<div class="xm-lg-sec"><b>'+lgT('تجاوز 12 ساعة في اليوم','Over 12 hours in a day')+' — '+LG_SEL.ym+'</b>'+(over.length?over.slice(0,20).map(function(o){return'<div class="xm-qc-s">⚠️ '+lgEsc(o)+'</div>'}).join('')+ (over.length>20?'<div class="xm-qc-s">+'+(over.length-20)+'</div>':''):'<div class="xm-qc-s">'+lgT('لا تجاوزات هذا الشهر.','No violations this month.')+'</div>')+'<div class="xm-qc-s">'+lgT('الحد القانوني لوجود العامل في المنشأة 12 ساعة يوميًا (م121).','Legal on-site cap is 12 hours/day (Art. 121).')+'</div></div>';
  // 6 end-of-service wizard
  h+='<div class="xm-lg-sec"><b>'+lgT('معالج نهاية الخدمة (استرشادي)','End-of-service wizard (indicative)')+'</b>';
+ h+='<select id="xm-lg-emp" class="xm-lg-in">'+emps.map(function(e){return'<option value="'+e.id+'"'+(String(e.id)===String(LG_SEL.emp)?' selected':'')+'>'+lgEsc(e.name)+'</option>'}).join('')+'</select>';
  if(ce){var yr2=LG_SEL.ym.slice(0,4),usedL=0;for(var mm2=1;mm2<=12;mm2++){lgMonth(yr2+'-'+(mm2<10?'0':'')+mm2).forEach(function(r){if(String(r.emp)===String(ce.id)&&r.st==='L'){var t2=(g.leaves||{})[ce.id+'.'+yr2+'.'+r.day+'.'+r.c]||'annual';if(t2==='annual'||t2==='casual')usedL++}})}
   var ent2=lgEntitle(ce),remL=Math.max(0,ent2.days-usedL),dv=lgDayVal(ce),payout=remL*dv;
   var advs=lgAdvs().filter(function(a){return String(a.emp)===String(ce.id)});
@@ -4110,18 +4081,11 @@ function lgCard(){
  p.innerHTML=h;
  // wiring
  var sel=p.querySelector('#xm-lg-emp');if(sel)sel.onchange=function(){LG_SEL.emp=sel.value;lgCard()};
- function saveEmp(){if(!ce)return;var pr=p.querySelector('#xm-lg-prob'),patch={nid:p.querySelector('#xm-lg-nid').value.trim(),ins:p.querySelector('#xm-lg-ins').value.trim()};if(pr)patch.prob=pr.value;lgSetEmp(ce.id,patch);lgAudit(lgT('بيانات قانونية: تحديث ','Legal data update: ')+ce.name)}
- ['nid','ins','prob'].forEach(function(f){var el=p.querySelector('#xm-lg-'+f);if(el)el.onchange=saveEmp});
- var p3=p.querySelector('#xm-lg-p3');if(p3&&ce)p3.onclick=function(){if(!ce.start)return;lgSetEmp(ce.id,{prob:lgPlus3(ce.start)});lgAudit(lgT('فترة تجربة +3 أشهر: ','Probation +3mo: ')+ce.name);lgCard()};
  var csv=p.querySelector('#xm-lg-csv');if(csv)csv.onclick=function(){
   var rows=[[lgT('الاسم','Name'),lgT('الرقم القومي','National ID'),lgT('رقم التأمين','Insurance no.'),lgT('المنشأة','Facility'),lgT('المرتب','Salary'),lgT('التعيين','Hire date')]];
   emps.forEach(function(e){var le=lgEmp(e.id),l=(e.links||[])[0]||{};rows.push([e.name,le.nid||'',le.ins||'',(cl[(l.c||1)-1]||{}).name||'',lgSal(e)||'',e.start||''])});
   var txt=rows.map(function(r){return r.map(function(x){return'"'+String(x).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+txt],{type:'text/csv'}));a.download='insurance-data.csv';a.click();lgAudit(lgT('تصدير بيانات التأمينات CSV','Exported insurance CSV'))};
- p.querySelectorAll('.xm-lg-lvt').forEach(function(s2){s2.onchange=function(){var gg=lgGet();gg.leaves=gg.leaves||{};gg.leaves[s2.dataset.k]=s2.value;lgSet(gg);lgAudit(lgT('نوع إجازة: ','Leave type: ')+(ce?ce.name:'')+' '+s2.dataset.k+' ← '+s2.value);lgCard()}});
- var rm=p.querySelector('#xm-lg-restm'),rp=p.querySelector('#xm-lg-restp');
- function restAdj(d){if(!ce)return;var gg=lgGet();gg.restUsed=gg.restUsed||{};gg.restUsed[ce.id]=Math.max(0,lgNum(gg.restUsed[ce.id])+d);lgSet(gg);lgAudit(lgT('راحة بديلة مستهلكة: ','Substitute rest used: ')+(ce?ce.name:'')+' = '+gg.restUsed[ce.id]);lgCard()}
- if(rm)rm.onclick=function(){restAdj(1)};if(rp)rp.onclick=function(){restAdj(-1)};
  var sum=p.querySelector('#xm-lg-eos-sum'),advIn=p.querySelector('#xm-lg-eos-adv');
  function eosSum(){if(!sum||!ce)return;var yr3=LG_SEL.ym.slice(0,4),usedL2=0,gg=lgGet();for(var mm3=1;mm3<=12;mm3++){lgMonth(yr3+'-'+(mm3<10?'0':'')+mm3).forEach(function(r){if(String(r.emp)===String(ce.id)&&r.st==='L'){var t3=(gg.leaves||{})[ce.id+'.'+yr3+'.'+r.day+'.'+r.c]||'annual';if(t3==='annual'||t3==='casual')usedL2++}})}
   var rem2=Math.max(0,lgEntitle(ce).days-usedL2),net=rem2*lgDayVal(ce)-lgNum(advIn.value);
@@ -4190,7 +4154,9 @@ var st=document.createElement('style');st.textContent=
 '.xm-lg-lv{display:flex;align-items:center;gap:8px;justify-content:space-between}\n'+
 '@media (max-width:420px){.xm-lg-grid{grid-template-columns:1fr}}';
 document.head.appendChild(st);
+try{window.__lgAPI={lgEmps:lgEmps,lgEmp:lgEmp,lgGet:lgGet,lgSet:lgSet,lgSetEmp:lgSetEmp,lgT:lgT,lgEsc:lgEsc,lgNum:lgNum,lgMoney:lgMoney,lgEntitle:lgEntitle,lgDayVal:lgDayVal,lgMonth:lgMonth,lgAudit:lgAudit,lgIsTrainee:lgIsTrainee,lgPlus3:lgPlus3,lgEn:lgEn,lgCfg:lgCfg,lgSal:lgSal,lgCard:lgCard};window.__lgAPI.__n=Object.keys(window.__lgAPI).length}catch(e){window.__lgAPIerr=String(e)}
 })();
+
 
 /* ---------------- password show/hide eye on all auth (gate) password fields ---------------- */
 (function(){
@@ -5301,7 +5267,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v8-5-27';
+ var BUILD='v8-5-29';
  function tag(){
   try{
    var s=document.createElement('style');s.id='xm-ver-css';
@@ -5465,6 +5431,215 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
  'box-shadow:0 6px 14px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -4px 8px rgba(0,0,0,.18)!important}'+
  '@media (prefers-reduced-motion:reduce){#xm-ss .xm-ss-mo{border-radius:22%!important}}';
  document.head.appendChild(st);
+})();
+
+/* ---------- v8.5-28: nav icons straight at rest + small icon-only motion; 3D announcements frame ---------- */
+(function(){
+ var st=document.createElement('style');st.id='xm-nav28';
+ st.textContent=
+ /* nav bar: icons rest perfectly straight; the old static -10deg hover tilt is cancelled */
+ '.att-tabs8 .att-seg .gi,.att-tabs8 .att-seg svg{transform:none!important;transform-origin:50% 50%!important;transform-box:fill-box;scale:1;rotate:0deg}'+
+ '.att-tabs8 .att-seg:not(:disabled):hover .gi,.att-tabs8 .att-seg:not(:disabled):hover svg{transform:none!important}'+
+ /* small, soft motion on the ICON only, while hovering with a mouse */
+ '@keyframes xmnavic{0%,100%{scale:1;rotate:0deg}35%{scale:1.14;rotate:-6deg}65%{scale:1.05;rotate:3deg}}'+
+ '@media (hover:hover){.att-tabs8 .att-seg:not(:disabled):hover .gi,.att-tabs8 .att-seg:not(:disabled):hover svg{animation:xmnavic 1.15s ease-in-out infinite!important}}'+
+ /* same small motion while a finger is down (touch) - stops the moment the finger lifts */
+ '.att-tabs8 .att-seg:not(:disabled):active .gi,.att-tabs8 .att-seg:not(:disabled):active svg{animation:xmnavic .75s ease-in-out infinite!important}'+
+ /* the bar, the tiles and their backgrounds never move or react */
+ '.att-tabs8,.att-tabs8 .att-seg,.att-tabs8 .att-seg:hover,.att-tabs8 .att-seg:active,.att-tabs8 .att-seg:focus{transform:none!important;translate:none!important;scale:1!important;rotate:0deg!important}'+
+ '@media (prefers-reduced-motion:reduce){.att-tabs8 .att-seg:hover .gi,.att-tabs8 .att-seg:hover svg,.att-tabs8 .att-seg:active .gi,.att-tabs8 .att-seg:active svg{animation:none!important;scale:1!important;rotate:0deg!important}}'+
+ /* announcements strip: raised, bevelled 3D frame (text and marquee untouched) */
+ '.xt-tk{border-color:#f0a92e!important;box-shadow:'+
+  'inset 0 1px 0 rgba(255,255,255,1),'+
+  'inset 0 -2px 0 rgba(168,104,0,.28),'+
+  'inset 0 0 0 2px rgba(253,187,90,.55),'+
+  'inset 2px 0 0 rgba(255,255,255,.55),'+
+  'inset -2px 0 0 rgba(168,104,0,.10),'+
+  '0 1px 0 rgba(255,255,255,.9),'+
+  '0 6px 14px rgba(160,100,0,.20),'+
+  '0 2px 4px rgba(0,0,0,.08)!important}';
+ document.head.appendChild(st);
+})();
+
+/* ===== v8-5-28: legal/HR compliance inside each employee file (insured only) + lateness-cap note in Finance ===== */
+(function(){
+ if(window.__xmLe28)return; window.__xmLe28=1;
+ var A=window.__lgAPI||{};
+ var lgEmps=A.lgEmps,lgEmp=A.lgEmp,lgGet=A.lgGet,lgSet=A.lgSet,lgSetEmp=A.lgSetEmp,lgT=A.lgT||function(a){return a},lgEsc=A.lgEsc||function(x){return String(x==null?'':x)},lgNum=A.lgNum||function(x){return +x||0},lgMoney=A.lgMoney||function(x){return String(x)},lgEntitle=A.lgEntitle||function(){return{days:0}},lgDayVal=A.lgDayVal||function(){return 0},lgMonth=A.lgMonth||function(){return[]},lgAudit=A.lgAudit||function(){},lgIsTrainee=A.lgIsTrainee||function(){return false},lgPlus3=A.lgPlus3||function(){return''},lgEn=A.lgEn||function(){return false};
+ var ST=document.createElement('style');ST.id='xm-le28-style';
+ ST.textContent=
+ '#xm-legal-emp{max-width:100%;box-sizing:border-box;margin-top:10px}'+
+ '#xm-legal-emp .xm-le-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}'+
+ '#xm-legal-emp .xm-le-on{border-color:#31accc!important;color:#1c7f96!important;font-weight:700}'+
+ '#xm-legal-emp .xm-le-off{opacity:.9}'+
+ '#xm-legal-emp .xm-lg-in{max-width:100%;box-sizing:border-box}'+
+ '#xm-legal-emp .xm-le-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#fdbb5a;color:#5a3d00;font-weight:700}'+
+ '#xm-legal-emp .xm-le-badge.warn{background:#ffd7d7;color:#a11}'+
+ '.xm-le-capnote{margin:6px 0 2px;padding:8px 10px;border-radius:10px;background:#f3fafc;border:1px solid #cfeaf1;font-size:13px;line-height:1.6;color:#255}'+
+ '@media (prefers-reduced-motion:reduce){#xm-legal-emp *{animation:none!important;transition:none!important}}';
+ document.head.appendChild(ST);
+
+ function insOn(e){
+  var le=(typeof lgEmp==='function')?lgEmp(e.id):{};
+  if(le&&le.ins_on!==undefined&&le.ins_on!==null)return !!le.ins_on;
+  return !!(le&&le.ins&&String(le.ins).trim());
+ }
+ function empIdFromCard(card){
+  if(!card)return null;
+  var t=(card.innerText||'');
+  var m=t.match(/#\s*(\d+)/);
+  return m?m[1]:null;
+ }
+ function buildEmpCard(host,id){
+  var emps=lgEmps().filter(function(e){return e.status!=='x'});
+  var ce=emps.filter(function(e){return String(e.id)===String(id)})[0];
+  if(!ce)return null;
+  var en=lgEn(), g=lgGet(), le=lgEmp(ce.id)||{}, on=insOn(ce);
+  var d=document.createElement('div');
+  d.id='xm-legal-emp'; d.className='att-card'; d.dir='rtl'; d.dataset.eid=String(ce.id);
+  var h='<div class="xm-le-h"><b>'+lgT('الامتثال القانوني والتأمينات','Legal & social insurance')+'</b>'+
+   '<button type="button" class="xm-qc-chip '+(on?'xm-le-on':'xm-le-off')+'" id="xm-le-toggle">'+(on?'✓ '+lgT('مؤمن عليه','Insured'):lgT('غير مؤمن عليه — تفعيل','Not insured — enable'))+'</button></div>';
+  if(!on){
+   h+='<div class="xm-qc-s">'+lgT('بيانات الامتثال (الرقم القومي، رقم التأمين، نهاية التدريب، أرصدة الإجازات) تظهر هنا بس لو الموظف «مؤمن عليه». فعّلها من الزر فوق.','Compliance data (national ID, insurance no., training end, leave balances) appears here only when the employee is marked insured. Turn it on with the button above.')+'</div>';
+   d.innerHTML=h;
+   var t0=d.querySelector('#xm-le-toggle');
+   if(t0)t0.onclick=function(){var v=insOn(ce)?0:1;lgSetEmp(ce.id,{ins_on:v});lgAudit(lgT(v?'تأمين اجتماعي: تفعيل — ':'تأمين اجتماعي: إيقاف — ',v?'Insurance on: ':'Insurance off: ')+ce.name);render(1)};
+   return d;
+  }
+  h+='<div class="xm-qc-s">'+lgT('أدوات استرشادية وفق قانون العمل 14 لسنة 2025 — ليست بديلًا عن محاسب أو محامٍ.','Indicative tools aligned with Labor Law 14/2025 — not a substitute for an accountant or lawyer.')+'</div>';
+  h+='<div class="xm-lg-grid">'+
+   '<label>'+lgT('الرقم القومي','National ID')+'<input id="xm-le-nid" class="xm-lg-in" dir="ltr" inputmode="numeric" maxlength="14" value="'+lgEsc(le.nid||'')+'"></label>'+
+   '<label>'+lgT('رقم التأمين الاجتماعي','Social insurance no.')+'<input id="xm-le-ins" class="xm-lg-in" dir="ltr" inputmode="numeric" value="'+lgEsc(le.ins||'')+'"></label>'+
+   (lgIsTrainee(ce)?'<label>'+lgT('نهاية فترة التدريب (اختياري)','Training end date (optional)')+'<input id="xm-le-prob" class="xm-lg-in" dir="ltr" type="date" value="'+lgEsc(le.prob||'')+'"></label>':'')+
+   '<label>'+lgT('تاريخ التعيين','Hire date')+'<input class="xm-lg-in" dir="ltr" value="'+lgEsc(ce.start||lgT('غير مسجل','not set'))+'" disabled></label>'+
+  '</div>';
+  // training-end alert for this employee
+  if(lgIsTrainee(ce)){
+   var today=new Date().toLocaleDateString('en-CA'), pr=le.prob||(ce.start?lgPlus3(ce.start):'');
+   if(pr){
+    var dl=Math.round((new Date(pr+'T00:00:00')-new Date(today+'T00:00:00'))/864e5);
+    var bd=(pr<today)?'<span class="xm-le-badge warn">'+lgT('انتهت في','ended')+' <bdi dir="ltr">'+pr+'</bdi></span>'
+      :'<span class="xm-le-badge">'+(dl<=7?lgT('تنتهي خلال ','ends in ')+dl+lgT(' يوم',' day(s)'):lgT('تنتهي في','ends')+' <bdi dir="ltr">'+pr+'</bdi>')+'</span>';
+    h+='<div class="xm-qc-s">'+lgT('فترة التدريب','Training period')+': '+bd+'</div>';
+   }
+   h+='<div class="xm-qc-cl"><button type="button" class="xm-qc-chip" id="xm-le-p3">'+lgT('نهاية التدريب = التعيين + 3 أشهر','Training ends = hire + 3 months')+'</button></div>';
+  }
+  // leave balances for this employee
+  var yr=LG_SEL_YM().slice(0,4),recs=[];
+  for(var mm=1;mm<=12;mm++){var ym2=yr+'-'+(mm<10?'0':'')+mm;lgMonth(ym2).forEach(function(r){if(String(r.emp)===String(ce.id)&&(r.st==='L'||r.st==='H'))recs.push(r)})}
+  var lv=(g.leaves||{}),used={annual:0,casual:0,maternity:0,unpaid:0},hDays=0;
+  recs.forEach(function(r){if(r.st==='H'){hDays++;return}
+   var t=lv[ce.id+'.'+yr+'.'+r.day+'.'+r.c]||'annual';used[t]=(used[t]||0)+1});
+  var ent=lgEntitle(ce),rem=Math.max(0,ent.days-used.annual-used.casual),rest=Math.max(0,hDays-lgNum((g.restUsed||{})[ce.id]));
+  h+='<div class="xm-lg-sec"><b>'+lgT('أرصدة الإجازات','Leave balances')+'</b>'+
+   '<div class="xm-qc-s">'+lgT('الاستحقاق السنوي','Annual entitlement')+': '+ent.days+' · '+lgT('المتبقي','Remaining')+': <b>'+rem+'</b> · '+lgT('عارضة المستخدمة (من 7)','Casual used (of 7)')+': '+used.casual+' · '+lgT('أمومة مستخدمة (من 120 يوم)','Maternity used (of 120d)')+': '+used.maternity+'</div>'+
+   '<div class="xm-qc-s">'+lgT('عمل في العطلات هذا العام','Holiday-work days this year')+': '+hDays+' · '+lgT('رصيد أيام الراحة البديلة','Substitute rest-day balance')+': <b id="xm-le-restn">'+rest+'</b> <button type="button" class="xm-qc-chip" id="xm-le-restm">−</button> <button type="button" class="xm-qc-chip" id="xm-le-restp">+</button> <small>'+lgT('(الأيام المأخوذة)','(days taken)')+'</small></div>';
+  if(used.unpaid)h+='<div class="xm-qc-s">⚠️ '+used.unpaid+' '+lgT('يوم بدون أجر — أضف خصمه يدويًا من المالية.','unpaid day(s) — add the deduction manually in Finance.')+'</div>';
+  h+='</div>';
+  h+='<div class="xm-qc-s">'+lgT('البيانات محفوظة على هذا الجهاز لكل موظف على حدة.','Data is stored on this device, per employee.')+'</div>';
+  d.innerHTML=h;
+  // wiring
+  var tg=d.querySelector('#xm-le-toggle');
+  if(tg)tg.onclick=function(){
+   var v=insOn(ce)?0:1;
+   lgSetEmp(ce.id,{ins_on:v});
+   lgAudit(lgT(v?'تأمين اجتماعي: تفعيل — ':'تأمين اجتماعي: إيقاف — ',v?'Insurance on: ':'Insurance off: ')+ce.name);
+   render(1);
+  };
+  function save(){var patch={nid:(d.querySelector('#xm-le-nid')||{}).value||'',ins:(d.querySelector('#xm-le-ins')||{}).value||''};
+   patch.nid=patch.nid.trim();patch.ins=patch.ins.trim();
+   var pr=d.querySelector('#xm-le-prob');if(pr)patch.prob=pr.value;
+   lgSetEmp(ce.id,patch);lgAudit(lgT('بيانات قانونية: تحديث ','Legal data update: ')+ce.name)}
+  ['nid','ins','prob'].forEach(function(f){var el=d.querySelector('#xm-le-'+f);if(el)el.onchange=save});
+  var p3=d.querySelector('#xm-le-p3');
+  if(p3)p3.onclick=function(){if(!ce.start)return;lgSetEmp(ce.id,{prob:lgPlus3(ce.start)});lgAudit(lgT('فترة تجربة +3 أشهر: ','Probation +3mo: ')+ce.name);render(1)};
+  function restAdj(k){var gg=lgGet();gg.restUsed=gg.restUsed||{};gg.restUsed[ce.id]=Math.max(0,lgNum(gg.restUsed[ce.id])+k);lgSet(gg);lgAudit(lgT('راحة بديلة مستهلكة: ','Substitute rest used: ')+ce.name+' = '+gg.restUsed[ce.id]);render(1)}
+  var rm=d.querySelector('#xm-le-restm'),rp=d.querySelector('#xm-le-restp');
+  if(rm)rm.onclick=function(){restAdj(1)};if(rp)rp.onclick=function(){restAdj(-1)};
+  return d;
+ }
+ function LG_SEL_YM(){return new Date().toLocaleDateString('en-CA').slice(0,7)}
+ function render(force){
+  // 1) employee file compliance card
+  var back=document.querySelector('.gc-back');
+  var cur=document.getElementById('xm-legal-emp');
+  if(!back){if(cur)cur.remove();return}
+  var pa=back.nextElementSibling, card=pa?pa.nextElementSibling:null;
+  var id=empIdFromCard(card);
+  if(!id){if(cur)cur.remove();return}
+  if(!force&&cur&&cur.dataset.eid===String(id))return;
+  if(cur)cur.remove();
+  var nw=buildEmpCard(card,id);
+  if(nw&&card&&card.parentNode)card.parentNode.insertBefore(nw,card.nextSibling);
+ }
+ function capState(){
+  var c={};try{c=JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}')}catch(e){}
+  var L=(c.late&&c.late.lcap)||{};
+  return {on:L.on!==false,days:(L.days==null||L.days==='')?'5':String(L.days)};
+ }
+ function capSet(patch){
+  var cur=capState(),next=Object.assign({on:cur.on,days:cur.days},patch);
+  try{if(window.__setLate)window.__setLate({lcap:{on:next.on,days:String(next.days)}})}catch(e){}
+  try{var c=JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}');c.late=c.late||{};c.late.lcap={on:next.on,days:String(next.days)};localStorage.setItem('attapp:cfg.v2',JSON.stringify(c))}catch(e){}
+  lgAudit(lgT('سقف خصم التأخير: ','Lateness cap: ')+(next.on?lgT('مفعّل','on'):lgT('غير مفعّل','off'))+' — '+next.days);
+ }
+ function finCard(){
+  var seg=document.querySelector('.att-tabs8 .att-seg.is-on,.att-tabs8 .att-seg.on');
+  var onF=false;try{onF=!!(seg&&/المالية|Finance/.test(seg.textContent))}catch(e){}
+  var cur=document.getElementById('xm-cap28');
+  if(!onF){if(cur)cur.remove();return}
+  var st=capState(),sig=(st.on?'1':'0')+'|'+st.days;
+  var db=document.querySelector('.att-datebar');
+  if(!db||!db.parentNode)return;
+  if(!cur){
+   cur=document.createElement('div');cur.id='xm-cap28';cur.className='att-card';cur.dir='rtl';
+   db.parentNode.insertBefore(cur,db.nextSibling);
+  }
+  if(cur.dataset.sig===sig)return;
+  cur.dataset.sig=sig;
+  var h='<b>'+lgT('سقف خصم التأخير الشهري','Monthly lateness deduction cap')+'</b>';
+  h+='<div class="xm-qc-s">'+lgT('سياسة عامة للشركة، مكانها هنا في البنود المالية — مش بيانات موظف.','A company-wide policy that belongs here in Financial items, not per employee.')+'</div>';
+  h+='<div class="xm-qc-cl"><button type="button" class="xm-qc-chip '+(st.on?'on':'')+'" id="xm-cap-toggle">'+(st.on?'✓ '+lgT('مفعّل','on')+' — '+st.days+' '+lgT('أيام','day(s)'):lgT('غير مفعّل','off')+' — '+lgT('اضغط للتفعيل','tap to enable'))+'</button>'+
+     '<label style="display:inline-flex;align-items:center;gap:6px">'+lgT('عدد الأيام','Days')+'<input id="xm-cap-days" class="xm-lg-in" style="max-width:90px" dir="ltr" type="number" min="0" step="1" inputmode="numeric" value="'+lgEsc(st.days)+'"></label></div>';
+  h+='<div class="xm-le-capnote">'+lgT('حدود الجزاءات (م143): الجزاء لا يتجاوز أجر 5 أيام عن المخالفة الواحدة ولا 5 أيام في الشهر. القيمة فوق = أقصى خصم تأخير في الشهر بأيام من قيمة اليوم، و0 = بلا سقف. لائحة جزاءات معتمدة إلزامية لمن لديه 10 عمال فأكثر (م137).','Penalty limits (Art. 143): no penalty above 5 days\u2019 wage per violation nor 5 days per month. The value above caps monthly lateness deduction in days of the day value; 0 = no cap. An approved disciplinary policy is mandatory for 10+ workers (Art. 137).')+'</div>';
+  cur.innerHTML=h;
+  var tg=cur.querySelector('#xm-cap-toggle');
+  if(tg)tg.onclick=function(){var s2=capState();capSet({on:!s2.on});setTimeout(function(){var c2=document.getElementById('xm-cap28');if(c2)c2.dataset.sig='';finCard()},350)};
+  var di=cur.querySelector('#xm-cap-days');
+  if(di){di.onchange=function(){var v=String(di.value===''?'5':di.value).replace(/[^\d]/g,'');capSet({on:true,days:v});setTimeout(function(){var c2=document.getElementById('xm-cap28');if(c2)c2.dataset.sig='';finCard()},350)}}
+ }
+ window.__xmLe28state={runs:0,err:'',emp:0,fin:0};
+ setInterval(function(){window.__xmLe28state.runs++;try{render();window.__xmLe28state.emp++}catch(e){window.__xmLe28state.err='render: '+(e&&e.message)}
+  try{finCard();window.__xmLe28state.fin++}catch(e){window.__xmLe28state.err+=' | fin: '+(e&&e.message)}},700);
+})();
+
+/* ===== v8-5-29: login eye inside field, floating icon lowered (position only), phone top bar spacing ===== */
+(function(){
+ if(window.__xmUp29)return;window.__xmUp29=1;
+ var st=document.createElement('style');st.id='xm-up29';
+ st.textContent=
+ '#mp-gate .xt-pw{position:relative!important;display:block!important}'+
+ '#mp-gate .xt-pw input{padding-right:46px!important}'+
+ '#mp-gate .xt-pw .xt-eye{position:absolute!important;top:50%!important;right:8px!important;left:auto!important;width:34px!important;height:34px!important;min-width:0!important;min-height:0!important;max-width:none!important;padding:0!important;margin:0!important;transform:translateY(-50%)!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#5b7683!important;border-radius:9px!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;flex:none!important}'+
+ '#mp-gate .xt-pw .xt-eye svg{width:19px!important;height:19px!important}'+
+ '#mp-gate .xt-pw .xt-eye.on{color:#31accc!important}'+
+ 'html.xm-login .xt-fl{top:auto!important;bottom:52px!important}'+
+ '@media (max-width:520px){html.xm-login .xt-fl{bottom:48px!important}}'+
+ '@media (max-width:520px){'+
+ '#mp-bar{flex-wrap:wrap!important;row-gap:6px!important;column-gap:8px!important;padding:8px 12px!important;min-height:0!important;height:auto!important}'+
+ '#mp-bar img.xt-lg,#mp-bar .xt-lg{order:1!important;height:32px!important;margin:0!important}'+
+ '#mp-bar #xa-dd{order:2!important;margin-left:auto!important;margin-inline-start:auto!important;margin-right:0!important;max-width:min(46vw,158px)!important;height:34px!important;min-height:34px!important;padding:0 10px!important;font-size:12.5px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}'+
+ '#mp-bar #xa-dd::after{content:none!important;display:none!important}'+
+ '#mp-bar #xa-dd{flex-wrap:nowrap!important;align-items:center!important;gap:6px!important}'+
+ '#mp-bar #xa-dd .xa-me small,#mp-bar #xa-dd small{display:none!important}'+
+ '#mp-bar #xa-dd br{display:none!important}'+
+ '#mp-bar .xt-bell{order:3!important;width:34px!important;min-width:34px!important;height:34px!important}'+
+ '#mp-bar .mp-langbtn{order:4!important;width:38px!important;min-width:38px!important;max-width:38px!important;height:34px!important}'+
+ '#mp-bar .mp-b.out{order:5!important;width:34px!important;min-width:34px!important;height:34px!important}'+
+ '}';
+ document.head.appendChild(st);
+ function lg29(){try{var g=document.getElementById('mp-gate');var on=!!(g&&!g.hidden);document.documentElement.classList.toggle('xm-login',on)}catch(e){}}
+ setInterval(lg29,600);lg29();
 })();
 
 
