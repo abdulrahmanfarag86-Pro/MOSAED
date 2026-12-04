@@ -1754,8 +1754,9 @@ async function managerEnter(){
  var meta=getMeta();
  /* fresh device and the cloud has data: pull before the app opens */
  if(!LS.getItem('attapp:emp.v2')&&!LS.getItem('mpcloud:pulled')){
-  var r=await sb.from('app_data').select('k').eq('org_id',ORG.id).limit(1);
-  if(r.data&&r.data.length){LS.setItem('mpcloud:pulled','1');show(vLoading);try{await doPull(true)}catch(e){}return}}
+  var r=null;try{r=await sb.from('app_data').select('k').eq('org_id',ORG.id).limit(1)}catch(e){try{window.__mpRestoreErr&&window.__mpRestoreErr(e)}catch(e2){}}
+  if(r&&r.error){try{window.__mpRestoreErr&&window.__mpRestoreErr(r.error)}catch(e){}}
+  else if(r&&r.data&&r.data.length){show(vLoading);try{await doPull(true);return}catch(e){try{window.__mpRestoreErr&&window.__mpRestoreErr(e)}catch(e2){}}}}
  gate.hidden=true;release();installBtn();var pl=LS.getItem('mpcloud:lang');if(pl){LS.removeItem('mpcloud:lang');if(pl!==lang())setTimeout(function(){if(window.__langSwitch)window.__langSwitch(pl)},1500)}checkConflict();startAuto();startClinics();startHome();loadNotif();setInterval(payrollEntry,1500);payrollEntry();if(sessionStorage.getItem('mp.reopen')){sessionStorage.removeItem('mp.reopen');setTimeout(function(){openPanel().then(function(){var x=document.getElementById('emp-sec');if(x)x.scrollIntoView()})},900)}}
 /* ---------- cloud sync ---------- */
 function getMeta(){try{return JSON.parse(LS.getItem('mpcloud:meta')||'{}')}catch(e){return{}}}
@@ -1764,7 +1765,7 @@ var dirty={},delk={},timer=null,CONFLICT=false,rawSet=Storage.prototype.setItem,
 function syncable(k){return typeof k==='string'&&k.indexOf('attapp:')===0}
 Storage.prototype.setItem=function(k,v){rawSet.call(this,k,v);if(this===LS&&!PULLING&&syncable(k)){dirty[k]=1;delete delk[k];schedule()}};
 Storage.prototype.removeItem=function(k){rawRem.call(this,k);if(this===LS&&!PULLING&&syncable(k)){delk[k]=1;delete dirty[k];schedule()}};
-function schedule(){var m=getMeta();if(!ORG||!m.auto||!m.synced||CONFLICT||!canWrite())return;clearTimeout(timer);timer=setTimeout(autoPush,4000)}
+function schedule(){var m=getMeta();if(!ORG||!m.auto||!m.synced||CONFLICT||!canWrite()||!LS.getItem('attapp:emp.v2'))return;clearTimeout(timer);timer=setTimeout(autoPush,4000)}
 function canWrite(){return ORG&&!ORG.expired&&(ORG.role==='owner'||ORG.role==='manager'||(ORG.role==='assistant'&&!ORG.suspended&&anyPerm()))}
 function localKeys(){var o=[];for(var i=0;i<LS.length;i++){var k=LS.key(i);if(syncable(k))o.push(k)}return o}
 async function cloudMax(){var r=await sb.from('app_data').select('updated_at').eq('org_id',ORG.id).order('updated_at',{ascending:false}).limit(1);return(r.data&&r.data[0])?r.data[0].updated_at:null}
@@ -1792,7 +1793,7 @@ async function doPull(silent){var r=await sb.from('app_data').select('k,v,update
  try{var bk={};localKeys().forEach(function(k){if(k!=='attapp:chk.cfg')bk[k]=LS.getItem(k)});rawSet.call(LS,'mpcloud:prepull',JSON.stringify(bk))}catch(e){}
  PULLING=true;try{localKeys().forEach(function(k){rawRem.call(LS,k)});var mx='';
   rows.forEach(function(x){if(syncable(x.k)&&x.v&&typeof x.v.s==='string')rawSet.call(LS,x.k,x.v.s);if(x.updated_at>mx)mx=x.updated_at});
-  var m=getMeta();m.synced=true;m.last=mx;m.at=new Date().toISOString();rawSet.call(LS,'mpcloud:meta',JSON.stringify(m))}finally{PULLING=false}
+  var m=getMeta();m.synced=true;m.last=mx;m.at=new Date().toISOString();rawSet.call(LS,'mpcloud:meta',JSON.stringify(m));rawSet.call(LS,'mpcloud:pulled','1')}finally{PULLING=false}
  location.reload()}
 /* ---------- panel ---------- */
 function installBtn(){if(!ORG)return;var f=function(){var old=document.getElementById('mp-cloudbtn');if(old)old.remove();
@@ -5267,7 +5268,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v8-5-29';
+ var BUILD='v8-5-31';
  function tag(){
   try{
    var s=document.createElement('style');s.id='xm-ver-css';
@@ -5640,6 +5641,91 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
  document.head.appendChild(st);
  function lg29(){try{var g=document.getElementById('mp-gate');var on=!!(g&&!g.hidden);document.documentElement.classList.toggle('xm-login',on)}catch(e){}}
  setInterval(lg29,600);lg29();
+})();
+
+/* ===== v8-5-31 =====
+   1) top-bar logo (far left of the turquoise bar): same 3D look as the banner card logo.
+      Animation (xmhdr3d) and transform are untouched — filter only.
+   2) scroll safety: no visual change. Releases a leaked body scroll lock and normalises
+      a clipped/hidden root scroller only when the page really has content to scroll. */
+(function(){
+ /* ---------- 1) top-bar logo 3D ---------- */
+ try{
+  if(!window.__xmTb3d31){
+   window.__xmTb3d31=1;
+   var st=document.createElement('style');st.id='xm-tb3d31';
+   st.textContent=
+    'html #mp-bar img.xt-lg,html #mp-bar img.xt-lg-in,html .gt-top img.xt-lg{'+
+     'filter:'+
+      'drop-shadow(0 -1px 0 rgba(255,255,255,.85))'+
+      ' drop-shadow(1px 1px 0 #1a7c94)'+
+      ' drop-shadow(2px 2px 0 #146b81)'+
+      ' drop-shadow(3px 3px 0 #0f5a6d)'+
+      ' drop-shadow(4px 4px 0 #0b4a5b)'+
+      ' drop-shadow(0 7px 10px rgba(3,38,49,.5))'+
+      ' contrast(1.07) saturate(1.12) brightness(1.03)!important;'+
+     'will-change:transform,filter}'+
+    '@media (prefers-reduced-motion:reduce){html #mp-bar img.xt-lg,html #mp-bar img.xt-lg-in{animation:none!important}}';
+   document.head.appendChild(st);
+  }
+ }catch(e){}
+
+ /* ---------- 2) scroll safety ---------- */
+ try{
+  if(!window.__xmScroll31){
+   window.__xmScroll31=1;
+   var HID=/^(hidden|clip)$/;
+   function ovOpenState(){
+    var ov=document.getElementById('mp-ov');
+    if(!ov)return false;
+    if(ov.hidden)return false;
+    var cs=getComputedStyle(ov);
+    if(cs.display==='none'||cs.visibility==='hidden')return false;
+    if(parseFloat(cs.opacity||'1')<0.05)return false;
+    return true;
+   }
+   function fixScroll(){
+    try{
+     var de=document.documentElement,b=document.body,r=document.getElementById('root');
+     /* a) body scroll lock left behind after an overlay closed */
+     if(b&&b.style&&b.style.overflow==='hidden'&&!ovOpenState())b.style.overflow='';
+     /* b) the page has content to scroll but the document scroller is clipped/hidden.
+        Only the document scroller is touched (html); body is never turned into a second
+        scroll container, which is what broke scrolling on his devices before. */
+     if(de&&de.scrollHeight>window.innerHeight+4&&HID.test(getComputedStyle(de).overflowY))
+      de.style.setProperty('overflow-y','auto','important');
+     /* c) #root used as the scroller but clipped */
+     if(r&&r.scrollHeight>r.clientHeight+4&&HID.test(getComputedStyle(r).overflowY))
+      r.style.setProperty('overflow-y','auto','important');
+    }catch(e){}
+   }
+   var t31=null;
+   function sched(){clearTimeout(t31);t31=setTimeout(fixScroll,150)}
+   window.addEventListener('resize',sched);
+   document.addEventListener('click',sched,true);
+   document.addEventListener('keydown',sched,true);
+   setInterval(fixScroll,1500);
+   fixScroll();
+  }
+ }catch(e){}
+})();
+
+/* ---------- 3) visible message when an automatic restore fails ---------- */
+(function(){
+ try{
+  if(window.__mpRestoreErr)return;
+  window.__mpRestoreErr=function(err){
+   try{
+    var ar=(document.documentElement.lang!=='en');
+    var d=document.getElementById('xm-rest-err');
+    if(!d){d=document.createElement('div');d.id='xm-rest-err';d.setAttribute('role','status');
+     d.style.cssText='position:fixed;z-index:2147483060;left:12px;right:12px;bottom:16px;margin:auto;max-width:460px;background:#fff4e5;border:1px solid #f0c98a;color:#6b4d00;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.8;box-shadow:0 6px 18px rgba(0,0,0,.12);direction:'+(ar?'rtl':'ltr');
+     document.body.appendChild(d)}
+    d.textContent=(ar?'تعذّر تنزيل بيانات السحابة لهذا الجهاز. افتح «النسخة الاحتياطية لملفاتي» واضغط «تنزيل بيانات النسخة الاحتياطية لهذا الجهاز».':'Could not download this device\'s cloud data. Open "My files backup" and press "Download this device\'s backup data".');
+    clearTimeout(d.__t);d.__t=setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},15000);
+   }catch(e){}
+  };
+ }catch(e){}
 })();
 
 
