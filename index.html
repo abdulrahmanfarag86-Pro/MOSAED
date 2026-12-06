@@ -304,7 +304,7 @@ html.att-locked .chk-fab{display:none!important}
 .gc-job{color:var(--ds-ink-2);font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gc-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
 .gc-tag{background:#e8f6fa;color:#3e6576;border:1px solid #b9d6dd;border-radius:999px;padding:1px 8px;font-size:12px}.gc-absx{display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%;background:#fdf3e2;color:#8a5a12;border:1px solid #f0d6a6;border-radius:999px;padding:2px 9px;font-size:12px;line-height:1.6;text-align:center}
-.gc-back,.pg-back{margin-bottom:10px;display:flex;direction:ltr;align-items:center;justify-content:space-between;gap:10px}.pg-ttl{font-weight:700;font-size:17px;direction:rtl;unicode-bidi:plaintext}
+.gc-back,.pg-back{margin-bottom:10px;display:flex;direction:ltr;align-items:center;justify-content:space-between;gap:10px}body.pg-open #mp-bar,body.pg-open .att-banner,body.pg-open .att-h,body.pg-open .att-tabs8,body.pg-open .att-datebar{display:none!important}body.pg-open .att-banner+div{margin:0!important}.pg-ttl{font-weight:700;font-size:17px;direction:rtl;unicode-bidi:plaintext}
 .gc-card,.gc-card *,.gc-av{font-family:'Alexandria',sans-serif}
 
 .gc-pa{display:flex;align-items:center;gap:14px;margin:0 0 12px;flex-wrap:wrap}
@@ -5679,7 +5679,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v8-5-48';
+ var BUILD='v8-5-50';
  function tag(){
   try{
    var s=document.createElement('style');s.id='xm-ver-css';
@@ -6246,5 +6246,5 @@ window.__mp44={flPlay:flPlay,route:route,vAdmin:vAdmin,vEmployee2:vEmployee2,vLo
 window.__mpgOk=1;try{mount()}catch(e){release()}
 window.addEventListener('error',function(ev){if(H.classList.contains('mpg-pending')&&gate.hidden){release()}});
 })();
-</script><script>(function(){window.__pgO=function(f){try{history.pushState({xmpg:1},'')}catch(e){}window.__pgC=f};window.__pgB=function(f){if(window.__pgC&&history.state&&history.state.xmpg){history.back()}else{window.__pgC=null;f()}};window.addEventListener('popstate',function(){var f=window.__pgC;if(f){window.__pgC=null;try{f()}catch(e){}}})})();</script></body>
+</script><script>(function(){window.__pgO=function(f){try{document.body.classList.add('pg-open')}catch(e){}try{history.pushState({xmpg:1},'')}catch(e){}window.__pgC=f};window.__pgB=function(f){if(window.__pgC&&history.state&&history.state.xmpg){history.back()}else{window.__pgC=null;f();try{document.body.classList.remove('pg-open')}catch(e){}}};window.addEventListener('popstate',function(){var f=window.__pgC;if(f){window.__pgC=null;try{f()}catch(e){}try{document.body.classList.remove('pg-open')}catch(e){}}});var gone=0;setInterval(function(){var pe=document.querySelector('.gc-back,.pg-back');var on=!!(pe&&pe.offsetParent!==null);if(document.body.classList.contains('pg-open')!==on)document.body.classList.toggle('pg-open',on);if(on){gone=0;return}if(window.__pgC){if(++gone>=2){window.__pgC=null;gone=0;if(history.state&&history.state.xmpg){try{history.back()}catch(e){}}}}else gone=0},150)})();</script></body>
 </html>
