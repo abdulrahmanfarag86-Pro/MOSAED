@@ -2576,9 +2576,18 @@ async function vAdmin(){
  try{var m=await sb.from('org_members').select('org_id').eq('user_id',USER.id).limit(1);ADM.hasOrg=!!(m.data&&m.data.length)}catch(e){}
  var r=await sb.rpc('admin_stats');if(r.error)return show(function(){vError(errText(r.error))});
  ADM.st=r.data||{};show(admRender)}
-async function aSS(){var b=$('#ad-b',gate);if(!b)return;
+async function ssScrCss(){if(document.getElementById('xm-ssb-css'))return;var st=document.createElement('style');st.id='xm-ssb-css';
+ st.textContent='body:has(#xm-ss-g)>#root{display:none!important}'+
+ '#xm-ss-g{overflow-y:auto;overscroll-behavior:contain;direction:ltr;scrollbar-gutter:stable}'+
+ '#xm-ss-g>*{direction:rtl}';
+ document.head.appendChild(st);
+ if(!window.__ssRes){window.__ssRes=1;addEventListener('resize',function(){try{var g=document.getElementById('xm-ss-g');if(g)ssScrFit(g)}catch(e){}})}}
+function ssScrFit(g){try{var gt=document.getElementById('mp-gate');var r=g.getBoundingClientRect();var h=Math.max(220,Math.round(innerHeight-r.top-18));g.style.maxHeight=h+'px';
+  for(var i=0;i<8&&gt;i++){var ov=gt.scrollHeight-gt.clientHeight;if(ov<=0)break;h=Math.max(200,h-ov-2);g.style.maxHeight=Math.round(h)+'px'}}catch(e){}}
+function aSS(){var b=$('#ad-b',gate);if(!b)return;
+ ssScrCss();
  b.innerHTML='<div id="xm-ss-g" class="gt-c" dir="rtl"></div>';
- var g=document.getElementById('xm-ss-g');ssGWire(g);ssGlobFetch();ssGPaint()}
+ var g=document.getElementById('xm-ss-g');ssGWire(g);ssGlobFetch();ssGPaint();requestAnimationFrame(function(){ssScrFit(g)})}
 function admTabs(){var T=[['ov','ad_ov','chart'],['cl','ad_cl','building'],['pl','ad_pl','crown'],['py','ad_py','wallet'],['rq','ad_rq','file'],['an','ad_an','mega'],['nt','ad_nt','bell'],['ss','ad_ss','clock']];
  return '<div class="xt-tabs" role="tablist">'+T.map(function(a){var n=a[0]==='rq'?(ADM.st&&ADM.st.pending_payments)||0:0;return '<button type="button" role="tab" data-t="'+a[0]+'" class="'+(ADM.tab===a[0]?'on':'')+'"'+(ADM.tab===a[0]?' aria-selected="true"':'')+'><span>'+IC2[a[2]]+'</span>'+esc(x(a[1]))+(n?'<i>'+n+'</i>':'')+'</button>'}).join('')+'</div>'}
 function admRender(){
@@ -5576,7 +5585,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v8-5-71';
+ var BUILD='v8-5-72';
  function tag(){
   try{
    var s=document.createElement('style');s.id='xm-ver-css';
@@ -5608,6 +5617,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
     var r=e.getBoundingClientRect();
     if(r.width<innerWidth*0.9||r.height<innerHeight*0.9)return;
     if(e.id==='xm-ss'||e.id==='root'||e.id==='mp-gate'||e.id==='xm-dbg'||e.id==='xm-ver'||e.id==='mp-lock')return;
+    if(e.classList&&e.classList.contains('xs-ov'))return;
     var o=parseFloat(s.opacity||'1');
     if(o<0.05||s.visibility==='hidden')e.style.setProperty('pointer-events','none','important');
    });
