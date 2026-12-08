@@ -459,33 +459,34 @@ fieldset.my-ro{border:0;padding:0;margin:0;min-width:0}
 @media (prefers-reduced-motion:reduce){.att-seg,.att-btn,.gc-card,#mp-bar button,#mp-psheet button,#mp-lock button,.gi{transition:background-color .01s,color .01s,border-color .01s!important;animation:none!important;transform:none!important}}
 @media print{.att-seg,.att-btn,.gc-card{transition:none;animation:none}}
 @media (max-width:430px){.att-tabs8 .att-seg{white-space:normal;overflow-wrap:anywhere;word-break:break-word;font-size:12.5px;line-height:1.2;padding:7px 3px}.att-tabs8 .att-seg .gi{width:20px;height:20px}}
-/* v8-5-96: every block on every page = its own card, title visible above it */
+/* v8-5-99: every block on every page = its own card, title visible above it */
 #root section.att-sec:not(.att-sec *){background:#fff;border:1px solid #dbe9ef;border-radius:14px;padding:12px 14px;margin:0 0 12px;box-shadow:0 1px 3px rgba(16,58,74,.06)}
 #root .att-card section.att-sec:not(.att-sec *){box-shadow:none}
 #root section.att-sec:not(.att-sec *)>h3.att-h{display:flex!important;align-items:center;gap:8px;margin:0 0 10px!important;padding:0!important;font-size:15.5px;font-weight:700;color:#2b4350;text-align:right;line-height:1.5;justify-content:flex-start;white-space:normal}
 #root section.att-sec:not(.att-sec *)>h3.att-h .gi{width:19px;height:19px;flex:0 0 auto;margin-inline-end:4px;color:#31accc}
-/* v8-5-96: value inputs centered only while they hold a value (class-driven) */
+/* v8-5-99: value inputs centered only while they hold a value (class-driven) */
 #root input.xm-num{text-align:center!important}
 #root input[type=number]::-webkit-outer-spin-button,#root input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #root input[type=number]{-moz-appearance:textfield;appearance:textfield}
-/* v8-5-96: bigger numbers in the live attendance cards */
+/* v8-5-99: bigger numbers in the live attendance cards */
 #root .lv-card b{font-size:33px;line-height:1.05}
 #root .lv-card.hero b{font-size:41px}
-/* v8-5-96: users panel + inner page titles get the same card frame */
+/* v8-5-99: users panel + inner page titles get the same card frame */
 #mp-psheet .mp-sec{border:1px solid #dbe9ef!important;border-top:1px solid #dbe9ef!important;border-radius:14px;background:#fff;padding:12px 14px!important;margin:0 0 12px}
 #mp-psheet .mp-sec h4{font-weight:700;color:#2b4350;text-align:right;margin:0}
 #root .gc-back{background:#fff;border:1px solid #dbe9ef;border-radius:14px;padding:10px 14px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 #root .gc-back .pg-ttl{font-weight:700;color:#2b4350;font-size:16px;text-align:right}
-/* v8-5-96: more space between the logo and the language pill */
+/* v8-5-99: more space between the logo and the language pill */
 #mp-bar #mp-lang{margin-inline-end:14px!important;margin-inline-start:0!important}
-/* v8-5-96: every block on the attendance / finance / performance pages gets its own card + title */
+/* v8-5-99: every block on the attendance / finance / performance pages gets its own card + title */
 #root .xm-blk{background:#fff;border:1px solid #dbe9ef;border-radius:14px;padding:12px 14px;margin:0 0 12px;box-shadow:0 1px 3px rgba(16,58,74,.06)}
 #root .xm-blk>.xm-blk-h{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:15.5px;font-weight:700;color:#2b4350;text-align:right;line-height:1.5}
 #root .xm-blk.xm-blk-ownh>.lv-hd{margin:0 0 10px;display:flex;align-items:baseline;gap:8px;justify-content:flex-start}
 #root .xm-blk.xm-blk-ownh>.lv-hd b{font-size:15.5px;font-weight:700;color:#2b4350}
 #root #xm-perf{border:1px solid #dbe9ef;border-radius:14px;padding:12px 14px;margin:0 0 12px;background:#fff;box-shadow:0 1px 2px rgba(11,43,51,.05)}
-@media (min-width:900px){#root .att-card.xm-split{display:grid!important;grid-template-columns:1fr 1fr;column-gap:16px;align-items:start;grid-auto-flow:row dense}#root .att-card.xm-split>*{grid-column:1;min-width:0}#root .att-card.xm-split>#xm-live,#root .att-card.xm-split>#xm-qc,#root .att-card.xm-split>.att-datebar,#root .att-card.xm-split>.att-banner,#root .att-card.xm-split>.att-h,#root .att-card.xm-split>.att-tabs8,#root .att-card.xm-split>footer,#root .att-card.xm-split>.btt-wrap,#root .att-card.xm-split>#mp-hx,#root .att-card.xm-split>.att-segs{grid-column:1 / -1}#root .att-card.xm-split>#xm-qc{grid-column:1 / -1;justify-self:center;width:auto;max-width:800px}
-#root .att-card.xm-split>#xm-qc .xm-qc-grid{flex-wrap:wrap}
+@media (min-width:900px){#root .att-card.xm-split{display:grid!important;grid-template-columns:1fr 1fr;column-gap:16px;align-items:start;grid-auto-flow:row dense}#root .att-card.xm-split>*{grid-column:1;min-width:0}#root .att-card.xm-split>#xm-live,#root .att-card.xm-split>#xm-qc,#root .att-card.xm-split>.att-datebar,#root .att-card.xm-split>.att-banner,#root .att-card.xm-split>.att-h,#root .att-card.xm-split>.att-tabs8,#root .att-card.xm-split>footer,#root .att-card.xm-split>.btt-wrap,#root .att-card.xm-split>#mp-hx,#root .att-card.xm-split>.att-segs{grid-column:1 / -1}#root .att-card.xm-split>#xm-qc,#root .att-card.xm-split>*:has(#xm-qc){grid-column:1 / -1!important;justify-self:center!important;width:auto!important;max-width:800px}
+#root .att-card.xm-split>#xm-qc .xm-qc-grid{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px}
+#root .att-card.xm-split>#xm-qc .xm-qc-c{flex:0 1 200px;min-width:150px}
 #root .att-card.xm-split>.att-datebar{grid-column:1 / -1;justify-self:center;width:100%;max-width:800px}
 #root .att-card.xm-split>#xm-daily-host{grid-column:2}}
 #xm-tiset{width:100%}
