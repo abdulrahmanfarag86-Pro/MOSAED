@@ -2552,7 +2552,7 @@ function xmStat(){var c=document.querySelectorAll('.att-stat');if(!c.length)retu
 function xmBoot(){mCss();document.addEventListener('touchstart',function(){},{passive:true});setInterval(xmStat,700);setInterval(xmFin,300);setInterval(function(){var f=document.querySelector('.chk-fab');if(f){var hide=!!(ORG&&ORG.role==='owner')||sbCtx()==='adm';f.style.setProperty('display',hide?'none':'','important')}},400);
  document.addEventListener('click',function(ev){var d=ev.target.closest&&ev.target.closest('.att-stat>div.xm-go');if(!d||!d.__xk)return;var b=xmTab(d.__xk);if(b){b.click();try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){}}});
  document.addEventListener('keydown',function(ev){if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList&&ev.target.classList.contains('xm-go')){ev.preventDefault();ev.target.click()}});
- setInterval(function(){if(!FL_EL)return;var on=FL_EL.style.opacity>0.5;FL_EL.classList.toggle('xm-on',on);if(!FL_EL.__xm){FL_EL.__xm=1;FL_EL.addEventListener('click',function(ev){ev.stopPropagation();FL_EL.style.filter='brightness(1.15)';setTimeout(function(){FL_EL.style.filter=''},180);if(sbCtx())sbToggle();else toast('\u0645\u0633\u0627\u0639\u062f')})}},300)}
+ setInterval(function(){if(!FL_EL)return;var on=FL_EL.style.opacity>0.5;FL_EL.classList.toggle('xm-on',on);if(!FL_EL.__xm){FL_EL.__xm=1;FL_EL.addEventListener('click',function(ev){ev.stopPropagation();FL_EL.style.filter='brightness(1.15)';setTimeout(function(){FL_EL.style.filter=''},180);/* v8-5-93: logo keeps its motion only, never opens the nav drawer */})}},300)}
 
 function xmExp(bn){if(!bn)return;var o=bn.querySelector('.xt-exp');if(o)o.remove();
  if(!(PLAN&&ORG&&ORG.role==='owner'&&!PLAN.expired&&PLAN.days_left!=null&&PLAN.days_left>=0&&PLAN.days_left<=30))return;
@@ -4478,7 +4478,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v8-5-91';
+ var BUILD='v8-5-93';
  function tag(){
   try{
    var s=document.createElement('style');s.id='xm-ver-css';
@@ -5785,7 +5785,7 @@ setTimeout(function(){tick()},6000);
 setInterval(tick,30000);
 })();
 
-/* v8-5-91: center value inputs (numbers/amounts/times) app-wide */
+/* v8-5-93: center value inputs (numbers/amounts/times) app-wide */
 (function(){
   var WORDS=/مبلغ|سعر|عدد|أيام|ايام|ساعات|ساعة|نسبة|نسبه|قيمة|قيمه|خصم|راتب|دقيقة|دقائق|يوم|شهر|حد|سلفة|سلفه|مكافأة|مكافاه|إضافي|اضافي|علاوة|ساعات|دخول|خروج|وقت|تاريخ|هاتف|جوال|موبايل|كود|رقم/;
   function numVal(v){return /^[\s\d\u0660-\u0669.,%:\/\-]*$/.test(v||'')}
@@ -5797,7 +5797,7 @@ setInterval(tick,30000);
         if(t==='search'||t==='email'||t==='password'||t==='file'||t==='checkbox'||t==='radio'||t==='range'||t==='color') continue;
         var val=el.value||'', ph=el.getAttribute('placeholder')||'';
         if(el.classList.contains('xm-num')){
-          if(val.trim()!=='' && !numVal(val)) el.classList.remove('xm-num');
+          if(val.trim()==='' || !numVal(val)) el.classList.remove('xm-num');
           continue;
         }
         var ctx=ph;
