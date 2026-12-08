@@ -2061,7 +2061,7 @@ function flPose(t){var x=0,y=0,sx=1,sy=1,o=1,ry=0,rx=0,rz=0,W=Math.max(320,windo
   else{var b=flIn((t-FL_EXIT)/600);o=1-b;sx=sy=1-.85*b}
  }
  return {ry:ry,rx:rx,rz:rz,x:x,y:y,sx:sx,sy:sy,o:Math.max(0,o)}}
-function flApply(t){if(!FL_EL)return;var p=flPose(t);FL_EL.style.opacity=(t<0||t>=FL_DUR)?0:String(p.o*FL_BOP);if(FL_STY===11)flBurst(t);FL_EL.style.transform='perspective(420px) translate('+p.x+'px,'+p.y+'px) rotateY('+p.ry+'deg) rotateX('+p.rx+'deg) rotateZ('+p.rz+'deg) scale('+p.sx+','+p.sy+')';FL_EL.classList.toggle('xm-spk',FL_STY===10&&t>250&&t<2600);FL_EL.style.setProperty('--sh',(((p.ry%360)+360)%360/360*140-20)+'%')}
+function flApply(t){if(!FL_EL)return;var p=flPose(t);FL_EL.style.opacity=String(Math.max(0.62,(t<0||t>=FL_DUR)?0:p.o*FL_BOP));if(FL_STY===11)flBurst(t);FL_EL.style.transform='perspective(420px) translate('+p.x+'px,'+p.y+'px) rotateY('+p.ry+'deg) rotateX('+p.rx+'deg) rotateZ('+p.rz+'deg) scale('+p.sx+','+p.sy+')';FL_EL.classList.toggle('xm-spk',FL_STY===10&&t>250&&t<2600);FL_EL.style.setProperty('--sh',(((p.ry%360)+360)%360/360*140-20)+'%')}
 function flMake(){if(FL_EL)return;var st=document.createElement('style');st.textContent=".xt-fl{position:fixed;left:14px;bottom:84px;z-index:2147483100;position:fixed;width:var(--fls,46px);height:var(--fls,46px);opacity:0;pointer-events:none;will-change:transform;transform-style:preserve-3d}\n.xt-fl .f,.xt-fl .b,.xt-fl .e{position:absolute;inset:0;border-radius:16px}\n.xt-fl .f,.xt-fl .b{display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}\n.xt-fl .f{background:linear-gradient(145deg,#fff,#e3f4f9);box-shadow:0 2px 0 #fff inset,0 -3px 6px rgba(49,172,204,.25) inset;transform:translateZ(4px)}\n.xt-fl .b{background:linear-gradient(145deg,#3bbbdc,#2488a6);box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 -3px 6px rgba(0,0,0,.14) inset;transform:rotateY(180deg) translateZ(4px)}\n.xt-fl .e{background:#7fc6d9;transform:translateZ(0);box-shadow:0 10px 16px rgba(30,86,104,.32)}\n.xt-fl img{width:calc(var(--fls,46px)*.65);height:auto;display:block}\n.xt-fl .f::after{content:\"\";position:absolute;inset:0;background:linear-gradient(115deg,transparent calc(var(--sh,0%) - 14%),rgba(255,255,255,.8) var(--sh,0%),transparent calc(var(--sh,0%) + 14%))}\n.xt-fl .b::after{content:\"\";position:absolute;inset:0;background:linear-gradient(115deg,transparent calc(var(--sh,0%) - 14%),rgba(255,255,255,.38) var(--sh,0%),transparent calc(var(--sh,0%) + 14%))}\n";document.head.appendChild(st);
  var d=document.createElement('div');d.className='xt-fl';d.setAttribute('aria-hidden','true');d.innerHTML='<div class="e"></div><div class="f"><img alt=""></div><div class="b"><img alt=""></div>';
  d.querySelector('.f img').src=LOGO_B;d.querySelector('.b img').src=LOGO_A;d.querySelector('.f img').width=46;d.querySelector('.f img').height=46;d.querySelector('.b img').width=46;d.querySelector('.b img').height=46;document.body.appendChild(d);FL_EL=d}
@@ -2552,7 +2552,7 @@ function xmStat(){var c=document.querySelectorAll('.att-stat');if(!c.length)retu
 function xmBoot(){mCss();document.addEventListener('touchstart',function(){},{passive:true});setInterval(xmStat,700);setInterval(xmFin,300);setInterval(function(){var f=document.querySelector('.chk-fab');if(f){var hide=!!(ORG&&ORG.role==='owner')||sbCtx()==='adm';f.style.setProperty('display',hide?'none':'','important')}},400);
  document.addEventListener('click',function(ev){var d=ev.target.closest&&ev.target.closest('.att-stat>div.xm-go');if(!d||!d.__xk)return;var b=xmTab(d.__xk);if(b){b.click();try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){}}});
  document.addEventListener('keydown',function(ev){if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList&&ev.target.classList.contains('xm-go')){ev.preventDefault();ev.target.click()}});
- setInterval(function(){if(!FL_EL)return;var on=FL_EL.style.opacity>0.5;FL_EL.classList.toggle('xm-on',on);if(!FL_EL.__xm){FL_EL.__xm=1;FL_EL.addEventListener('click',function(ev){ev.stopPropagation();FL_EL.style.filter='brightness(1.15)';setTimeout(function(){FL_EL.style.filter=''},180);/* v8-5-93: logo keeps its motion only, never opens the nav drawer */})}},300)}
+ setInterval(function(){if(!FL_EL)return;var on=FL_EL.style.opacity>0.5;FL_EL.classList.toggle('xm-on',on);if(!FL_EL.__xm){FL_EL.__xm=1;FL_EL.addEventListener('click',function(ev){ev.stopPropagation();FL_EL.style.filter='brightness(1.15)';setTimeout(function(){FL_EL.style.filter=''},180);/* v8-5-96: logo keeps its motion only, never opens the nav drawer */})}},300)}
 
 function xmExp(bn){if(!bn)return;var o=bn.querySelector('.xt-exp');if(o)o.remove();
  if(!(PLAN&&ORG&&ORG.role==='owner'&&!PLAN.expired&&PLAN.days_left!=null&&PLAN.days_left>=0&&PLAN.days_left<=30))return;
@@ -4478,7 +4478,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v8-5-93';
+ var BUILD='v8-5-96';
  function tag(){
   try{
    var s=document.createElement('style');s.id='xm-ver-css';
@@ -5332,7 +5332,7 @@ function css(){
 '#xm-live .lv-card .lv-cx b{font-size:13px;color:#7a4b00}'+
 '#xm-live .lv-cic{width:22px;height:22px;border-radius:8px;display:flex;align-items:center;justify-content:center;align-self:flex-start;background:rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(49,172,204,.2);color:#1e5668;flex:none}'+
 '#xm-live .lv-cic svg{width:13px;height:13px;display:block}'+
-'@keyframes xmLvBreathe{0%,100%{transform:scale(1);box-shadow:0 5px 12px rgba(49,172,204,.15),inset 0 2px 0 rgba(255,255,255,.95)}50%{transform:scale(1.045);box-shadow:0 13px 24px rgba(49,172,204,.3),inset 0 2px 0 rgba(255,255,255,.95)}}'+
+'@keyframes xmLvBreathe{0%,100%{transform:none;box-shadow:0 5px 12px rgba(49,172,204,.15),inset 0 2px 0 rgba(255,255,255,.95)}50%{transform:none;box-shadow:0 13px 24px rgba(49,172,204,.3),inset 0 2px 0 rgba(255,255,255,.95)}}'+
 '@media(min-width:900px){#xm-live .lv-cards5{grid-template-columns:repeat(5,1fr)}#xm-live .lv-card.hero{grid-column:auto;flex-direction:column;align-items:center}}'+
 
 '@keyframes xmLvSweepV{from{stroke-dashoffset:var(--sw,100)}to{stroke-dashoffset:0}}'+
@@ -5785,7 +5785,7 @@ setTimeout(function(){tick()},6000);
 setInterval(tick,30000);
 })();
 
-/* v8-5-93: center value inputs (numbers/amounts/times) app-wide */
+/* v8-5-96: center value inputs (numbers/amounts/times) app-wide */
 (function(){
   var WORDS=/مبلغ|سعر|عدد|أيام|ايام|ساعات|ساعة|نسبة|نسبه|قيمة|قيمه|خصم|راتب|دقيقة|دقائق|يوم|شهر|حد|سلفة|سلفه|مكافأة|مكافاه|إضافي|اضافي|علاوة|ساعات|دخول|خروج|وقت|تاريخ|هاتف|جوال|موبايل|كود|رقم/;
   function numVal(v){return /^[\s\d\u0660-\u0669.,%:\/\-]*$/.test(v||'')}
@@ -5826,4 +5826,146 @@ setInterval(tick,30000);
   document.addEventListener('DOMContentLoaded',pass);
   setTimeout(pass,1200); setTimeout(pass,3000); setTimeout(pass,6000);
   window.xmNumPass=pass;
+})();
+
+/* v8-5-96: frame each block on attendance / finance / performance with a title */
+(function(){
+  var PAGES=['الحضور','المالية','أداء الموظفين','Attendance','Finance','Performance'];
+  function actName(){
+    var s=document.querySelector('.att-tabs8 .att-seg.on,.att-tabs8 .att-seg.is-on');
+    return s?(s.textContent||'').trim():'';
+  }
+  function addTitle(b,name,own){
+    if(!b)return;
+    b.classList.add('xm-blk');
+    if(own){b.classList.add('xm-blk-ownh');return}
+    var t=b.querySelector(':scope>.xm-blk-h');
+    if(!t){t=document.createElement('div');t.className='xm-blk-h';t.textContent=name;b.insertBefore(t,b.firstChild)}
+    else if(t.textContent!==name){t.textContent=name}
+  }
+  function pass(){
+    try{
+      var a=actName();var hit=false;
+      for(var i=0;i<PAGES.length;i++){if(a&&a.indexOf(PAGES[i])>=0){hit=true;break}}
+      if(!hit)return;
+      addTitle(document.querySelector('.lv-inview'),'',true);
+      var bars=document.querySelectorAll('.att-datebar');
+      for(var j=0;j<bars.length;j++){
+        var tx=(bars[j].textContent||'').trim();
+        var nm=/\d{4}-\d{2}-\d{2}/.test(tx)?'اليوم':'الشهر';
+        addTitle(bars[j],nm,false);
+      }
+      addTitle(document.getElementById('fin-hub'),'السلف والمالية',false);
+      var pr=document.getElementById('xm-perf');
+      if(pr){pr.setAttribute('data-xmblk',(a.indexOf('Performance')>=0)?'Performance & criteria':'الأداء والمعايير')}
+    }catch(e){}
+  }
+  var t=null;
+  function q(){if(t)return;t=setTimeout(function(){t=null;pass()},300)}
+  document.addEventListener('click',q,true);
+  try{new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+  setInterval(pass,2000);
+})();
+/* v8-5-96: attendance screen split in two columns (attendance right, daily performance left) */
+(function(){
+  var ACT=['\u0627\u0644\u062d\u0636\u0648\u0631','Attendance'];
+  function pass(){
+    try{
+      var shell=document.querySelector('#root .att-card');if(!shell)return;
+      var s=document.querySelector('.att-tabs8 .att-seg.on,.att-tabs8 .att-seg.is-on');
+      var a=s?(s.textContent||'').trim():'';var on=false;
+      for(var i=0;i<ACT.length;i++){if(a&&a.indexOf(ACT[i])>=0){on=true;break}}
+      if(on)shell.classList.add('xm-split');else shell.classList.remove('xm-split');
+    }catch(e){}
+  }
+  var tq=null;function q(){if(tq)return;tq=setTimeout(function(){tq=null;pass()},350)}
+  document.addEventListener('click',q,true);
+  try{new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+  setInterval(pass,2000);setTimeout(pass,1200);
+})();
+/* v8-5-96: team-indicator settings (per facility) + one team aggregate function */
+(function(){
+  var K='attapp:teamic.v1';
+  function RD(){try{var o=JSON.parse(localStorage.getItem(K)||'null');if(!o||!o.m)o={v:1,m:{},last:1};return o}catch(e){return {v:1,m:{},last:1}}}
+  function WR(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
+  function clNames(){try{var c=JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}');return (c.clinics||[]).map(function(x,i){return x.name||('عيادة '+(i+1))})}catch(e){return []}}
+  window.XM_TEAMCFG=function(cl){var o=RD(),r=(o.m||{})[String(cl)]||{};return {rule:r.rule||'avg',under:r.under||'in'}};
+  window.XM_TEAMSET=function(cl,p){var o=RD();o.m=o.m||{};var k=String(cl);o.m[k]=Object.assign({},o.m[k]||{},p);o.last=+cl||1;WR(o);try{document.dispatchEvent(new CustomEvent('xm-teamic'))}catch(e){}};
+  window.XM_TEAMAGG=function(rows,cl,minCov){
+    var cfg=window.XM_TEAMCFG(cl),min=+minCov||80,used=[],exc=[];
+    (rows||[]).forEach(function(r){
+      if(!r||r.pct==null)return;
+      if((+r.cov||0)<min){if(cfg.under==='out'){exc.push(r)}else{used.push(r)}}else{used.push(r)}
+    });
+    var pct=null;
+    if(used.length){
+      if(cfg.rule==='wsum'){var a=0,p=0;used.forEach(function(r){a+=(+r.ach||0);p+=(+r.poss||0)});pct=p>0?Math.round(a/p*1000)/10:null}
+      else{var s=0;used.forEach(function(r){s+=(+r.pct||0)});pct=Math.round(s/used.length*10)/10}
+    }
+    return {pct:pct,used:used.length,excluded:exc,rule:cfg.rule,under:cfg.under};
+  };
+  var OPT={
+    rule:[
+      ['avg','متوسط نسب الموظفين','كل موظف وزنه زي التاني مهما كان عدد أيامه. الرقم بيتأثر بأي موظف عنده أيام قليلة.'],
+      ['wsum','مجموع الدرجات ÷ مجموع المتاح','اللي عنده أيام أكتر وزنه أكبر، والموظف بأيام قليلة مابيغيّرش الرقم كتير.']
+    ],
+    under:[
+      ['in','يدخل الحساب','الموظف اللي تغطيته أقل من الحد الأدنى بيتحسب بنسبته زي أي حد تاني.'],
+      ['out','يستبعد من رقم الفريق','بيتشال من رقم الفريق، وبيظهر في بكس «مستبعد» عشان يبقى واضح مين اتشال.']
+    ]
+  };
+  var panel=null,curCl=1;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function draw(){
+    if(!panel)return;
+    var names=clNames(),cfg=window.XM_TEAMCFG(curCl);
+    var chips='';
+    for(var i=0;i<Math.max(names.length,1);i++){
+      var n=(i+1);
+      chips+='<button type="button" class="xm-ti-chip'+(n===curCl?' on':'')+'" data-cl="'+n+'">'+esc(names[i]||('عيادة '+n))+'</button>';
+    }
+    function opts(k){return OPT[k].map(function(o){
+      return '<button type="button" class="xm-ti-opt'+(cfg[k]===o[0]?' on':'')+'" data-k="'+k+'" data-v="'+o[0]+'">'+
+        '<span class="xm-ti-rd"></span><span class="xm-ti-tx"><b>'+esc(o[1])+'</b><small>'+esc(o[2])+'</small></span></button>';
+    }).join('')}
+    panel.innerHTML='<div class="xm-ti-hd"><button type="button" class="xm-ti-back" id="xm-ti-back">\u2039</button><b>إعدادات أداء الموظفين</b></div>'+
+      '<div class="xm-ti-body"><div class="xm-ti-card">'+
+      '<div class="xm-ti-ttl">التحكم في مؤشرات الفريق</div>'+
+      '<div class="xm-ti-lbl">المنشأة</div><div class="xm-ti-chips">'+chips+'</div>'+
+      '<div class="xm-ti-lbl">قاعدة حساب الأداء العام للفريق</div>'+opts('rule')+
+      '<div class="xm-ti-lbl">الموظف اللي تغطيته أقل من الحد الأدنى (80%)</div>'+opts('under')+
+      '<div class="xm-ti-note">الإعداد بيتحفظ لكل منشأة لوحدها، ورقم الفريق بيتحدّث فوراً لما تختار.</div>'+
+      '</div></div>';
+  }
+  function open(){
+    if(panel){draw();return}
+    panel=document.createElement('div');panel.id='xm-tiset-p';
+    document.body.appendChild(panel);
+    panel.addEventListener('click',function(ev){
+      var b=ev.target.closest?ev.target.closest('button'):null;if(!b)return;
+      if(b.id==='xm-ti-back'){panel.remove();panel=null;return}
+      if(b.getAttribute('data-cl')){curCl=+b.getAttribute('data-cl');draw();return}
+      var k=b.getAttribute('data-k'),v=b.getAttribute('data-v');
+      if(k&&v){var p={};p[k]=v;window.XM_TEAMSET(curCl,p);draw();return}
+    });
+    curCl=RD().last||1;draw();
+  }
+  function inject(){
+    try{
+      var box=document.getElementById('set-cards');
+      if(!box)return;
+      if(document.getElementById('xm-tiset'))return;
+      var src=box.querySelector('.set-card .set-ic');
+      var btn=document.createElement('button');
+      btn.type='button';btn.id='xm-tiset';btn.className='att-btn set-card';
+      btn.innerHTML='<span class="set-ic">'+(src?src.innerHTML:'')+'</span>'+
+        '<span class="set-tx"><b>إعدادات أداء الموظفين</b><small>التحكم في مؤشرات الفريق وقاعدة حساب الأداء العام</small></span>';
+      btn.addEventListener('click',open);
+      box.appendChild(btn);
+    }catch(e){}
+  }
+  var t=null;function q(){if(t)return;t=setTimeout(function(){t=null;inject()},400)}
+  try{new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+  document.addEventListener('click',q,true);
+  setInterval(inject,2500);setTimeout(inject,1500);
 })();
