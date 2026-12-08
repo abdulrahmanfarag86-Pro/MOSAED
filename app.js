@@ -4478,7 +4478,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v8-5-90';
+ var BUILD='v8-5-91';
  function tag(){
   try{
    var s=document.createElement('style');s.id='xm-ver-css';
@@ -5785,7 +5785,7 @@ setTimeout(function(){tick()},6000);
 setInterval(tick,30000);
 })();
 
-/* v8-5-90: center value inputs (numbers/amounts/times) app-wide */
+/* v8-5-91: center value inputs (numbers/amounts/times) app-wide */
 (function(){
   var WORDS=/مبلغ|سعر|عدد|أيام|ايام|ساعات|ساعة|نسبة|نسبه|قيمة|قيمه|خصم|راتب|دقيقة|دقائق|يوم|شهر|حد|سلفة|سلفه|مكافأة|مكافاه|إضافي|اضافي|علاوة|ساعات|دخول|خروج|وقت|تاريخ|هاتف|جوال|موبايل|كود|رقم/;
   function numVal(v){return /^[\s\d\u0660-\u0669.,%:\/\-]*$/.test(v||'')}
@@ -5795,8 +5795,11 @@ setInterval(tick,30000);
       for(var i=0;i<ins.length;i++){
         var el=ins[i],t=(el.getAttribute('type')||'text').toLowerCase();
         if(t==='search'||t==='email'||t==='password'||t==='file'||t==='checkbox'||t==='radio'||t==='range'||t==='color') continue;
-        if(el.classList.contains('xm-num')) continue;
         var val=el.value||'', ph=el.getAttribute('placeholder')||'';
+        if(el.classList.contains('xm-num')){
+          if(val.trim()!=='' && !numVal(val)) el.classList.remove('xm-num');
+          continue;
+        }
         var ctx=ph;
         var w=el.closest('label,div,td,li');
         if(w) ctx+=' '+(w.textContent||'');
@@ -5805,7 +5808,9 @@ setInterval(tick,30000);
         ctx=(ctx||'').replace(/\s+/g,' ').slice(0,160);
         var meta=((el.id||'')+' '+(el.name||'')+' '+(typeof el.className==='string'?el.className:'')+' '+(el.getAttribute('data-k')||'')).toLowerCase();
         var ok=false;
-        if(numVal(val)&&val.trim()!=='') ok=true;
+        if(['number','tel','date','time','datetime-local','month'].indexOf(t)>=0) ok=true;
+        else if(/^(numeric|decimal)$/.test((el.getAttribute('inputmode')||'').toLowerCase())) ok=true;
+        else if(numVal(val)&&val.trim()!=='') ok=true;
         else if(WORDS.test(ctx)) ok=numVal(val)||val==='';
         else if(/num|amt|money|price|day|hour|min|qty|count|salary|rate|pct|percent|value/.test(meta)) ok=true;
         if(ok) el.classList.add('xm-num');
