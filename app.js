@@ -4478,7 +4478,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v8-5-99';
+ var BUILD='v9-0-00';
  function tag(){
   try{
    var s=document.createElement('style');s.id='xm-ver-css';
@@ -5366,13 +5366,17 @@ function css(){
 }
 function canSee(){try{return !!(window.__attCan&&window.__attCan('attendance'))}catch(e){return false}}
 function grid(){var t=document.querySelector('.att-tabs8');return (t&&t.parentNode)?t:null}
-function section(){var d=document.getElementById('xm-live');if(d)return d;
+var LIVE_N=null;
+function liveOnAtt(){try{var s=document.querySelector('.att-tabs8 .att-seg.on,.att-tabs8 .att-seg.is-on');var a=s?(s.textContent||'').trim():'';return a.indexOf('\u0627\u0644\u062d\u0636\u0648\u0631')>=0||a.indexOf('Attendance')>=0}catch(e){return false}}
+function section(){var d=document.getElementById('xm-live');if(!d&&LIVE_N)d=LIVE_N;
+ if(d){LIVE_N=d;return d}
  css();d=document.createElement('div');d.id='xm-live';
  d.innerHTML='<div class="lv-hd"><b>متابعة مباشرة</b><span class="lv-sub">حضور اليوم · يتحدث تلقائيًا</span></div><div class="lv-in"></div>';
- return d}
+ LIVE_N=d;return d}
 function ensure(){
  var g=grid();if(!g)return null;
- if(!canSee()){var o=document.getElementById('xm-live');if(o&&o.parentNode)o.parentNode.removeChild(o);return null}
+ /* v9-0-00: the live bar belongs to the attendance page only, so switching tabs never moves it, resizes it or replays its animation */
+ if(!canSee()||!liveOnAtt()){var o=document.getElementById('xm-live');if(o&&o.parentNode)o.parentNode.removeChild(o);return null}
  var d=section();
  if(g.nextSibling!==d){if(d.parentNode)d.parentNode.removeChild(d);g.parentNode.insertBefore(d,g.nextSibling)}
  return d}
@@ -5869,13 +5873,49 @@ setInterval(tick,30000);
 /* v8-5-99: attendance screen split in two columns (attendance right, daily performance left) */
 (function(){
   var ACT=['\u0627\u0644\u062d\u0636\u0648\u0631','Attendance'];
+  /* v9-0-00: old branch filter back on the attendance column (mirrors the quick-check selection) */
+  function bfOff(){var r=document.getElementById('xm-bf');if(r&&r.parentNode)r.parentNode.removeChild(r)}
+  function bfCfg(){try{var c=JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}');var o=(c.clinics||[]).map(function(x,i){return {n:i+1,name:String((x&&x.name)||('\u0639\u064a\u0627\u062f\u0629 '+(i+1))),active:!(x&&x.active===false)}});return o.filter(function(x){return x.active})}catch(e){return []}}
+  function bfEsc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function bfCur(){try{var o=JSON.parse(localStorage.getItem('attnav:v1')||'{}');return +o['att.c']||1}catch(e){return 1}}
+  function bfAll(){try{var o=JSON.parse(localStorage.getItem('attapp:xm.qc')||'{}');return !!(o&&o.c==='all')}catch(e){return false}}
+  function bfPick(k){
+    try{
+      if(k==='all'){var a=document.querySelector('#xm-qc .xm-qc-cl .xm-qc-chip[data-k="all"]');if(a){a.click();return}
+        var q=document.querySelector('#xm-qc .xm-qc-cl .xm-qc-chip');if(q)q.click();return}
+      var qc=document.querySelector('#xm-qc .xm-qc-cl .xm-qc-chip[data-k="'+k+'"]');
+      if(qc){qc.click();return}
+      var nm='',cs=bfCfg();for(var i=0;i<cs.length;i++){if(cs[i].n===+k)nm=cs[i].name}
+      var chips=[].slice.call(document.querySelectorAll('.att-office .att-seg'));
+      for(var j=0;j<chips.length;j++){if((chips[j].textContent||'').trim()===nm){chips[j].click();return}}
+    }catch(e){}
+  }
+  function bf(){
+    try{
+      var shell=document.querySelector('#root .att-card');if(!shell)return;
+      var list=shell.querySelector('.att-list');
+      var cs=bfCfg();
+      if(!list||cs.length<2){bfOff();return}
+      var row=document.getElementById('xm-bf');
+      if(!row){row=document.createElement('div');row.id='xm-bf';row.dir='rtl';list.parentNode.insertBefore(row,list)}
+      var all=bfAll(),cur=bfCur(),h='';
+      h+='<button type="button" class="xm-bf-c'+(all?' on':'')+'" data-k="all">\u0627\u0644\u0643\u0644</button>';
+      for(var i=0;i<cs.length;i++){var c=cs[i];h+='<button type="button" class="xm-bf-c'+((!all&&c.n===cur)?' on':'')+'" data-k="'+c.n+'">'+bfEsc(c.name)+'</button>'}
+      if(row.getAttribute('data-sig')!==h){row.innerHTML=h;row.setAttribute('data-sig',h)}
+      if(!row.__w){row.__w=1;row.addEventListener('click',function(ev){
+        var bt=ev.target.closest('button');if(!bt)return;
+        bfPick(bt.getAttribute('data-k'));
+        setTimeout(bf,80);setTimeout(bf,500);
+      })}
+    }catch(e){}
+  }
   function pass(){
     try{
       var shell=document.querySelector('#root .att-card');if(!shell)return;
       var s=document.querySelector('.att-tabs8 .att-seg.on,.att-tabs8 .att-seg.is-on');
       var a=s?(s.textContent||'').trim():'';var on=false;
       for(var i=0;i<ACT.length;i++){if(a&&a.indexOf(ACT[i])>=0){on=true;break}}
-      if(on)shell.classList.add('xm-split');else shell.classList.remove('xm-split');
+      if(on){shell.classList.add('xm-split');bf()}else{shell.classList.remove('xm-split');bfOff()}
     }catch(e){}
   }
   var tq=null;function q(){if(tq)return;tq=setTimeout(function(){tq=null;pass()},350)}

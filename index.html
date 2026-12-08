@@ -484,11 +484,22 @@ fieldset.my-ro{border:0;padding:0;margin:0;min-width:0}
 #root .xm-blk.xm-blk-ownh>.lv-hd{margin:0 0 10px;display:flex;align-items:baseline;gap:8px;justify-content:flex-start}
 #root .xm-blk.xm-blk-ownh>.lv-hd b{font-size:15.5px;font-weight:700;color:#2b4350}
 #root #xm-perf{border:1px solid #dbe9ef;border-radius:14px;padding:12px 14px;margin:0 0 12px;background:#fff;box-shadow:0 1px 2px rgba(11,43,51,.05)}
-@media (min-width:900px){#root .att-card.xm-split{display:grid!important;grid-template-columns:1fr 1fr;column-gap:16px;align-items:start;grid-auto-flow:row dense}#root .att-card.xm-split>*{grid-column:1;min-width:0}#root .att-card.xm-split>#xm-live,#root .att-card.xm-split>#xm-qc,#root .att-card.xm-split>.att-datebar,#root .att-card.xm-split>.att-banner,#root .att-card.xm-split>.att-h,#root .att-card.xm-split>.att-tabs8,#root .att-card.xm-split>footer,#root .att-card.xm-split>.btt-wrap,#root .att-card.xm-split>#mp-hx,#root .att-card.xm-split>.att-segs{grid-column:1 / -1}#root .att-card.xm-split>#xm-qc,#root .att-card.xm-split>*:has(#xm-qc){grid-column:1 / -1!important;justify-self:center!important;width:auto!important;max-width:800px}
-#root .att-card.xm-split>#xm-qc .xm-qc-grid{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px}
-#root .att-card.xm-split>#xm-qc .xm-qc-c{flex:0 1 200px;min-width:150px}
-#root .att-card.xm-split>.att-datebar{grid-column:1 / -1;justify-self:center;width:100%;max-width:800px}
-#root .att-card.xm-split>#xm-daily-host{grid-column:2}}
+@media (min-width:900px){#root .att-card.xm-split{display:grid!important;grid-template-columns:1fr 1fr;column-gap:16px;align-items:start;grid-auto-flow:row dense}#root .att-card.xm-split>*{grid-column:1;min-width:0}#root .att-card.xm-split>#xm-live,#root .att-card.xm-split>#xm-qc,#root .att-card.xm-split>.att-datebar,#root .att-card.xm-split>.att-banner,#root .att-card.xm-split>.att-h,#root .att-card.xm-split>.att-tabs8,#root .att-card.xm-split>#mp-hx{grid-column:1 / -1}
+#root .att-card.xm-split>#xm-qc{justify-self:stretch!important;width:auto!important;max-width:100%!important}
+#root .att-card.xm-split>.att-datebar{justify-self:stretch!important;width:auto!important;max-width:none!important}
+#root .att-card.xm-split>.att-actions{order:1}
+#root .att-card.xm-split>#xm-bf{order:2}
+#root .att-card.xm-split>.att-list{order:3}
+#root .att-card.xm-split>#xm-daily-host{grid-column:2;order:1;grid-row:auto / span 40}
+#root .att-card.xm-split>footer.att-note,#root .att-card.xm-split>.btt-wrap{order:9;grid-column:1 / -1}}
+/* v9-0-00: quick check-in cards = auto width, max 200, centered + wrapping (all widths) */
+#root #xm-qc .xm-qc-grid{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px!important}
+#root #xm-qc .xm-qc-c{flex:0 1 200px!important;min-width:150px!important;max-width:200px!important;box-sizing:border-box!important}
+/* v9-0-00: old branch filter back on the attendance column (desktop only) */
+#xm-bf{display:none}
+#xm-bf .xm-bf-c{border:1.5px solid #cfe3ec;background:#f6fbfd;color:#17505f;border-radius:999px;padding:6px 14px;font:600 12.5px Alexandria,sans-serif;min-height:34px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none;-webkit-user-select:none}
+#xm-bf .xm-bf-c.on{background:#31accc;border-color:#31accc;color:#fff;box-shadow:0 2px 8px rgba(49,172,204,.28)}
+@media (min-width:900px){#xm-bf{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px;direction:rtl}}
 #xm-tiset{width:100%}
 #xm-tiset-p{position:fixed;inset:0;z-index:2147483000;background:#f1f8fb;overflow:auto;font-family:Alexandria,Tahoma,sans-serif;color:#17323b}
 #xm-tiset-p .xm-ti-hd{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#fff;border-bottom:1px solid #e2eef3;position:sticky;top:0;z-index:2}
