@@ -3182,16 +3182,17 @@ function ssCfgPaint(p){var c=ssCfg();
 setInterval(function(){
  var on=false,seg=document.querySelector('.att-tabs8 .att-seg.is-on,.att-tabs8 .att-seg.on');
  try{on=!!(seg&&/الإعدادات|Settings/.test(seg.textContent)&&!document.documentElement.classList.contains('att-guest'))}catch(e){}
+ var slot=document.getElementById('xm-ss-slot');
  var p=document.getElementById('xm-ss-cfg');
- if(!on){if(p)p.remove();return}
+ if(!slot){if(p)p.remove();return}
  if(!p){p=document.createElement('div');p.id='xm-ss-cfg';p.className='att-card';p.dir='rtl';
-  var anchor=document.querySelector('.att-tabs8');
-  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(p,anchor.nextSibling);else return;
+  slot.appendChild(p);
   p.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var c=ssCfg();
    if(b.dataset.i!=null){c.idle=+b.dataset.i;ssSetCfg(c);ssCfgPaint(p)}
    else if(b.dataset.s!=null){c.snd=b.dataset.s==='1';ssSetCfg(c);ssCfgPaint(p);if(c.snd)ssSndEnsure()}});
   ssCfgRender()}
- else if(p.__sig!==ssCfgSig()){var l2=ssEn()?'en':'ar';if(p.__lg!==l2){p.__lg=l2;ssCfgRender()}else ssCfgPaint(p)}},800);
+ else {if(p.parentNode!==slot)slot.appendChild(p);
+  if(p.__sig!==ssCfgSig()){var l2=ssEn()?'en':'ar';if(p.__lg!==l2){p.__lg=l2;ssCfgRender()}else ssCfgPaint(p)}}},800);
 try{window.__xmSsStart=ssStart;window.__xmSsStop=ssStop;window.__xmSsMode=function(m){SS_M=m;SS_M0=performance.now()};window.__xmSsModeGet=function(){return SS_M};window.__xmSsSt=function(){return ssStateGet()};window.__xmSsBurst=function(){return !!(SS_EXS&&SS_EXS.burst)};window.__xmSsP=function(){return SS_EXS&&SS_EXS.p?SS_EXS.p.length:0};window.__xmSsAudio=function(){try{return SS_AC?SS_AC.state:"none"}catch(e){return "err"}};window.__xmBoomN=function(){return window.__BOOMN||0};window.__xmSsTheme=ssTheme}catch(e){}
 
 /* ===== v8.2 legal & compliance module =====
@@ -4477,7 +4478,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v8-5-86';
+ var BUILD='v8-5-88';
  function tag(){
   try{
    var s=document.createElement('style');s.id='xm-ver-css';
@@ -4578,13 +4579,11 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
  st.textContent=
  '#xm-ss{perspective:1100px!important}'+
  '@keyframes xmss3d{0%{rotate:y -19deg}50%{rotate:y 19deg}100%{rotate:y -19deg}}'+
- '@keyframes xmhdr3d{0%,100%{rotate:y -15deg}50%{rotate:y 15deg}}'+
  '#xm-ss .xm-ssb{transform-style:preserve-3d!important;background-image:linear-gradient(155deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.18) 32%,rgba(255,255,255,0) 52%,rgba(0,0,0,.17) 100%)!important;box-shadow:0 22px 38px rgba(0,0,0,.45),0 8px 14px rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -8px 16px rgba(0,0,0,.16)!important;animation:xmss3d 7.5s ease-in-out infinite}'+
  '#xm-ss .xm-ssb:nth-child(3n){animation-duration:9.5s}'+
  '#xm-ss .xm-ssb:nth-child(3n+1){animation-duration:8.2s;animation-delay:-2.4s}'+
  '#xm-ss .xm-ssb:nth-child(4n+2){animation-duration:10.5s;animation-delay:-4s}'+
  '#xm-ss.xm-ss-word .xm-ssb{animation:none!important;rotate:none!important}'+
- '#mp-bar img.xt-lg{transform-style:preserve-3d!important;rotate:y -15deg;animation:xmhdr3d 5.6s ease-in-out infinite}'+
  '@keyframes xmbl3d{0%,100%{transform:perspective(150px) rotateY(-30deg) rotateX(11deg)}50%{transform:perspective(150px) rotateY(30deg) rotateX(-11deg)}}'+
  '.att-banner img.xt-bl{transform-style:preserve-3d!important;transform-origin:50% 50%!important;rotate:none!important;animation:xmbl3d 5.6s ease-in-out infinite!important;filter:drop-shadow(0 3px 4px rgba(0,0,0,.38))}'+
  '#xm-ss .xm-ss-ball{background-image:radial-gradient(circle at 32% 26%,rgba(255,255,255,.85) 0%,rgba(255,255,255,.34) 22%,rgba(255,255,255,0) 47%,rgba(0,0,0,.22) 100%)!important;box-shadow:0 22px 38px rgba(0,0,0,.45),0 8px 14px rgba(0,0,0,.28),inset 0 -10px 18px rgba(0,0,0,.22),inset 0 6px 12px rgba(255,255,255,.55)!important}'+
@@ -4841,7 +4840,8 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ===== v8-5-31 =====
    1) top-bar logo (far left of the turquoise bar): same 3D look as the banner card logo.
-      Animation (xmhdr3d) and transform are untouched — filter only.
+      Transform and layout are untouched here — filter only. The bar logo animation
+      was removed in v8-5-87 so the top-bar gaps stay fixed.
    2) scroll safety: no visual change. Releases a leaked body scroll lock and normalises
       a clipped/hidden root scroller only when the page really has content to scroll. */
 (function(){
@@ -5327,10 +5327,10 @@ function css(){
 '#xm-live .lv-card b{font-size:23px;line-height:1;color:#17323b;font-variant-numeric:tabular-nums}'+
 '#xm-live .lv-card.hero b{font-size:31px;color:#146c3b}'+
 '#xm-live .lv-card .lv-cl{display:flex;flex-direction:column;gap:1px;min-width:0;width:100%;align-items:center;text-align:center}'+
-'#xm-live .lv-card span{font-size:11px;color:#4f6672;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#xm-live .lv-card .lv-cl>span{width:100%;text-align:center;display:block}'+
+'#xm-live .lv-card span{font-size:11px;color:#4f6672;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#xm-live .lv-card .lv-cl>span{width:100%;text-align:center;display:block;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;overflow-wrap:break-word}'+
 '#xm-live .lv-card .lv-cx{margin-inline-start:auto;text-align:end;font-size:10.5px;color:#7a6a2f;background:rgba(255,255,255,.72);border-radius:9px;padding:4px 7px;white-space:nowrap}'+
 '#xm-live .lv-card .lv-cx b{font-size:13px;color:#7a4b00}'+
-'#xm-live .lv-cic{width:22px;height:22px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(49,172,204,.2);color:#1e5668;flex:none}'+
+'#xm-live .lv-cic{width:22px;height:22px;border-radius:8px;display:flex;align-items:center;justify-content:center;align-self:flex-start;background:rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(49,172,204,.2);color:#1e5668;flex:none}'+
 '#xm-live .lv-cic svg{width:13px;height:13px;display:block}'+
 '@keyframes xmLvBreathe{0%,100%{transform:scale(1);box-shadow:0 5px 12px rgba(49,172,204,.15),inset 0 2px 0 rgba(255,255,255,.95)}50%{transform:scale(1.045);box-shadow:0 13px 24px rgba(49,172,204,.3),inset 0 2px 0 rgba(255,255,255,.95)}}'+
 '@media(min-width:900px){#xm-live .lv-cards5{grid-template-columns:repeat(5,1fr)}#xm-live .lv-card.hero{grid-column:auto;flex-direction:column;align-items:center}}'+
