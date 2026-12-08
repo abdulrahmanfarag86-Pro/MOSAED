@@ -2777,7 +2777,7 @@ var SS_STK='attapp:xm.ss.st';
 function ssStateSave(){try{var o={m:SS_M,bag:(SS_BAG||[]).slice(),lq:(SS_LQ||[]).slice(),wm:SS_WORDM,b:(SS_B||[]).map(function(q){return[Math.round(q.x),Math.round(q.y),Math.round(q.vx),Math.round(q.vy),Math.round(q.r)]}),w:innerWidth,h:innerHeight,at:Date.now()};localStorage.setItem(SS_STK,JSON.stringify(o))}catch(e){}}
 function ssStateGet(){try{var v=JSON.parse(localStorage.getItem(SS_STK)||'null');if(v&&typeof v.m==='number'&&v.m>=0){if(!ssAllowed(v.m))v.m=10;if(v.lq&&v.lq.filter)v.lq=v.lq.filter(ssAllowed);if(v.bag&&v.bag.filter)v.bag=v.bag.filter(ssAllowed);return v}}catch(e){}return null}
 
-function ssCfg(){var d={idle:1,snd:true};try{var v=JSON.parse(localStorage.getItem(SS_LSK)||'null');if(v&&typeof v==='object'){if(+v.idle>=0)d.idle=+v.idle;d.snd=(v.snd==null?true:!!v.snd);if(d.idle===2){d.idle=1;try{localStorage.setItem(SS_LSK,JSON.stringify({idle:1,snd:d.snd}))}catch(e){}}}}catch(e){}return d}
+function ssCfg(){var d={idle:1,snd:true};try{var v=JSON.parse(localStorage.getItem(SS_LSK)||'null');if(v&&typeof v==='object'){if(+v.idle>=0)d.idle=+v.idle;d.snd=(v.snd==null?true:!!v.snd)}}catch(e){}return d}
 function ssSetCfg(c){try{localStorage.setItem(SS_LSK,JSON.stringify(c))}catch(e){}}
 function ssIdleMs(){var o=(typeof window!=='undefined'&&window.XM_SS_IDLE);if(o)return o;return ssCfg().idle*60000}
 function ssEn(){try{return typeof lang==='function'&&lang()==='en'}catch(e){return false}}
@@ -4478,7 +4478,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v8-5-88';
+ var BUILD='v8-5-90';
  function tag(){
   try{
    var s=document.createElement('style');s.id='xm-ver-css';
@@ -5783,4 +5783,42 @@ window.addEventListener('attapp-efiles-changed',function(){setTimeout(function()
 window.addEventListener('online',function(){t0=0;tick()});
 setTimeout(function(){tick()},6000);
 setInterval(tick,30000);
+})();
+
+/* v8-5-90: center value inputs (numbers/amounts/times) app-wide */
+(function(){
+  var WORDS=/مبلغ|سعر|عدد|أيام|ايام|ساعات|ساعة|نسبة|نسبه|قيمة|قيمه|خصم|راتب|دقيقة|دقائق|يوم|شهر|حد|سلفة|سلفه|مكافأة|مكافاه|إضافي|اضافي|علاوة|ساعات|دخول|خروج|وقت|تاريخ|هاتف|جوال|موبايل|كود|رقم/;
+  function numVal(v){return /^[\s\d\u0660-\u0669.,%:\/\-]*$/.test(v||'')}
+  function pass(){
+    try{
+      var ins=document.querySelectorAll('#root input');
+      for(var i=0;i<ins.length;i++){
+        var el=ins[i],t=(el.getAttribute('type')||'text').toLowerCase();
+        if(t==='search'||t==='email'||t==='password'||t==='file'||t==='checkbox'||t==='radio'||t==='range'||t==='color') continue;
+        if(el.classList.contains('xm-num')) continue;
+        var val=el.value||'', ph=el.getAttribute('placeholder')||'';
+        var ctx=ph;
+        var w=el.closest('label,div,td,li');
+        if(w) ctx+=' '+(w.textContent||'');
+        if(el.previousElementSibling) ctx+=' '+(el.previousElementSibling.textContent||'');
+        if(el.parentElement) ctx+=' '+(el.parentElement.textContent||'');
+        ctx=(ctx||'').replace(/\s+/g,' ').slice(0,160);
+        var meta=((el.id||'')+' '+(el.name||'')+' '+(typeof el.className==='string'?el.className:'')+' '+(el.getAttribute('data-k')||'')).toLowerCase();
+        var ok=false;
+        if(numVal(val)&&val.trim()!=='') ok=true;
+        else if(WORDS.test(ctx)) ok=numVal(val)||val==='';
+        else if(/num|amt|money|price|day|hour|min|qty|count|salary|rate|pct|percent|value/.test(meta)) ok=true;
+        if(ok) el.classList.add('xm-num');
+      }
+    }catch(e){}
+  }
+  var t=null;
+  function q(){ if(t) return; t=setTimeout(function(){t=null;pass()},250); }
+  document.addEventListener('input',q,true);
+  document.addEventListener('focusin',q,true);
+  document.addEventListener('change',q,true);
+  try{ new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
+  document.addEventListener('DOMContentLoaded',pass);
+  setTimeout(pass,1200); setTimeout(pass,3000); setTimeout(pass,6000);
+  window.xmNumPass=pass;
 })();

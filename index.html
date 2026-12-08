@@ -458,5 +458,15 @@ fieldset.my-ro{border:0;padding:0;margin:0;min-width:0}
 @keyframes gicon{0%{transform:scale(.6) rotate(-12deg)}100%{transform:scale(1) rotate(0)}}
 @media (prefers-reduced-motion:reduce){.att-seg,.att-btn,.gc-card,#mp-bar button,#mp-psheet button,#mp-lock button,.gi{transition:background-color .01s,color .01s,border-color .01s!important;animation:none!important;transform:none!important}}
 @media print{.att-seg,.att-btn,.gc-card{transition:none;animation:none}}
-@media (max-width:430px){.att-tabs8 .att-seg{white-space:normal;overflow-wrap:anywhere;word-break:break-word;font-size:12.5px;line-height:1.2;padding:7px 3px}.att-tabs8 .att-seg .gi{width:20px;height:20px}}</style></body>
+@media (max-width:430px){.att-tabs8 .att-seg{white-space:normal;overflow-wrap:anywhere;word-break:break-word;font-size:12.5px;line-height:1.2;padding:7px 3px}.att-tabs8 .att-seg .gi{width:20px;height:20px}}
+/* v8-5-90: every block on every page = its own card, title visible above it */
+#root section.att-sec:not(.att-sec *){background:#fff;border:1px solid #dbe9ef;border-radius:14px;padding:12px 14px;margin:0 0 12px;box-shadow:0 1px 3px rgba(16,58,74,.06)}
+#root .att-card section.att-sec:not(.att-sec *){box-shadow:none}
+#root section.att-sec:not(.att-sec *)>h3.att-h{display:flex!important;align-items:center;gap:8px;margin:0 0 10px!important;padding:0!important;font-size:15.5px;font-weight:700;color:#2b4350;text-align:right;line-height:1.5;justify-content:flex-start;white-space:normal}
+#root section.att-sec:not(.att-sec *)>h3.att-h .gi{width:19px;height:19px;flex:0 0 auto;margin-inline-end:4px;color:#31accc}
+/* v8-5-90: numeric/value inputs centered app-wide */
+#root input[type=number],#root input[type=tel],#root input[type=date],#root input[type=time],#root input[type=datetime-local],#root input[type=month],#root input[inputmode=numeric],#root input[inputmode=decimal],#root input.xm-num{text-align:center!important}
+#root input[type=number]::-webkit-outer-spin-button,#root input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#root input[type=number]{-moz-appearance:textfield;appearance:textfield}
+</style></body>
 </html>
