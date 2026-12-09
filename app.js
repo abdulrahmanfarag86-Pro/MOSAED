@@ -5890,6 +5890,7 @@ setInterval(tick,30000);
         var tx=(bars[j].textContent||'').trim();
         var nm=/\d{4}-\d{2}-\d{2}/.test(tx)?'اليوم':'الشهر';
         addTitle(bars[j],nm,false);
+        try{var bt=bars[j].querySelector(':scope>.xm-blk-h');var fb=bars[j].querySelector('.att-btn');if(bt&&fb&&bt!==fb.nextElementSibling)bars[j].insertBefore(bt,fb.nextElementSibling);var B=bars[j];B.style.setProperty('display','flex','important');B.style.setProperty('align-items','center','important');B.style.setProperty('justify-content','center','important');B.style.setProperty('gap','10px','important');if(bt){bt.style.setProperty('grid-column','auto','important');bt.style.setProperty('grid-row','auto','important');bt.style.setProperty('order','0','important');bt.style.setProperty('margin','0','important');bt.style.setProperty('width','auto','important');bt.style.setProperty('font-size','15px','important');bt.style.setProperty('white-space','nowrap','important');bt.style.setProperty('align-self','center','important')}}catch(e){}
       }
       addTitle(document.getElementById('fin-hub'),'السلف والمالية',false);
       var pr=document.getElementById('xm-perf');
