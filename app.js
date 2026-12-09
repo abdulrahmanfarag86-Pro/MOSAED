@@ -2566,16 +2566,16 @@ function mCss(){if(document.getElementById('xm-css'))return;var s=document.creat
  "html.mpg-pending body>div.xt-fl:not(#x){visibility:visible!important}"+
  "/* v8.5-5 stronger icon motion: icons tilt/scale, targets never move */"+
  ":is(button:not(:disabled),[role=button]) :is(svg,.gi){transition:transform .2s cubic-bezier(.34,1.7,.5,1)}"+
- "@media (hover:hover){:is(button:not(:disabled),[role=button]):hover :is(svg,.gi){transform:scale(1.28) rotate(-10deg)}}"+ ".att-seg:not(:disabled):hover .gi,.att-btn:not(:disabled):hover .gi,#mp-bar button:hover .gi,#mp-psheet button:hover .gi{transform:scale(1.28) rotate(-10deg)}"+
+ "@media (hover:hover){:is(button:not(:disabled),[role=button]):hover :is(svg,.gi){transform:none}}"+ ".att-seg:not(:disabled):hover .gi,.att-btn:not(:disabled):hover .gi,#mp-bar button:hover .gi,#mp-psheet button:hover .gi{transform:none}"+
 
- ":is(button:not(:disabled),[role=button]):active :is(svg,.gi){transform:scale(.76);transition-duration:.08s}"+ ".att-seg:not(:disabled):active .gi,.att-btn:not(:disabled):active .gi{transform:scale(.76);transition-duration:.08s}"+
+ ":is(button:not(:disabled),[role=button]):active :is(svg,.gi){transform:none;transition-duration:.08s}"+ ".att-seg:not(:disabled):active .gi,.att-btn:not(:disabled):active .gi{transform:none;transition-duration:.08s}"+
 
  ".xt-card :is(svg,.gi),.gt-card :is(svg,.gi),.att-card :is(svg,.gi),.xt-rq :is(svg,.gi),.fin-card :is(svg,.gi),.gc-card :is(svg,.gi),.gt-c :is(svg,.gi),.att-stat>div :is(svg,.gi){transition:transform .22s cubic-bezier(.34,1.6,.5,1)}"+
- "@media (hover:hover){.xt-card:hover,.gt-card:hover,.att-card:hover,.xt-rq:hover,.fin-card:hover,.gc-card:hover,.set-card:hover,.xt-kpi:hover,.att-stat>div.xm-go:hover,.gt-c:hover{transform:translateY(-3px) scale(1.02)}}"+  "@media (hover:hover){.xt-card:hover :is(svg,.gi),.gt-card:hover :is(svg,.gi),.att-card:hover :is(svg,.gi),.xt-rq:hover :is(svg,.gi),.fin-card:hover :is(svg,.gi),.gc-card:hover :is(svg,.gi),.gt-c:hover :is(svg,.gi),.att-stat>div:hover :is(svg,.gi){transform:scale(1.24) rotate(-8deg)}}"+
- ".xt-card:active :is(svg,.gi),.gt-card:active :is(svg,.gi),.att-card:active :is(svg,.gi),.xt-rq:active :is(svg,.gi),.fin-card:active :is(svg,.gi),.gc-card:active :is(svg,.gi),.gt-c:active :is(svg,.gi),.att-stat>div:active :is(svg,.gi){transform:scale(.78);transition-duration:.08s}"+
+ "@media (hover:hover){.xt-card:hover,.gt-card:hover,.att-card:hover,.xt-rq:hover,.fin-card:hover,.gc-card:hover,.set-card:hover,.xt-kpi:hover,.att-stat>div.xm-go:hover,.gt-c:hover{transform:none}}"+  "@media (hover:hover){.xt-card:hover :is(svg,.gi),.gt-card:hover :is(svg,.gi),.att-card:hover :is(svg,.gi),.xt-rq:hover :is(svg,.gi),.fin-card:hover :is(svg,.gi),.gc-card:hover :is(svg,.gi),.gt-c:hover :is(svg,.gi),.att-stat>div:hover :is(svg,.gi){transform:none}}"+
+ ".xt-card:active :is(svg,.gi),.gt-card:active :is(svg,.gi),.att-card:active :is(svg,.gi),.xt-rq:active :is(svg,.gi),.fin-card:active :is(svg,.gi),.gc-card:active :is(svg,.gi),.gt-c:active :is(svg,.gi),.att-stat>div:active :is(svg,.gi){transform:none;transition-duration:.08s}"+
  "@media (prefers-reduced-motion:reduce){:is(button:not(:disabled),[role=button]) :is(svg,.gi){transition:none!important;transform:none!important}}"+
- "@media (hover:hover){.xm-ring .xt-bell:hover svg{animation:none!important;transform:scale(1.28) rotate(-10deg)}}"+
- ".xm-ring .xt-bell:active svg{animation:none!important;transform:scale(.76);transition-duration:.08s}"+
+ "@media (hover:hover){.xm-ring .xt-bell:hover svg{animation:none!important;transform:none}}"+
+ ".xm-ring .xt-bell:active svg{animation:none!important;transform:none;transition-duration:.08s}"+
  ".xm-ring .xt-bell{color:#c98a00!important}"+
  "@keyframes xmring{0%,100%{transform:rotate(0)}10%{transform:rotate(13deg)}20%{transform:rotate(-11deg)}30%{transform:rotate(7deg)}40%{transform:rotate(-4deg)}50%{transform:rotate(0)}}"+
  ".xm-ring .xt-bell svg{animation:xmring 1.7s ease-in-out infinite;transform-origin:50% 0}"+
@@ -2621,11 +2621,11 @@ function xmFin(){var t=sbTabs();if(!t)return;var A=null,F=null;[].forEach.call(t
  /* card lift: transform only, no layout shift, click targets stable */
  '.xt-card,.gt-card,.att-card,.xt-rq,.fin-card,.gc-card,.set-card,.xt-kpi,.att-stat>div.xm-go,.gt-c{transition:transform .22s cubic-bezier(.34,1.4,.5,1),box-shadow .2s ease,border-color .2s ease,filter .2s ease}'+
  '@media (hover:hover){.xt-card:hover,.gt-card:hover,.att-card:hover,.xt-rq:hover,.fin-card:hover,.gc-card:hover,.set-card:hover,.xt-kpi:hover,.att-stat>div.xm-go:hover,.gt-c:hover}'+
- '.xt-card:active,.gt-card:active,.att-card:active,.xt-rq:active,.fin-card:active,.gc-card:active,.set-card:active,.xt-kpi:active,.att-stat>div.xm-go:active,.gt-c:active{transform:scale(.99);transition-duration:.09s}'+
+ '.xt-card:active,.gt-card:active,.att-card:active,.xt-rq:active,.fin-card:active,.gc-card:active,.set-card:active,.xt-kpi:active,.att-stat>div.xm-go:active,.gt-c:active{transform:none;transition-duration:.09s}'+
  /* settings-card icon wrapper + task-row icons: beat pre-existing equal/higher specificity hovers */
  '.set-card .set-ic,.set-card :is(svg,.gi){transition:transform .22s cubic-bezier(.34,1.6,.5,1)}'+
- '@media (hover:hover){.set-card:hover .set-ic,.set-card:hover :is(svg,.gi){transform:scale(1.24) rotate(-8deg)}.att-btn.task-row:hover .task-ic{transform:scale(1.28) rotate(-10deg)}}'+
- '.att-btn.task-row:active .task-ic{transform:scale(.76);transition-duration:.08s}'+
+ '@media (hover:hover){.set-card:hover .set-ic,.set-card:hover :is(svg,.gi){transform:none}.att-btn.task-row:hover .task-ic{transform:none}}'+
+ '.att-btn.task-row:active .task-ic{transform:none;transition-duration:.08s}'+
  /* reduced motion: nothing moves */
  '@media (prefers-reduced-motion:reduce){.xt-card,.gt-card,.att-card,.xt-rq,.fin-card,.gc-card,.set-card,.xt-kpi,.att-stat>div.xm-go,.gt-c,.xt-card:hover,.gt-card:hover,.att-card:hover,.xt-rq:hover,.fin-card:hover,.gc-card:hover,.set-card:hover,.xt-kpi:hover,.att-stat>div.xm-go:hover,.gt-c:hover,.xt-card:active,.gt-card:active,.att-card:active,.xt-rq:active,.fin-card:active,.gc-card:active,.set-card:active,.xt-kpi:active,.att-stat>div.xm-go:active,.gt-c:active,.set-card:hover .set-ic,.set-card:hover :is(svg,.gi),.att-btn.task-row:hover .task-ic,.att-btn.task-row:active .task-ic{transform:none!important;transition:none!important}}'+
  '';
@@ -4290,8 +4290,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
  st.textContent=
  ':is(.att-seg,.att-btn,.xt-card,.gt-card,.att-card,.xt-rq,.fin-card,.gc-card,.gt-c,.set-card,.xt-kpi,.att-stat>div,.att-trow,.att-sumbar,.btt,.task-row,.fin-card,#mp-bar button,#mp-psheet button):hover{transform:none!important;translate:none!important}'+
  ':is(.att-seg,.att-btn,.xt-card,.gt-card,.att-card,.xt-rq,.fin-card,.gc-card,.gt-c,.set-card,.xt-kpi,.att-stat>div,.att-trow,.att-sumbar,.btt,.task-row,#mp-bar button,#mp-psheet button):active{transform:none!important;translate:none!important}'+
- ':is(.att-seg,.att-btn,.xt-card,.gt-card,.att-card,.xt-rq,.fin-card,.gc-card,.gt-c,.set-card,.xt-kpi,.att-stat>div,.att-trow,.att-sumbar,.btt,.task-row):focus,:is(.att-seg,.att-btn,.att-card,.gt-card):focus-visible{transform:none!important}'+
- '.att-seg:hover,.att-btn:hover{box-shadow:inherit}';
+ ':is(.att-seg,.att-btn,.xt-card,.gt-card,.att-card,.xt-rq,.fin-card,.gc-card,.gt-c,.set-card,.xt-kpi,.att-stat>div,.att-trow,.att-sumbar,.btt,.task-row):focus,:is(.att-seg,.att-btn,.att-card,.gt-card):focus-visible{transform:none!important}';
  document.head.appendChild(st);
 })();
 
@@ -5357,19 +5356,20 @@ function css(){
 '#xm-live.lv-anim .lv-grow{animation:xmLvGrow .62s cubic-bezier(.22,.85,.3,1) both}'+
 '#xm-live.lv-anim .lv-swp{animation:xmLvGrow .72s cubic-bezier(.22,.85,.3,1) both}'+
 '#xm-live.lv-anim .lv-rin{animation:xmLvIn .5s ease-out both;transform-origin:150px 150px}'+
-'@media(prefers-reduced-motion:reduce){#xm-live.lv-anim .lv-grow,#xm-live.lv-anim .lv-swp,#xm-live.lv-anim .lv-rin,#xm-live.lv-anim .lv-gl,#xm-live.lv-anim .lv-swpv,#xm-live.lv-anim .lv-pop{animation:none!important}#xm-live .lv-card{animation:none!important;transform:none!important}}'+
+'@media(prefers-reduced-motion:reduce){#xm-live.lv-anim .lv-grow,#xm-live.lv-anim .lv-swp,#xm-live.lv-anim .lv-rin,#xm-live.lv-anim .lv-gl,#xm-live.lv-anim .lv-swpv,#xm-live.lv-anim .lv-pop{animation:none!important}#xm-live .lv-card,#xm-live .lv-chip{animation:none!important;transform:none!important}}'+
 '#xm-live .lv-num{font-variant-numeric:tabular-nums}'+
 '#xm-live .lv-dsm{font-size:11px}'+
 '#xm-live .lv-cards5{display:grid;grid-template-columns:1fr 1fr;gap:7px;perspective:900px;margin:0 0 8px;width:100%}'+
 '#xm-live .lv-facs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin:0 0 8px;width:100%}'+
 '@media(max-width:520px){#xm-live .lv-facs{grid-template-columns:1fr}}'+
 '#xm-live .lv-closed{font-size:11px;color:#5b7382;background:#f7fbfd;border:1px dashed #cfe9f1;border-radius:10px;padding:6px 10px;margin:0 0 8px}'+
-'#xm-live .lv-fac{background:#fff;border:1px solid #cfe9f1;border-radius:14px;padding:8px 9px 7px;box-sizing:border-box;min-width:0}'+
+'#xm-live .lv-fac{background:linear-gradient(155deg,#ffffff 0%,#f7fcfe 58%,#eef8fc 100%);border:1px solid rgba(255,255,255,.9);border-radius:14px;padding:8px 9px 7px;box-sizing:border-box;min-width:0;box-shadow:0 6px 14px rgba(49,172,204,.14),inset 0 2px 0 rgba(255,255,255,.95),inset 0 -6px 12px rgba(0,0,0,.035)}'+
 '#xm-live .lv-fac-h{display:flex;align-items:baseline;gap:6px;margin:0 1px 6px}'+
 '#xm-live .lv-fac-h b{font-size:12.5px;color:#1e5668;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
 '#xm-live .lv-fac-h span{font-size:10.5px;color:#6b8290;margin-right:auto;flex:none}'+
-'#xm-live .lv-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}'+
-'#xm-live .lv-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid #dbeef4;border-radius:10px;padding:3px 4px;min-height:46px;box-sizing:border-box;min-width:0}'+
+'#xm-live .lv-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;perspective:900px}'+
+'#xm-live .lv-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid rgba(255,255,255,.9);border-radius:10px;padding:3px 4px;min-height:46px;box-sizing:border-box;min-width:0;box-shadow:0 5px 12px var(--sc,rgba(49,172,204,.15)),inset 0 2px 0 rgba(255,255,255,.95),inset 0 -5px 10px rgba(0,0,0,.04);animation:xmLvBreathe 4.6s ease-in-out var(--dl,0s) infinite;animation-play-state:paused;will-change:box-shadow}'+
+'#xm-live.lv-inview .lv-chip{animation-play-state:running}'+
 '#xm-live .lv-chip b{font-size:15.5px;line-height:1;color:#17323b;font-variant-numeric:tabular-nums}'+
 '#xm-live .lv-chip span{font-size:9.5px;line-height:1.15;color:#3d5763;text-align:center;max-width:100%;overflow:hidden}'+
 '#xm-live .lv-late{font-style:normal;color:#8a5a00;font-size:10.5px}'+
@@ -5388,7 +5388,7 @@ function css(){
 '#xm-live .lv-card .lv-cx b{font-size:13px;color:#7a4b00}'+
 '#xm-live .lv-cic{width:22px;height:22px;border-radius:8px;display:flex;align-items:center;justify-content:center;align-self:flex-start;background:rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(49,172,204,.2);color:#1e5668;flex:none}'+
 '#xm-live .lv-cic svg{width:13px;height:13px;display:block}'+
-'@keyframes xmLvBreathe{0%,100%{transform:none;box-shadow:0 5px 12px rgba(49,172,204,.15),inset 0 2px 0 rgba(255,255,255,.95)}50%{transform:none;box-shadow:0 13px 24px rgba(49,172,204,.3),inset 0 2px 0 rgba(255,255,255,.95)}}'+
+'@keyframes xmLvBreathe{0%,100%{transform:none;box-shadow:0 5px 12px var(--sc,rgba(49,172,204,.15)),inset 0 2px 0 rgba(255,255,255,.95)}50%{transform:none;box-shadow:0 13px 24px var(--sc2,rgba(49,172,204,.3)),inset 0 2px 0 rgba(255,255,255,.95)}}'+
 '@media(min-width:900px){#xm-live .lv-cards5{grid-template-columns:repeat(5,1fr)}#xm-live .lv-card.hero{grid-column:auto;flex-direction:column;align-items:center}}'+
 
 '@keyframes xmLvSweepV{from{stroke-dashoffset:var(--sw,100)}to{stroke-dashoffset:0}}'+
@@ -5447,6 +5447,7 @@ var PA=['#8ecae6','#f7b267','#b39ddb','#7fd1a4','#f49ac1','#e3cf5f','#8fa8f0','#
 function tint(hex,f){var n=parseInt(String(hex).slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
  r=Math.round(r+(255-r)*f);g=Math.round(g+(255-g)*f);b=Math.round(b+(255-b)*f);
  return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+function rgbaOf(hex,a){var n=parseInt(String(hex).slice(1),16);return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')'}
 function dark(hex,f){var n=parseInt(String(hex).slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
  r=Math.min(255,Math.round(r*f));g=Math.min(255,Math.round(g*f));b=Math.min(255,Math.round(b*f));
  return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
@@ -5570,7 +5571,7 @@ function cardBg(col){return 'linear-gradient(155deg,#ffffff 0%,rgba(255,255,255,
 function card(k,label,val,d,dl){
  return '<div class="lv-card" style="--d:'+d+'s;--dl:'+dl+'s;background:'+cardBg(CC[k])+'">'+
   ic(k)+'<div class="lv-cl"><b data-cnt="'+val+'">'+val+'</b><span>'+label+'</span></div></div>'}
-function chip(k,label,val){return '<div class="lv-chip" style="background:'+tint(CC[k],0.78)+'"><b>'+val+'</b><span>'+label+'</span></div>'}
+function chip(k,label,val,dl){var c=CC[k];return '<div class="lv-chip" style="--dl:'+dl+'s;--sc:'+rgbaOf(c,0.15)+';--sc2:'+rgbaOf(c,0.3)+';background:'+cardBg(c)+'"><b>'+val+'</b><span>'+label+'</span></div>'}
 function paintE(rows,T){
  var cfgAll=[];try{cfgAll=(LSget('attapp:cfg.v2',{}).clinics)||[]}catch(e){cfgAll=[]}
  var td=ymNow()+'-'+('0'+dayNow()).slice(-2),dow=new Date().getDay();
@@ -5585,7 +5586,7 @@ function paintE(rows,T){
  if(liveR.length)h+='<div class="lv-facs">';
  liveR.forEach(function(r){
   h+='<div class="lv-fac"><div class="lv-fac-h"><b>'+esc(r.name)+'</b><span>إجمالي '+r.total+'</span></div>'+
-   '<div class="lv-chips">'+chip('p','حاضر',r.p)+chip('a','غائب',r.a)+chip('l','إجازة',r.l)+chip('s','مرضي',r.s)+chip('h','عمل في عطلة',r.h)+chip('u','بدون أجر',r.u)+'</div>'+
+   '<div class="lv-chips">'+chip('p','حاضر',r.p,0)+chip('a','غائب',r.a,0.15)+chip('l','إجازة',r.l,0.3)+chip('s','مرضي',r.s,0.45)+chip('h','عمل في عطلة',r.h,0.6)+chip('u','بدون أجر',r.u,0.75)+'</div>'+
    '<div class="lv-pend"><i></i>لم يسجل بعد <b>'+r.pending+'</b>'+(r.late?'<em class="lv-late">· متأخر '+r.late+'</em>':'')+'</div>'+
   '</div>'});
  try{window.__liveN=liveR.length}catch(e){}
@@ -6112,8 +6113,8 @@ setInterval(tick,30000);
   if(document.getElementById('xm-hover-css'))return;
   var st=document.createElement('style');st.id='xm-hover-css';
   st.textContent='@media (hover:hover){'+
-    ':is(button:not(:disabled),[role=button],a[href],summary,.att-chip,.att-btn,.att-seg,.btt,.task-row,#xm-back,.xs-l button,.xt-bell,.mp-langbtn,.att-actions button,.att-hd button):not(.set-card):not(.fin-card):not(.gc-card):not(.att-card):not(.xt-card):not(.gt-card):not(.xt-kpi):hover{'+
-      'box-shadow:0 6px 14px rgba(30,86,104,.16);transform:translateY(-2px);border-color:#bfe6f0}'+
+    ':is(button:not(:disabled),[role=button],a[href],summary,.att-chip,.att-btn,.att-seg,.btt,.task-row,.xs-l button,.xt-bell,.mp-langbtn,.att-actions button,.att-hd button):not(.set-card):not(.fin-card):not(.gc-card):not(.att-card):not(.xt-card):not(.gt-card):not(.xt-kpi):hover{'+
+      'box-shadow:0 6px 14px rgba(30,86,104,.16);border-color:#bfe6f0;filter:brightness(1.03)}'+
     ':is(.att-row,.att-kv,tr):hover{background:#f6fbfd;box-shadow:inset 0 0 0 1px #e3f2f7}'+
   '}';
   (document.head||document.documentElement).appendChild(st);
@@ -6137,13 +6138,14 @@ setInterval(tick,30000);
       '#xm-back{display:none;direction:ltr;align-items:center;justify-content:center;gap:0;margin:0;padding:0;'+
       'background:#1c7f96;color:#fff;border:0;border-radius:15px;box-shadow:0 4px 12px rgba(28,127,150,.35);'+
       'cursor:pointer;width:56px;height:48px;min-width:56px;min-height:48px;max-width:none;box-sizing:border-box}'+
-      '#xm-back svg{display:block;flex:0 0 auto;margin:0}'+
+      '#xm-back svg{display:block;flex:0 0 auto;margin:0;min-width:24px;min-height:24px}'+
       'html.att-page #xm-back{display:inline-flex}'+
-      'html.att-page #xm-back:active{transform:translateY(1px)}';
+      '#xm-back{transform:none;will-change:auto;box-shadow:0 4px 12px rgba(28,127,150,.35)}'+
+      '#xm-back svg{transform:none!important;flex:0 0 auto;min-width:24px;min-height:24px}';
     (document.head||document.documentElement).appendChild(st)}
   function button(){if(BTN&&BTN.parentNode)return BTN;
     var b=document.createElement('button');b.id='xm-back';b.type='button';b.setAttribute('aria-label','رجوع');
-    b.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10 H11 L11 5 L4 12 L11 19 L11 14 H20 Z" fill="#fff"/></svg>';
+    b.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M20 10 H11 L11 5 L4 12 L11 19 L11 14 H20 Z" fill="#fff"/></svg>';
     b.addEventListener('click',function(){
       var m=bar();if(!m)return;var bs=m.querySelectorAll('.att-seg');
       for(var i=0;i<bs.length;i++){if(String(bs[i].textContent||'').trim().indexOf(HOME)>=0){bs[i].click();break}}
@@ -6159,4 +6161,36 @@ setInterval(tick,30000);
   setInterval(sync,1500);setTimeout(sync,800);
 })();
 
-
+/* ---------------- v9-0-01h25: xm-feedback ----------------
+   The single source of hover / press feedback. Hover never moves anything: shadow, border
+   colour and a light brightness lift only. The one geometric motion is translateY(1px) on
+   :active. The block keeps itself last in <head> so no later style sheet can cancel it, and
+   carries an id in its selector so no class-only rule added later can out-rank it either.
+   The live indicator blocks (.lv-chip / .lv-card / .lv-fac) are deliberately not in this list. */
+(function(){
+  var BASE=':is(button:not(:disabled),[role=button],a[href],summary,.att-seg,.att-btn,.att-chip,.att-trow,.att-sumbar,.att-datebar button,.att-tabs8 button,.xt-chips button,.xt-tabs button,.btt,.task-row,.xt-kpi,.att-card,.gt-card,.xt-card,.fin-card,.gc-card,.set-card,.gt-c,.xs-l button,.xt-bell,.mp-langbtn)';
+  var SEL=':is(#root,html) '+BASE;
+  var CSS='@media (hover:hover){'+SEL+':hover{transform:none!important;translate:none!important;box-shadow:0 6px 14px rgba(30,86,104,.16)!important;border-color:#bfe6f0!important;filter:brightness(1.03)}}'+
+   SEL+':active{transform:translateY(1px)!important;translate:none!important;filter:brightness(.97)}'+
+   '#xm-back{box-shadow:0 4px 12px rgba(28,127,150,.35)}'+
+   '#xm-back:hover{transform:none!important;box-shadow:0 6px 14px rgba(30,86,104,.16)!important;filter:brightness(1.03)}'+
+   '#xm-back:active{transform:translateY(1px)!important;background:#187488;filter:brightness(.97)}'+
+   '#xm-back svg,#xm-back:hover svg,#xm-back:active svg{transform:none!important;flex:0 0 auto;min-width:24px;min-height:24px}';
+  var st=document.getElementById('xm-feedback');
+  if(!st){st=document.createElement('style');st.id='xm-feedback'}
+  st.textContent=CSS;
+  var put=function(){try{(document.head||document.documentElement).appendChild(st)}catch(e){}};
+  put();
+  try{
+    var mo=new MutationObserver(function(ms){
+      for(var i=0;i<ms.length;i++){
+        var an=ms[i].addedNodes;
+        for(var j=0;j<an.length;j++){
+          var n=an[j];
+          if(n&&n.nodeType===1&&n.tagName==='STYLE'&&n!==st){put();return}
+        }
+      }
+    });
+    mo.observe(document.head||document.documentElement,{childList:true});
+  }catch(e){}
+})();
