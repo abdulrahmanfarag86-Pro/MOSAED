@@ -4288,7 +4288,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 (function(){
  var st=document.createElement('style');st.id='xm-nocontainer';
  st.textContent=
- ':is(.att-seg,.att-btn,.xt-card,.gt-card,.att-card,.xt-rq,.fin-card,.gc-card,.gt-c,.set-card,.xt-kpi,.att-stat>div,.att-trow,.att-sumbar,.btt,.task-row,.fin-card,#mp-bar button,#mp-psheet button):hover{transform:none!important;translate:none!important}'+
+ ':is(.att-seg,.att-btn,.att-trow,.att-sumbar,.btt,.task-row,.att-stat>div,#mp-bar button,#mp-psheet button):hover{transform:none!important;translate:none!important}'+
  ':is(.att-seg,.att-btn,.xt-card,.gt-card,.att-card,.xt-rq,.fin-card,.gc-card,.gt-c,.set-card,.xt-kpi,.att-stat>div,.att-trow,.att-sumbar,.btt,.task-row,#mp-bar button,#mp-psheet button):active{transform:none!important;translate:none!important}'+
  ':is(.att-seg,.att-btn,.xt-card,.gt-card,.att-card,.xt-rq,.fin-card,.gc-card,.gt-c,.set-card,.xt-kpi,.att-stat>div,.att-trow,.att-sumbar,.btt,.task-row):focus,:is(.att-seg,.att-btn,.att-card,.gt-card):focus-visible{transform:none!important}';
  document.head.appendChild(st);
@@ -6162,22 +6162,13 @@ setInterval(tick,30000);
 })();
 
 /* ---------------- v9-0-01h25: xm-feedback ----------------
-   The single source of hover / press feedback. Hover never moves anything: shadow, border
-   colour and a light brightness lift only. The one geometric motion is translateY(1px) on
-   :active. The block keeps itself last in <head> so no later style sheet can cancel it, and
-   carries an id in its selector so no class-only rule added later can out-rank it either.
-   The live indicator blocks (.lv-chip / .lv-card / .lv-fac) are deliberately not in this list. */
+   The single source of hover / press feedback.
+   Hover: small controls and big cards lift 2px with shadow, border colour and a light brightness lift.
+   Press: never any transform anywhere (transform/translate/scale/rotate forced to none on :active).
+   Page shell (html, body, #root, main, section, .att-sec, .att-page) can never transform at all.
+   The block keeps itself last in <head> so no later style sheet can cancel it. */
 (function(){
-  var BASE=':is(button:not(:disabled),[role=button],a[href],summary,.att-seg,.att-btn,.att-chip,.att-trow,.att-sumbar,.att-datebar button,.att-tabs8 button,.xt-chips button,.xt-tabs button,.btt,.task-row,.xt-kpi,.att-card,.gt-card,.xt-card,.fin-card,.gc-card,.set-card,.gt-c,.xs-l button,.xt-bell,.mp-langbtn)';
-  var SEL=':is(#root,html) '+BASE;
-  var PRESS=':is(#root,html) :is(button:not(:disabled),[role=button],a[href],summary,.att-seg,.att-btn,.att-chip,.att-datebar button,.att-tabs8 button,.xt-chips button,.xt-tabs button,.xs-l button,.xt-bell,.mp-langbtn,.btt)';
-  var CSS='@media (hover:hover){'+SEL+':hover{transform:none!important;translate:none!important;box-shadow:0 6px 14px rgba(30,86,104,.16)!important;border-color:#bfe6f0!important;filter:brightness(1.03)}}'+
-   PRESS+':active{transform:translateY(1px)!important;translate:none!important;filter:brightness(.97)}'+
-   ':is(#root,html) :is(.att-card,.gt-card,.xt-card,.fin-card,.gc-card,.set-card,.gt-c,.xt-kpi,.att-trow,.task-row,.att-sumbar):active{transform:none!important;translate:none!important;filter:brightness(.99)!important}'+
-   '#xm-back{box-shadow:0 4px 12px rgba(28,127,150,.35)}'+
-   '#xm-back:hover{transform:none!important;box-shadow:0 6px 14px rgba(30,86,104,.16)!important;filter:brightness(1.03)}'+
-   '#xm-back:active{transform:translateY(1px)!important;background:#187488;filter:brightness(.97)}'+
-   '#xm-back svg,#xm-back:hover svg,#xm-back:active svg{transform:none!important;flex:0 0 auto;min-width:24px;min-height:24px}';
+  var SMALL=':is(#root,html) :is(button:not(:disabled),[role=button],a[href],summary,.att-seg,.att-btn,.att-chip,.att-datebar button,.att-tabs8 button,.xt-chips button,.xt-tabs button,.xs-l button,.xt-bell,.mp-langbtn,.btt,.att-actions button,.att-hd button,.set-card,.fin-card)';var CARDS=':is(#root,html) :is(.att-card,.gt-card,.xt-card,.fin-card,.gc-card,.set-card,.gt-c,.xt-kpi)';var CSS='@media (hover:hover){'+SMALL+':hover{transform:translateY(-2px)!important;translate:none!important;box-shadow:0 6px 14px rgba(30,86,104,.16)!important;border-color:#bfe6f0!important;filter:brightness(1.03)}'+CARDS+':hover{transform:translateY(-2px)!important;translate:none!important;box-shadow:0 10px 24px rgba(30,86,104,.14)!important;border-color:#cfeaf2!important;filter:brightness(1.01)}'+'}';var CSS2='#root *:active,html *:active,:is(#root,html) *:active{transform:none!important;translate:none!important;scale:none!important;rotate:none!important}';var CSS3='#xm-back{box-shadow:0 4px 12px rgba(28,127,150,.35)}'+'#xm-back:hover{transform:translateY(-2px)!important;box-shadow:0 6px 14px rgba(30,86,104,.16)!important;filter:brightness(1.03)}'+'#xm-back:active{transform:none!important;background:#187488;filter:brightness(.97)}'+'#xm-back svg,#xm-back:hover svg,#xm-back:active svg{transform:none!important;flex:0 0 auto;min-width:24px;min-height:24px}';var CSS4='html,body,#root,main,section,.att-sec,.att-page,.att-wrap{transform:none!important;translate:none!important;scale:none!important;rotate:none!important}';CSS=CSS+CSS2+CSS3+CSS4;
   var st=document.getElementById('xm-feedback');
   if(!st){st=document.createElement('style');st.id='xm-feedback'}
   st.textContent=CSS;
