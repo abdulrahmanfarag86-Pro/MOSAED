@@ -5224,18 +5224,19 @@ function stats(){
  var ym=ymNow(),day=dayNow(),out=[];
  clinics().forEach(function(c){
   var b=LSget('attapp:a.'+ym+'.'+c.id,{})||{};
-  var r={name:c.name||('منشأة '+c.id),onSite:0,present:0,late:0,absent:0,out:0,pending:0,total:0};
+  var r={id:c.id,name:c.name||('منشأة '+c.id),onSite:0,present:0,late:0,absent:0,out:0,pending:0,total:0,p:0,a:0,l:0,s:0,h:0,u:0};
   emps().forEach(function(e){
    var link=(e.links||[]).filter(function(l){return l.c===c.id})[0];
    if(!link)return;
    if(link.end)return;
    r.total++;
-   var x=rec(b[e.id+'.'+day+'.'+(link.shift||0)]);
-   if(!x){ if(shiftEnded(c,link.shift||0)) r.absent++; else r.pending++; return }
-   if(x.st==='A'){ r.absent++; return }
+   var x=rec(b[e.id+'.'+day+'.'+(link.shift||0)]),ended=shiftEnded(c,link.shift||0);
+   if(!x){ if(ended){r.absent++;r.a++} else r.pending++; return }
+   if(x.st==='A'){ if(ended){r.absent++;r.a++} else r.pending++; return }
    r.present++;
    if(x.late>0) r.late++;
    if(x.out) r.out++; else r.onSite++;
+   if(x.st==='L')r.l++;else if(x.st==='S')r.s++;else if(x.st==='H')r.h++;else if(x.st==='U')r.u++;else r.p++;
   });
   out.push(r);
  });
@@ -5360,6 +5361,18 @@ function css(){
 '#xm-live .lv-num{font-variant-numeric:tabular-nums}'+
 '#xm-live .lv-dsm{font-size:11px}'+
 '#xm-live .lv-cards5{display:grid;grid-template-columns:1fr 1fr;gap:7px;perspective:900px;margin:0 0 8px;width:100%}'+
+'#xm-live .lv-facs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin:0 0 8px;width:100%}'+
+'@media(max-width:520px){#xm-live .lv-facs{grid-template-columns:1fr}}'+
+'#xm-live .lv-closed{font-size:11px;color:#5b7382;background:#f7fbfd;border:1px dashed #cfe9f1;border-radius:10px;padding:6px 10px;margin:0 0 8px}'+
+'#xm-live .lv-fac{background:#fff;border:1px solid #cfe9f1;border-radius:14px;padding:8px 9px 7px;box-sizing:border-box;min-width:0}'+
+'#xm-live .lv-fac-h{display:flex;align-items:baseline;gap:6px;margin:0 1px 6px}'+
+'#xm-live .lv-fac-h b{font-size:12.5px;color:#1e5668;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+'#xm-live .lv-fac-h span{font-size:10.5px;color:#6b8290;margin-right:auto;flex:none}'+
+'#xm-live .lv-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}'+
+'#xm-live .lv-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid #dbeef4;border-radius:10px;padding:3px 4px;min-height:46px;box-sizing:border-box;min-width:0}'+
+'#xm-live .lv-chip b{font-size:15.5px;line-height:1;color:#17323b;font-variant-numeric:tabular-nums}'+
+'#xm-live .lv-chip span{font-size:9.5px;line-height:1.15;color:#3d5763;text-align:center;max-width:100%;overflow:hidden}'+
+'#xm-live .lv-late{font-style:normal;color:#8a5a00;font-size:10.5px}'+
 '#xm-live .lv-pend{display:flex;align-items:center;gap:6px;font-size:11px;color:#6b5b2a;background:linear-gradient(155deg,#ffffff 0%,#fdf5e0 100%);border:1px solid #f4e5bb;border-radius:12px;padding:6px 10px;margin:0 0 10px;box-shadow:inset 0 1px 0 #fff}'+
 '#xm-live .lv-pend b{font-size:12.5px;color:#7a4b00}'+
 '#xm-live .lv-pend i{width:7px;height:7px;border-radius:50%;background:#f0d18a;flex:none}'+
@@ -5544,30 +5557,42 @@ var LVIC={
  present:'<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/>',
  late:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  absent:'<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>',
- out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'};
-var CC={on:'#7fd1a4',present:'#8ecae6',late:'#f7b267',absent:'#f49ac1',out:'#a9b8e8'};
+ out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+ p:'<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/>',
+ a:'<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>',
+ l:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/>',
+ s:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+ h:'<path d="m12 3 2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 18.3 5.9 21.6l1.4-6.8L2.2 10.1l6.9-.8z"/>',
+ u:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'};
+var CC={on:'#7fd1a4',present:'#8ecae6',late:'#f7b267',absent:'#f49ac1',out:'#a9b8e8',p:'#7fd1a4',a:'#f49ac1',l:'#8ecae6',s:'#b39ddb',h:'#f7b267',u:'#e08b8b'};
 function ic(k){return '<span class="lv-cic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+LVIC[k]+'</svg></span>'}
 function cardBg(col){return 'linear-gradient(155deg,#ffffff 0%,rgba(255,255,255,.72) 24%,'+tint(col,0.42)+' 64%,'+tint(col,0.06)+' 100%)'}
 function card(k,label,val,d,dl){
  return '<div class="lv-card" style="--d:'+d+'s;--dl:'+dl+'s;background:'+cardBg(CC[k])+'">'+
   ic(k)+'<div class="lv-cl"><b data-cnt="'+val+'">'+val+'</b><span>'+label+'</span></div></div>'}
+function chip(k,label,val){return '<div class="lv-chip" style="background:'+tint(CC[k],0.78)+'"><b>'+val+'</b><span>'+label+'</span></div>'}
 function paintE(rows,T){
- var h='<div class="lv-cards5">';
- h+='<div class="lv-card hero" style="--d:7.2s;--dl:-2.4s;background:'+cardBg(CC.on)+'">'+ic('on')+
-    '<div class="lv-cl"><b data-cnt="'+T.onSite+'">'+T.onSite+'</b><span>موجودون الآن</span></div></div>';
- h+=card('present','حضروا النهاردة',T.present,'5.8','-0.6');
- h+=card('late','متأخر',T.late,'6.8','-3.2');
- h+=card('absent','غائب',T.absent,'6.1','-1.9');
- h+=card('out','انصرف',T.out,'7.6','-2.8');
- h+='</div>';
- h+='<div class="lv-pend"><i></i>لم يسجل بعد <b data-cnt="'+T.pending+'">'+T.pending+'</b> موظف</div>';
- return h+legend2(rows,'عدد الموجودين الآن في كل منشأة',FC)}
-function legend2(rows,cap,pal){
- var P=pal||PA;
- var h='<div class="lv-lgcap">'+cap+'</div><div class="lv-lgd">';
- rows.forEach(function(r,i){h+='<div class="lv-lgr lv-lgr2"><i style="background:'+P[i%P.length]+'"></i><span>'+esc(r.name)+'</span><b>'+r.onSite+'</b></div>'});
+ var cfgAll=[];try{cfgAll=(LSget('attapp:cfg.v2',{}).clinics)||[]}catch(e){cfgAll=[]}
+ var td=ymNow()+'-'+('0'+dayNow()).slice(-2),dow=new Date().getDay();
+ var isOpenCl=function(cl){if(!cl||cl.active===false)return false;
+  var days=(cl.days&&cl.days.length?cl.days:[6,0,1,2,3,4]);if(days.indexOf(dow)<0)return false;
+  if((cl.hol||[]).some(function(x){return x.d===td}))return false;return true};
+ var scope=null;try{scope=(window.__attClinics&&window.__attClinics())||null}catch(e){scope=null}
+ var liveR=rows.filter(function(r){var cl=cfgAll[+r.id-1];return !cfgAll.length||isOpenCl(cl)});
+ var closedR=cfgAll.map(function(cl,i){return{cn:i+1,name:cl.name||('منشأة '+(i+1)),op:isOpenCl(cl)}})
+  .filter(function(x){return !x.op}).filter(function(x){return !scope||scope.map(Number).indexOf(+x.cn)>=0}).map(function(x){return x.name});
+ var h='';
+ if(liveR.length)h+='<div class="lv-facs">';
+ liveR.forEach(function(r){
+  h+='<div class="lv-fac"><div class="lv-fac-h"><b>'+esc(r.name)+'</b><span>إجمالي '+r.total+'</span></div>'+
+   '<div class="lv-chips">'+chip('p','حاضر',r.p)+chip('a','غائب',r.a)+chip('l','إجازة',r.l)+chip('s','مرضي',r.s)+chip('h','عمل في عطلة',r.h)+chip('u','بدون أجر',r.u)+'</div>'+
+   '<div class="lv-pend"><i></i>لم يسجل بعد <b>'+r.pending+'</b>'+(r.late?'<em class="lv-late">· متأخر '+r.late+'</em>':'')+'</div>'+
+  '</div>'});
+ try{window.__liveN=liveR.length}catch(e){}
+ if(liveR.length)h+='</div>';
+ if(closedR.length)h+='<div class="lv-closed">'+closedR.map(function(nm){return esc(nm)+' مغلقة اليوم'}).join(' · ')+'</div>';
  if(!rows.length)h+='<div class="lv-empty">لا توجد منشآت.</div>';
- return h.replace('class="lv-lgd"','class="lv-lgd lv-g2"')+'</div>'}
+ return h}
 function paintD1(rows,T){
  var n=rows.length||1,max=1;rows.forEach(function(r){if((r.onSite||0)>max)max=r.onSite});
  var bw=n<=4?17:(n<=6?12:9),cx=150,cy=150,r0=40,rmax=104,defs='';
@@ -5678,8 +5703,8 @@ function paint(){
  var d=ensure();if(!d)return;
  var rows=stats(),b=d.querySelector('.lv-in');if(!b)return;
  var T={onSite:sum(rows,'onSite'),present:sum(rows,'present'),late:sum(rows,'late'),absent:sum(rows,'absent'),out:sum(rows,'out'),pending:sum(rows,'pending')};
- var h=(STY==='E')?paintE(rows,T):((STY==='D1')?paintD1(rows,T):((STY==='D2')?paintD2(rows,T):((STY==='D3')?paintD3(rows,T):((STY==='C2')?paintC2(rows,T):((STY==='C1')?paintC1(rows,T):((STY==='B')?paintB(rows,T):paintA(rows,T)))))));
- h+='<div class="lv-ft">'+rows.length+' منشأة · آخر تحديث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+'</div>';
+ var h=paintE(rows,T); /* v9-0-01h23: every live style renders the same per-facility block */
+ h+='<div class="lv-ft">'+((typeof window.__liveN==='number')?window.__liveN:rows.length)+' منشأة · آخر تحديث '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+'</div>';
  b.innerHTML=h;LAST=Date.now();try{d.classList.add('lv-inview')}catch(e){}
  watch();
 }
@@ -6118,7 +6143,7 @@ setInterval(tick,30000);
     (document.head||document.documentElement).appendChild(st)}
   function button(){if(BTN&&BTN.parentNode)return BTN;
     var b=document.createElement('button');b.id='xm-back';b.type='button';b.setAttribute('aria-label','رجوع');
-    b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10 H11 L11 5 L4 12 L11 19 L11 14 H20 Z" fill="#fff"/></svg>';
+    b.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10 H11 L11 5 L4 12 L11 19 L11 14 H20 Z" fill="#fff"/></svg>';
     b.addEventListener('click',function(){
       var m=bar();if(!m)return;var bs=m.querySelectorAll('.att-seg');
       for(var i=0;i<bs.length;i++){if(String(bs[i].textContent||'').trim().indexOf(HOME)>=0){bs[i].click();break}}
