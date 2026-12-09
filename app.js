@@ -2666,6 +2666,7 @@ function qcDue(e,cl,link){var td=qcViewDate(),dow=qcDowOf(td);
 function qcRecOf(cn,e,link){var vd=qcViewDate(),b=qcLSg('attapp:a.'+vd.slice(0,7)+'.'+cn,{}),day=+vd.slice(8);
  for(var s=0;s<4;s++){var r=b[e.id+'.'+day+'.'+(s===0?(link.shift||0):s)];if(r&&/^[PHAULS]/.test(String(r)))return r}
  return null}
+function qcStOf(cn,e,link){try{var vd=qcViewDate(),b=qcLSg('attapp:a.'+vd.slice(0,7)+'.'+cn,{}),r=b[e.id+'.'+(+vd.slice(8))+'.'+(link.shift||0)];return r?String(r).split(',')[0]:''}catch(x){return ''}}
 function qcDefSel(){var o=qcOpenClinics();return o.length===1?o[0]:'all'}
 function qcSel(){var s=qcLSg(QC_LSK,{c:null});return s&&s.c!=null?s.c:qcDefSel()}
 function qcSetSel(c){try{localStorage.setItem(QC_LSK,JSON.stringify({c:c}))}catch(e){}}
@@ -2686,11 +2687,12 @@ async function qcSyncClinic(cn){
  return false}
 function qcDirectWrite(cn,e,link,st){ // fallback only: native row not reachable
  var vd=qcViewDate(),ym=vd.slice(0,7),key='attapp:a.'+ym+'.'+cn,b=qcLSg(key,{}),cl=qcCfg()[cn-1]||{},sh=(cl.shifts||[])[link.shift||0]||{};
- b[e.id+'.'+(+vd.slice(8))+'.'+(link.shift||0)]=(st==='A'?'A':('P,'+(sh.s||'')+','+(sh.e||'')).replace(/,+$/,''));
- try{localStorage.setItem(key,JSON.stringify(b))}catch(x){}}
+ var _cd=String(st||'P');b[e.id+'.'+(+vd.slice(8))+'.'+(link.shift||0)]=((_cd==='A'||_cd==='U'||_cd==='L'||_cd==='S'||_cd==='H')?_cd:('P,'+(sh.s||'')+','+(sh.e||'')).replace(/,+$/,''));
+ try{localStorage.setItem(key,JSON.stringify(b))}catch(x){}
+ try{window.dispatchEvent(new CustomEvent('attapp:store',{detail:{cn:cn,day:+vd.slice(8),shift:(link.shift||0),st:String(st||'P'),emp:String(e&&e.id)}}))}catch(x){}}
 async function qcMark(cn,e,link){return qcMarkSt(cn,e,link,'P')}
 async function qcMarkSt(cn,e,link,st){
- if(QC_BUSY||qcIsClosed(cn))return;QC_BUSY=true;
+ if(QC_BUSY||qcIsClosed(cn)){try{qcRender(true)}catch(x){}return}QC_BUSY=true;
  try{
   var ok=await qcSyncClinic(cn),done=false;
   if(ok){var y=qcNativeList(cn),idx=-1;for(var i=0;i<y.length;i++)if(y[i].e.id===e.id){idx=i;break}
@@ -2699,7 +2701,7 @@ async function qcMarkSt(cn,e,link,st){
     if(chip&&!chip.disabled){chip.click();await qcWait(180);
      if(!qcRecOf(cn,e,link)&&chip.offsetParent){chip.click();await qcWait(180)} // same employee present elsewhere: native asks to confirm
      done=!!qcRecOf(cn,e,link)}}}
-  if(!done&&!qcRecOf(cn,e,link))qcDirectWrite(cn,e,link);
+  if(!done&&qcStOf(cn,e,link)!==String(st||'P')){qcDirectWrite(cn,e,link,st)}
  }catch(x){}
  QC_BUSY=false;qcRender(true)}
 async function qcMarkAll(){
@@ -2716,10 +2718,12 @@ function qcViewClinics(){var all=qcAllClinics();if(all.length<=1)return all;
  var s=qcSel();if(s!=='all'&&all.indexOf(+s)>=0)return[+s];return all}
 function qcEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function qcStLabel(st,rec){var p=String(rec||'').split(','),tm=p[1]?(' · '+p[1]):'';
- if(st==='P'||st==='H')return{cls:'ok',tx:qcT('حاضر','Present')+tm};
- if(st==='A'||st==='U')return{cls:'bad',tx:qcT('غائب','Absent')};
+ if(st==='P')return{cls:'ok',tx:qcT('حاضر','Present')+tm};
+ if(st==='A')return{cls:'bad',tx:qcT('غائب','Absent')};
  if(st==='L')return{cls:'inf',tx:qcT('إجازة','Leave')};
  if(st==='S')return{cls:'inf',tx:qcT('مرضي','Sick')};
+ if(st==='H')return{cls:'ok',tx:qcT('عمل في عطلة','Holiday work')+tm};
+ if(st==='U')return{cls:'bad',tx:qcT('بدون أجر','Unpaid')};
  return{cls:'inf',tx:st}}
 function qcRender(force){
  var panel=document.getElementById('xm-qc');if(!panel)return;
@@ -2764,9 +2768,9 @@ function qcTick(){
    if(b.classList.contains('xm-qc-chip')){var k=b.getAttribute('data-k');
     if(k==='all'){qcSetSel('all')}else{qcSetSel(+k);qcSyncClinic(+k)}
     QC_SIG='';qcRender(true);return}
-   if(b.classList.contains('xm-qc-b')){var cn=+b.getAttribute('data-c'),id=+b.getAttribute('data-e');
-    var e=qcEmpList().filter(function(x){return x.id===id})[0],link=qcLink(e,cn);
-    if(e&&link){b.disabled=true;qcMarkSt(cn,e,link,b.getAttribute('data-st')||(b.getAttribute('data-x')?'A':'P'))}return}
+   if(b.classList.contains('xm-qc-b')){var cn=+b.getAttribute('data-c'),id=String(b.getAttribute('data-e'));
+    var e=qcEmpList().filter(function(x){return String(x.id)===id})[0],link=qcLink(e,cn);
+    if(e&&link){if(QC_BUSY||qcIsClosed(cn)){try{qcRender(true)}catch(x){}return}b.disabled=true;qcMarkSt(cn,e,link,b.getAttribute('data-st')||(b.getAttribute('data-x')?'A':'P')).then(function(){try{qcRender(true)}catch(x){}})}return}
   })}
  document.body.classList.add('xm-qc');qcRender(false)}
 function qcCss(){var st=document.createElement('style');st.textContent=
@@ -2781,7 +2785,7 @@ function qcCss(){var st=document.createElement('style');st.textContent=
 '.xm-qc-chip{display:inline-flex;align-items:center;gap:5px}\n'+
 '.xm-qc-chip .gi{width:16px;height:16px;flex:0 0 auto}\n'+
 '.xm-qc-chip.on{background:#31accc;border-color:#31accc;color:#fff}\n'+
-'.xm-qc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:8px;margin-top:8px}\n'+
+'.xm-qc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}\n'+'.xm-qc-c{min-width:0}\n'+'@media(min-width:900px){.xm-qc-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}\n'+
 '.xm-qc-c{border:1px solid #e5eef3;border-radius:13px;padding:7px 9px 8px;background:#fcfeff}\n'+
 '.xm-qc-n{font-weight:700;font-size:13.5px;color:#23414e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n'+
 '.xm-qc-s{font-size:12px;color:#4f6672;margin:1px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n'+
