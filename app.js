@@ -5883,15 +5883,15 @@ setInterval(tick,30000);
     try{
       var a=actName();var hit=false;
       for(var i=0;i<PAGES.length;i++){if(a&&a.indexOf(PAGES[i])>=0){hit=true;break}}
-      if(!hit)return;
-      addTitle(document.querySelector('.lv-inview'),'',true);
       var bars=document.querySelectorAll('.att-datebar');
       for(var j=0;j<bars.length;j++){
         var tx=(bars[j].textContent||'').trim();
         var nm=/\d{4}-\d{2}-\d{2}/.test(tx)?'اليوم':'الشهر';
         addTitle(bars[j],nm,false);
-        try{var bt=bars[j].querySelector(':scope>.xm-blk-h');var fb=bars[j].querySelector('.att-btn');if(bt&&fb&&bt!==fb.nextElementSibling)bars[j].insertBefore(bt,fb.nextElementSibling);var B=bars[j];B.style.setProperty('display','flex','important');B.style.setProperty('align-items','center','important');B.style.setProperty('justify-content','flex-start','important');var AB=B.querySelectorAll('.att-btn');var NB=AB[AB.length-1];if(NB)NB.style.setProperty('margin-inline-start','auto','important');var DD=B.querySelector('.att-date');B.style.setProperty('position','relative','important');if(DD){DD.style.setProperty('position','absolute','important');DD.style.setProperty('left','50%','important');DD.style.setProperty('transform','translateX(-50%)','important');DD.style.setProperty('margin','0','important')}B.style.setProperty('gap','10px','important');if(bt){bt.style.setProperty('grid-column','auto','important');bt.style.setProperty('grid-row','auto','important');bt.style.setProperty('order','0','important');bt.style.setProperty('margin','0','important');bt.style.setProperty('width','auto','important');bt.style.setProperty('font-size','15px','important');bt.style.setProperty('white-space','nowrap','important');bt.style.setProperty('align-self','center','important')}}catch(e){}
+        try{var bt=bars[j].querySelector(':scope>.xm-blk-h');var fb=bars[j].querySelector('.att-btn');if(bt&&fb&&bt!==fb.nextElementSibling)bars[j].insertBefore(bt,fb.nextElementSibling);var B=bars[j];B.style.setProperty('display','flex','important');B.style.setProperty('align-items','center','important');B.style.setProperty('justify-content','flex-start','important');var AB=B.querySelectorAll('.att-btn');var NB=AB[AB.length-1];if(NB)NB.style.setProperty('margin-inline-start','auto','important');var DD=B.querySelector('.att-date');B.style.setProperty('position','relative','important');if(DD){DD.style.setProperty('position','absolute','important');DD.style.setProperty('left','50%','important');DD.style.setProperty('transform','translateX(-50%)','important');DD.style.setProperty('margin','0','important')}B.style.setProperty('gap','10px','important');B.style.setProperty('background','#f4fafc','important');B.style.setProperty('border','1px solid #d7e7ee','important');B.style.setProperty('border-radius','14px','important');B.style.setProperty('padding','6px 10px','important');B.style.setProperty('box-shadow','0 2px 8px rgba(30,86,104,.06)','important');if(bt){bt.style.setProperty('grid-column','auto','important');bt.style.setProperty('grid-row','auto','important');bt.style.setProperty('order','0','important');bt.style.setProperty('margin','0','important');bt.style.setProperty('width','auto','important');bt.style.setProperty('font-size','15px','important');bt.style.setProperty('white-space','nowrap','important');bt.style.setProperty('align-self','center','important')}}catch(e){}
       }
+      if(!hit)return;
+      addTitle(document.querySelector('.lv-inview'),'',true);
       addTitle(document.getElementById('fin-hub'),'السلف والمالية',false);
       var pr=document.getElementById('xm-perf');
       if(pr){pr.setAttribute('data-xmblk',(a.indexOf('Performance')>=0)?'Performance & criteria':'الأداء والمعايير')}
@@ -6043,6 +6043,44 @@ setInterval(tick,30000);
   setInterval(inject,2500);setTimeout(inject,1500);
 })();
 
+/* ---------------- v9-0-01h5: two-column "add financial item" screen (additions right, deductions left) ----------------
+   Additive CSS only. Desktop shows the two columns side by side; below 760px they stack with a clear coloured header. */
+(function(){try{
+  if(document.getElementById('xm-fin-css'))return;
+  var st=document.createElement('style');st.id='xm-fin-css';
+  st.textContent=
+    '.fin-split{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}'+
+    '@media(min-width:760px){.fin-split{grid-template-columns:1fr 1fr;gap:14px}}'+
+    '.fin-col{background:#fff;border:1px solid #d7e7ee;border-radius:16px;padding:10px 12px 12px;box-shadow:0 2px 10px rgba(30,86,104,.05)}'+
+    '.fin-col.add{border-top:3px solid #0f9d8a}'+
+    '.fin-col.ded{border-top:3px solid #c0392b}'+
+    '.fin-col-hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:2px 0 10px}'+
+    '.fin-col-hd b{font-size:14.5px}'+
+    '.fin-col.add .fin-col-hd b{color:#0b6b5c}'+
+    '.fin-col.ded .fin-col-hd b{color:#9b2c2c}'+
+    '.fin-col-hd small{font-size:11.5px;color:#5b7480}'+
+    '.fin-lbl{font-size:11.5px;font-weight:700;color:#5b7480;margin:12px 0 6px}'+
+    '.fin-pick{margin-top:6px}'+
+    '.fin-ck{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:5px 2px}'+
+    '.fin-ck input{width:16px;height:16px;accent-color:#31accc}';
+  (document.head||document.documentElement).appendChild(st);
+}catch(e){}})();
+
+/* ---------------- v9-0-01h5: one unified hover rule for every interactive element ----------------
+   Additive only: sits inside @media (hover:hover) so touch devices never see it. Cards keep their
+   own existing hover (translateY(-3px) scale(1.02)); this covers everything else - buttons, chips,
+   tabs, nav icons, list rows - and any new button inherits it automatically. Never remove. */
+(function(){try{
+  if(document.getElementById('xm-hover-css'))return;
+  var st=document.createElement('style');st.id='xm-hover-css';
+  st.textContent='@media (hover:hover){'+
+    ':is(button:not(:disabled),[role=button],a[href],summary,.att-chip,.att-btn,.att-seg,.btt,.task-row,#xm-back,.xs-l button,.xt-bell,.mp-langbtn,.att-actions button,.att-hd button):not(.set-card):not(.fin-card):not(.gc-card):not(.att-card):not(.xt-card):not(.gt-card):not(.xt-kpi):hover{'+
+      'box-shadow:0 6px 14px rgba(30,86,104,.16);transform:translateY(-2px);border-color:#bfe6f0}'+
+    ':is(.att-row,.att-kv,tr):hover{background:#f6fbfd;box-shadow:inset 0 0 0 1px #e3f2f7}'+
+  '}';
+  (document.head||document.documentElement).appendChild(st);
+}catch(e){}})();
+
 /* ---------------- v9-0-02: each home icon opens its own full page, with a back control ----------------
    Additive only: the existing tabs keep working exactly as before; this just hides the icon grid while a
    section page is open and puts a «رجوع» control at the top-left that returns to the home page. */
@@ -6078,7 +6116,7 @@ setInterval(tick,30000);
   function sync(){var a=activeName();if(a===LAST)return;LAST=a;
     var on=!!a&&a.indexOf(HOME)<0;style();
     try{document.documentElement.classList.toggle('att-page',on)}catch(e){}
-    if(on){var b=button();try{b.style.setProperty('grid-column','1 / -1','important');b.style.setProperty('justify-self','end','important')}catch(e){}try{var host=document.querySelector('#root>.att-card')||document.querySelector('#root');if(host){var ref=null,k=host.children;for(var ci=0;ci<k.length;ci++){var ch=k[ci];if(ch===b)break;var hh=ch.getBoundingClientRect().height;var isTop=(ch.classList.contains('att-banner')||ch.classList.contains('xm-blk-h')||(hh>0&&hh<140&&!ch.querySelector('button,input,select,textarea')&&ch.tagName!=='SECTION'&&!ch.classList.contains('att-sec')));if(isTop)ref=ch;else break}if(ref){if(ref.nextElementSibling!==b)host.insertBefore(b,ref.nextElementSibling)}else{var bn=document.querySelector('.att-banner');if(bn&&bn.parentNode){if(bn.nextElementSibling!==b)bn.parentNode.insertBefore(b,bn.nextElementSibling)}else if(b.parentNode!==host)host.insertBefore(b,host.firstChild)}}}catch(e){}}}
+    if(on){var b=button();try{b.style.setProperty('grid-column','1 / -1','important');b.style.setProperty('justify-self','end','important')}catch(e){}try{var host=document.querySelector('#root>.att-card')||document.querySelector('#root');if(host){var ref=null,k=host.children;for(var ci=0;ci<k.length;ci++){var ch=k[ci];if(ch===b)break;var hh=ch.getBoundingClientRect().height;var isTop=(ch.classList.contains('att-banner')||ch.classList.contains('xm-blk-h')||(hh<2&&ch.tagName!=='SECTION'&&!ch.querySelector('button,input,select,textarea')));if(isTop)ref=ch;else break}if(ref){if(ref.nextElementSibling!==b)host.insertBefore(b,ref.nextElementSibling)}else{var bn=document.querySelector('.att-banner');if(bn&&bn.parentNode){if(bn.nextElementSibling!==b)bn.parentNode.insertBefore(b,bn.nextElementSibling)}else if(b.parentNode!==host)host.insertBefore(b,host.firstChild)}}}catch(e){}}}
   var t=null;function q(){if(t)return;t=setTimeout(function(){t=null;sync()},60)}
   try{new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
   document.addEventListener('click',q,true);
