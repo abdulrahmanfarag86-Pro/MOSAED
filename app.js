@@ -2545,7 +2545,7 @@ function mCss(){if(document.getElementById('xm-css'))return;var s=document.creat
  "@keyframes xmw{0%{transform:rotate(0) scale(1)}20%{transform:rotate(-4deg) scale(1.05)}45%{transform:rotate(3deg) scale(1.04)}70%{transform:rotate(-2deg) scale(1.02)}100%{transform:rotate(0) scale(1)}}@keyframes xmp{0%{transform:scale(1)}40%{transform:scale(1.06)}70%{transform:scale(.985)}100%{transform:scale(1)}}"+
  ".xt-kpi,.xt-card,.gt-card,.att-card,.att-stat>div,.xt-rq,.att-seg,.att-btn,.xt-chips button,.xt-tabs button,.xs-l button,.xt-bell,.mp-langbtn{transition:transform .32s cubic-bezier(.34,1.56,.64,1),box-shadow .22s ease,border-color .2s ease,filter .2s ease}"+
  ".xt-kpi:active,.att-stat>div.xm-go:active,.att-seg:active,.att-btn:active,.xt-chips button:active,.xt-tabs button:active,.xs-l button:active,.xt-bell:active{transition-duration:.09s}"+
- "@media (hover:hover){.xt-kpi:hover,.att-stat>div.xm-go:hover{box-shadow:0 10px 24px rgba(30,86,104,.2)!important;border-color:#31accc}.xt-card:hover,.gt-card:hover,.xt-rq:hover,.att-card:hover,.fin-card:hover,.gc-card:hover.att-seg:hover,.att-btn:hover,.xt-chips button:hover,.xt-tabs button:hover,.xs-l button:hover,.xt-bell:hover,.mp-langbtn:hover{filter:brightness(1.05)}}"+
+ "@media (hover:hover){.xt-kpi:hover,.att-stat>div.xm-go:hover{box-shadow:0 10px 24px rgba(30,86,104,.2)!important;border-color:#31accc}.xt-card:hover,.gt-card:hover,.xt-rq:hover,.att-card:hover,.fin-card:hover,.gc-card:hover{box-shadow:0 8px 20px rgba(30,86,104,.15)}.att-seg:hover,.att-btn:hover,.xt-chips button:hover,.xt-tabs button:hover,.xs-l button:hover,.xt-bell:hover,.mp-langbtn:hover{filter:brightness(1.05)}}"+
  ".xt-kpi:active,.att-stat>div.xm-go:active{box-shadow:0 2px 6px rgba(30,86,104,.12)!important;filter:brightness(.93)}.att-seg:active,.att-btn:active,.xt-chips button:active,.xt-tabs button:active,.xs-l button:active,.xt-bell:active,.mp-langbtn:active{filter:brightness(.9)}.xt-card:active,.gt-card:active,.att-card:active,.xt-rq:active,.fin-card:active,.gc-card:active{filter:brightness(.94)}"+
  ""+
  "@media (prefers-reduced-motion:reduce){.xt-kpi span,.att-seg .gi,.att-seg svg,.att-btn svg,.xs-l button svg,.xt-tabs button svg,.xt-card button svg,.xt-bell svg{animation:none!important}.xt-kpi,.xt-card,.gt-card,.att-card,.att-stat>div,.xt-rq,.att-seg,.att-btn,.xt-chips button,.xt-tabs button,.xs-l button,.xt-bell,.mp-langbtn{transition:none!important;transform:none!important}.xt-card :is(svg,.gi),.gt-card :is(svg,.gi),.att-card :is(svg,.gi),.xt-rq :is(svg,.gi),.fin-card :is(svg,.gi),.gc-card :is(svg,.gi),.gt-c :is(svg,.gi),.att-stat>div :is(svg,.gi){transition:none!important;transform:none!important}}"+
@@ -2564,7 +2564,7 @@ function mCss(){if(document.getElementById('xm-css'))return;var s=document.creat
  ":is(button:not(:disabled),[role=button]):active :is(svg,.gi){transform:scale(.76);transition-duration:.08s}"+ ".att-seg:not(:disabled):active .gi,.att-btn:not(:disabled):active .gi{transform:scale(.76);transition-duration:.08s}"+
 
  ".xt-card :is(svg,.gi),.gt-card :is(svg,.gi),.att-card :is(svg,.gi),.xt-rq :is(svg,.gi),.fin-card :is(svg,.gi),.gc-card :is(svg,.gi),.gt-c :is(svg,.gi),.att-stat>div :is(svg,.gi){transition:transform .22s cubic-bezier(.34,1.6,.5,1)}"+
- "@media (hover:hover){.xt-card:hover :is(svg,.gi),.gt-card:hover :is(svg,.gi),.att-card:hover :is(svg,.gi),.xt-rq:hover :is(svg,.gi),.fin-card:hover :is(svg,.gi),.gc-card:hover :is(svg,.gi),.gt-c:hover :is(svg,.gi),.att-stat>div:hover :is(svg,.gi){transform:scale(1.24) rotate(-8deg)}}"+
+ "@media (hover:hover){.xt-card:hover,.gt-card:hover,.att-card:hover,.xt-rq:hover,.fin-card:hover,.gc-card:hover,.set-card:hover,.xt-kpi:hover,.att-stat>div.xm-go:hover,.gt-c:hover{transform:translateY(-3px) scale(1.02)}}"+  "@media (hover:hover){.xt-card:hover :is(svg,.gi),.gt-card:hover :is(svg,.gi),.att-card:hover :is(svg,.gi),.xt-rq:hover :is(svg,.gi),.fin-card:hover :is(svg,.gi),.gc-card:hover :is(svg,.gi),.gt-c:hover :is(svg,.gi),.att-stat>div:hover :is(svg,.gi){transform:scale(1.24) rotate(-8deg)}}"+
  ".xt-card:active :is(svg,.gi),.gt-card:active :is(svg,.gi),.att-card:active :is(svg,.gi),.xt-rq:active :is(svg,.gi),.fin-card:active :is(svg,.gi),.gc-card:active :is(svg,.gi),.gt-c:active :is(svg,.gi),.att-stat>div:active :is(svg,.gi){transform:scale(.78);transition-duration:.08s}"+
  "@media (prefers-reduced-motion:reduce){:is(button:not(:disabled),[role=button]) :is(svg,.gi){transition:none!important;transform:none!important}}"+
  "@media (hover:hover){.xm-ring .xt-bell:hover svg{animation:none!important;transform:scale(1.28) rotate(-10deg)}}"+
@@ -5890,7 +5890,7 @@ setInterval(tick,30000);
         var tx=(bars[j].textContent||'').trim();
         var nm=/\d{4}-\d{2}-\d{2}/.test(tx)?'اليوم':'الشهر';
         addTitle(bars[j],nm,false);
-        try{var bt=bars[j].querySelector(':scope>.xm-blk-h');var fb=bars[j].querySelector('.att-btn');if(bt&&fb&&bt!==fb.nextElementSibling)bars[j].insertBefore(bt,fb.nextElementSibling);var B=bars[j];B.style.setProperty('display','flex','important');B.style.setProperty('align-items','center','important');B.style.setProperty('justify-content','center','important');B.style.setProperty('gap','10px','important');if(bt){bt.style.setProperty('grid-column','auto','important');bt.style.setProperty('grid-row','auto','important');bt.style.setProperty('order','0','important');bt.style.setProperty('margin','0','important');bt.style.setProperty('width','auto','important');bt.style.setProperty('font-size','15px','important');bt.style.setProperty('white-space','nowrap','important');bt.style.setProperty('align-self','center','important')}}catch(e){}
+        try{var bt=bars[j].querySelector(':scope>.xm-blk-h');var fb=bars[j].querySelector('.att-btn');if(bt&&fb&&bt!==fb.nextElementSibling)bars[j].insertBefore(bt,fb.nextElementSibling);var B=bars[j];B.style.setProperty('display','flex','important');B.style.setProperty('align-items','center','important');B.style.setProperty('justify-content','flex-start','important');var AB=B.querySelectorAll('.att-btn');var NB=AB[AB.length-1];if(NB)NB.style.setProperty('margin-inline-start','auto','important');var DD=B.querySelector('.att-date');B.style.setProperty('position','relative','important');if(DD){DD.style.setProperty('position','absolute','important');DD.style.setProperty('left','50%','important');DD.style.setProperty('transform','translateX(-50%)','important');DD.style.setProperty('margin','0','important')}B.style.setProperty('gap','10px','important');if(bt){bt.style.setProperty('grid-column','auto','important');bt.style.setProperty('grid-row','auto','important');bt.style.setProperty('order','0','important');bt.style.setProperty('margin','0','important');bt.style.setProperty('width','auto','important');bt.style.setProperty('font-size','15px','important');bt.style.setProperty('white-space','nowrap','important');bt.style.setProperty('align-self','center','important')}}catch(e){}
       }
       addTitle(document.getElementById('fin-hub'),'السلف والمالية',false);
       var pr=document.getElementById('xm-perf');
@@ -6058,9 +6058,10 @@ setInterval(tick,30000);
   function style(){if(document.getElementById('xm-page-css'))return;
     var st=document.createElement('style');st.id='xm-page-css';
     st.textContent='html.att-page .att-tabs8:not(.att-subtabs):not(.att-office){display:none!important}'+
-      '#xm-back{display:none;position:fixed;top:10px;left:10px;z-index:99990;align-items:center;gap:6px;'+
-      'background:#fff;border:1px solid #cfe4ee;border-radius:12px;box-shadow:0 3px 10px rgba(30,86,104,.14);'+
-      'padding:7px 12px;font:700 13px/1 inherit;color:#1b4a5c;cursor:pointer}'+
+      '#xm-back{display:none;align-items:center;gap:7px;margin:6px 12px 12px;padding:9px 14px;'+
+      'background:#31accc;color:#fff;border:0;border-radius:12px;box-shadow:0 3px 10px rgba(30,86,104,.22);'+
+      'font:700 13.5px/1 inherit;cursor:pointer;margin-inline-start:auto;width:auto;max-width:max-content}'+
+      '#xm-back svg{stroke:#fff}'+
       'html.att-page #xm-back{display:inline-flex}'+
       'html.att-page #xm-back:active{transform:translateY(1px)}';
     (document.head||document.documentElement).appendChild(st)}
@@ -6077,7 +6078,7 @@ setInterval(tick,30000);
   function sync(){var a=activeName();if(a===LAST)return;LAST=a;
     var on=!!a&&a.indexOf(HOME)<0;style();
     try{document.documentElement.classList.toggle('att-page',on)}catch(e){}
-    if(on){var b=button();if(!b.parentNode)try{document.body.appendChild(b)}catch(e){}}}
+    if(on){var b=button();try{b.style.setProperty('grid-column','1 / -1','important');b.style.setProperty('justify-self','end','important')}catch(e){}try{var host=document.querySelector('#root>.att-card')||document.querySelector('#root');if(host){var ref=null,k=host.children;for(var ci=0;ci<k.length;ci++){var ch=k[ci];if(ch===b)break;var hh=ch.getBoundingClientRect().height;var isTop=(ch.classList.contains('att-banner')||ch.classList.contains('xm-blk-h')||(hh>0&&hh<140&&!ch.querySelector('button,input,select,textarea')&&ch.tagName!=='SECTION'&&!ch.classList.contains('att-sec')));if(isTop)ref=ch;else break}if(ref){if(ref.nextElementSibling!==b)host.insertBefore(b,ref.nextElementSibling)}else{var bn=document.querySelector('.att-banner');if(bn&&bn.parentNode){if(bn.nextElementSibling!==b)bn.parentNode.insertBefore(b,bn.nextElementSibling)}else if(b.parentNode!==host)host.insertBefore(b,host.firstChild)}}}catch(e){}}}
   var t=null;function q(){if(t)return;t=setTimeout(function(){t=null;sync()},60)}
   try{new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
   document.addEventListener('click',q,true);
