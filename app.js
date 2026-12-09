@@ -6170,8 +6170,10 @@ setInterval(tick,30000);
 (function(){
   var BASE=':is(button:not(:disabled),[role=button],a[href],summary,.att-seg,.att-btn,.att-chip,.att-trow,.att-sumbar,.att-datebar button,.att-tabs8 button,.xt-chips button,.xt-tabs button,.btt,.task-row,.xt-kpi,.att-card,.gt-card,.xt-card,.fin-card,.gc-card,.set-card,.gt-c,.xs-l button,.xt-bell,.mp-langbtn)';
   var SEL=':is(#root,html) '+BASE;
+  var PRESS=':is(#root,html) :is(button:not(:disabled),[role=button],a[href],summary,.att-seg,.att-btn,.att-chip,.att-datebar button,.att-tabs8 button,.xt-chips button,.xt-tabs button,.xs-l button,.xt-bell,.mp-langbtn,.btt)';
   var CSS='@media (hover:hover){'+SEL+':hover{transform:none!important;translate:none!important;box-shadow:0 6px 14px rgba(30,86,104,.16)!important;border-color:#bfe6f0!important;filter:brightness(1.03)}}'+
-   SEL+':active{transform:translateY(1px)!important;translate:none!important;filter:brightness(.97)}'+
+   PRESS+':active{transform:translateY(1px)!important;translate:none!important;filter:brightness(.97)}'+
+   ':is(#root,html) :is(.att-card,.gt-card,.xt-card,.fin-card,.gc-card,.set-card,.gt-c,.xt-kpi,.att-trow,.task-row,.att-sumbar):active{transform:none!important;translate:none!important;filter:brightness(.99)!important}'+
    '#xm-back{box-shadow:0 4px 12px rgba(28,127,150,.35)}'+
    '#xm-back:hover{transform:none!important;box-shadow:0 6px 14px rgba(30,86,104,.16)!important;filter:brightness(1.03)}'+
    '#xm-back:active{transform:translateY(1px)!important;background:#187488;filter:brightness(.97)}'+
