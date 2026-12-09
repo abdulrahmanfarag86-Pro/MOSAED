@@ -424,7 +424,7 @@ html.lang-en #mp-psheet,html.lang-en .chk-b,html.lang-en .chk-sec{direction:ltr;
 .my-file{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed #cfe3ea}.my-th{width:48px;height:48px;border-radius:10px;object-fit:cover;background:#e8f6fa;flex:none}.my-th-ic{display:flex;align-items:center;justify-content:center;color:#31accc}.my-fn{display:flex;flex-direction:column;flex:1;min-width:100px;word-break:break-all}.my-fn small{font-size:12px;opacity:.7}
 fieldset.my-ro{border:0;padding:0;margin:0;min-width:0}
 
-.att-h.att-h-c{color:#fff;padding:10px 14px;border-radius:12px;display:flex;align-items:center;gap:10px;font-size:18px;margin:4px 0 10px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.att-h.att-h-c{color:#fff;padding:11px 16px;border-radius:12px;display:flex;align-items:center;gap:10px;font-size:18px;margin:4px 0 10px;box-shadow:0 1px 3px rgba(0,0,0,.15);box-sizing:border-box;max-width:100%;min-width:0;overflow-wrap:anywhere;line-height:1.45;padding-inline-end:18px}
 .att-h.att-h-c .gi{width:22px;height:22px;color:#fff}
 .law-card{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:14px;margin:10px 0}
 .law-t{display:flex;align-items:center;gap:8px;color:#31accc;font-size:16px}.law-t .gi{width:22px;height:22px}
@@ -462,7 +462,7 @@ fieldset.my-ro{border:0;padding:0;margin:0;min-width:0}
 /* v8-5-99: every block on every page = its own card, title visible above it */
 #root section.att-sec:not(.att-sec *){background:#fff;border:1px solid #dbe9ef;border-radius:14px;padding:12px 14px;margin:0 0 12px;box-shadow:0 1px 3px rgba(16,58,74,.06)}
 #root .att-card section.att-sec:not(.att-sec *){box-shadow:none}
-#root section.att-sec:not(.att-sec *)>h3.att-h{display:flex!important;align-items:center;gap:8px;margin:0 0 10px!important;padding:0!important;font-size:15.5px;font-weight:700;color:#2b4350;text-align:right;line-height:1.5;justify-content:flex-start;white-space:normal}
+#root section.att-sec:not(.att-sec *)>h3.att-h:not(.att-h-c){display:flex!important;align-items:center;gap:8px;margin:0 0 10px!important;padding:0!important;font-size:15.5px;font-weight:700;color:#2b4350;text-align:right;line-height:1.5;justify-content:flex-start;white-space:normal}
 #root section.att-sec:not(.att-sec *)>h3.att-h .gi{width:19px;height:19px;flex:0 0 auto;margin-inline-end:4px;color:#31accc}
 /* v8-5-99: value inputs centered only while they hold a value (class-driven) */
 #root input.xm-num{text-align:center!important}
@@ -503,6 +503,10 @@ fieldset.my-ro{border:0;padding:0;margin:0;min-width:0}
 #root .att-datebar:not(.att-pdf *)>button.att-btn:nth-of-type(2){grid-column:3!important}
 #root .att-datebar:not(.att-pdf *)>.att-date{grid-row:2!important;grid-column:2!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important}
 body.pg-open #root .att-datebar{display:none!important}
+/* v9-0-01b: offline = thin bar under the header (in flow, covers nothing); gate only when there is no local data */
+#mp-offbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#fff6e3;border-bottom:1px solid #fdbb5a;color:#7a5410;font:600 12.5px Alexandria,Tahoma,sans-serif;direction:rtl;text-align:right;line-height:1.5}
+#mp-offbar .mp-ob-t{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+#mp-offbar .mp-ob-r{flex:none;min-height:32px;padding:0 12px;border-radius:9px;border:1px solid #f0d59a;background:#fff;color:#7a5410;font:700 12px Alexandria,Tahoma,sans-serif;cursor:pointer}
 /* v9-0-00: old branch filter back on the attendance column (desktop only) */
 #xm-bf{display:none}
 #xm-bf .xm-bf-c{border:1.5px solid #cfe3ec;background:#f6fbfd;color:#17505f;border-radius:999px;padding:6px 14px;font:600 12.5px Alexandria,sans-serif;min-height:34px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none;-webkit-user-select:none}
