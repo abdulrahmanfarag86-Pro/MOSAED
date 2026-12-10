@@ -307,6 +307,7 @@ function PFNOTESET(empId,day,txt){var o=PFROWS(),ix=-1;
  for(var i=0;i<o.list.length;i++){var r=o.list[i];if(r&&r.emp===empId&&r.date===day){ix=i;break}}
  if(ix>=0){o.list[ix].note=txt||''}else if((txt||'').trim()){o.list.push({id:'pe_'+empId+'_'+day,emp:empId,date:day,miss:[],at:PFNOW(),by:PFWHO(),note:txt})}
  PFWR('attapp:perfd.v1',o)}
+function PFSAVEDBOOL07(row,cid,legacy){if(row&&row.scores&&typeof row.scores==='object')return typeof row.scores[cid]==='boolean'?row.scores[cid]:null;if(!legacy)return null;return !(row&&Array.isArray(row.miss)&&row.miss.some(function(x){return x&&x.id===cid}));}
 function PFDAYS(){var o=PFRD('attapp:perfdays.v1',{days:{}});if(!o.days)o.days={};return o}
 /* a criterion counts on a date inside its own effective window */
 function PFON(c,d){var s=c.startAt?String(c.startAt).slice(0,10):'';var e=c.endedAt?String(c.endedAt).slice(0,10):'';
@@ -372,14 +373,15 @@ function PFWRITE06(p,fac,no,emp,scores,note,monthly){
  return PFPUT06(k,Object.assign({},o,{rows:rows}));
 }
 function PFDATEROW06(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)}
-function PFSCORE06(){
- var q=Nt(),h=El.createElement,L=q.tr,initial=PFTODAY(),sd=El.useState(initial),day=sd[0],ym=day.slice(0,7),sm=El.useState('daily'),monthly=sm[0]==='monthly',sf=El.useState(''),so=El.useState({}),sn=El.useState(''),sb=El.useState(0),sl=El.useState(false);
- var can=PFEDIT(),allow=window.__attClinics&&window.__attClinics(),facilities=(q.cfg.clinics||[]).map(function(c,i){return {c:c,no:i+1,key:PFFAC06(c)}}).filter(function(x){return x.c&&(!allow||allow.indexOf(x.no)>=0)});
+function PFSCORE06(p){p=p||{};
+ var q=Nt(),h=El.createElement,L=q.tr,initial=PFTODAY(),sd=El.useState(initial),day=p.pageDay||sd[0],ym=day.slice(0,7),sm=El.useState(p.monthlyOnly?'monthly':'daily'),monthly=!p.pageDay&&sm[0]==='monthly',sf=El.useState(''),so=El.useState({}),sn=El.useState(''),sb=El.useState(0),sl=El.useState(false);
+ El.useEffect(function(){sn[1]('')},[day]);
+ var can=PFEDIT()&&(!p.pageDay||day<=initial),allow=window.__attClinics&&window.__attClinics(),facilities=(q.cfg.clinics||[]).map(function(c,i){return {c:c,no:i+1,key:PFFAC06(c)}}).filter(function(x){return x.c&&(!allow||allow.indexOf(x.no)>=0)});
  var f=facilities.filter(function(x){return x.key===sf[0]})[0]||facilities[0],period=monthly?ym:day,k=monthly?PFMONTHKEY06:PFDAYKEY06;
  function btn(text,click,key){return h('button',{key:key,type:'button',className:'pf-btn',onClick:click},text)}
- var head=h('div',{key:'h',className:'pf06-box'},[h('div',{key:'m',className:'pf06-fields'},[btn(L('الأداء اليومي','Daily performance'),function(){sm[1]('daily');sn[1]('')},'d'),btn(L('الأداء الشهري','Monthly performance'),function(){sm[1]('monthly');sn[1]('')},'m')]),h('div',{key:'f',className:'pf06-fields'},[
+ var head=h('div',{key:'h',className:'pf06-box'},[(p.pageDay||p.monthlyOnly)?null:h('div',{key:'m',className:'pf06-fields'},[btn(L('الأداء اليومي','Daily performance'),function(){sm[1]('daily');sn[1]('')},'d'),btn(L('الأداء الشهري','Monthly performance'),function(){sm[1]('monthly');sn[1]('')},'m')]),h('div',{key:'f',className:'pf06-fields'},[
  h('label',{className:'pf06-control',key:'f'},[h('span',{key:'l'},L('المنشأة','Facility')),h('select',{key:'s',value:f?f.key:'',onChange:function(e){sf[1](e.target.value);sn[1]('')}},facilities.map(function(x){return h('option',{key:x.key,value:x.key},x.c.name)}))]),
- h('label',{className:'pf06-control',key:'d'},[h('span',{key:'l'},monthly?L('شهر التقييم','Scoring month'):L('يوم التقييم','Scoring day')),h('input',{key:'i',className:'pf-in',type:monthly?'month':'date',value:period,max:monthly?initial.slice(0,7):initial,onChange:function(e){var d=e.target.value;if(monthly&&/^\d{4}-\d{2}$/.test(d))d+='-01';if(PFDATEROW06(d)&&d<=initial)sd[1](d);sn[1]('')}})])])]);
+ p.pageDay?null:h('label',{className:'pf06-control',key:'d'},[h('span',{key:'l'},monthly?L('شهر التقييم','Scoring month'):L('يوم التقييم','Scoring day')),h('input',{key:'i',className:'pf-in',type:monthly?'month':'date',value:period,max:monthly?initial.slice(0,7):initial,onChange:function(e){var d=e.target.value;if(monthly&&/^\d{4}-\d{2}$/.test(d))d+='-01';if(PFDATEROW06(d)&&d<=initial)sd[1](d);sn[1]('')}})])])]);
  if(!f)return h('div',{id:'xm-perfd'},[head,L('مفيش منشآت متاحة.','No facilities available.')]);
  if(!PFACTIVE06(ym)&&!monthly)return h('div',{id:'pf06-previous'},[head,h(PERFEV,{key:day,initialDay:day,previousOnly:true})]);
  if(!PFACTIVE06(ym))return h('div',{id:'xm-perfd'},[head,L('الأداء الشهري مش متاح قبل تفعيل قاعدة أداء للفترة دي.','Monthly scoring is not available before a performance rule takes effect for this period.')]);
@@ -395,7 +397,7 @@ function PFSCORE06(){
  var items=list.map(function(e){
   var id=PFENTRY06(period,f.key,e.id),saved=PFREC06(k,period,f.key,e.id),d=so[0][id]||{},choices=d.scores||(saved&&saved.scores)||{},note=d.note==null?(saved&&saved.note)||'':d.note;
   function set(x){so[1](function(prev){var out=Object.assign({},prev);out[id]=Object.assign({},out[id]||{},x);return out})}
-  return h('div',{className:'pf-row pf-team',key:id},[h('strong',{key:'n'},e.name),h('span',{key:'s',className:'pf-sv'+(saved?'':' off')},saved?L('مسجّل','Saved'):L('مش مسجّل','Not saved')),h('div',{key:'c',className:monthly?'pf06-fields':'pf-chips'},crit.map(function(c){if(!monthly)return h('button',{key:c.id,type:'button',disabled:closed||!can,className:'pf-chip'+(choices[c.id]===true?' on':''),'aria-pressed':choices[c.id]===true,onClick:function(){var m=Object.assign({},choices);m[c.id]=m[c.id]!==true;set({scores:m})}},c.name+' ('+PFP(c)+'%)');return h('label',{className:'pf06-control',key:c.id},[h('span',{key:'n'},c.name+' ('+PFP(c)+'%)'),h('select',{key:'s',disabled:closed||!can,value:choices[c.id]===true?'yes':choices[c.id]===false?'no':'',onChange:function(ev){var v=ev.target.value,m=Object.assign({},choices);if(v==='')delete m[c.id];else m[c.id]=v==='yes';set({scores:m})}},[h('option',{key:'u',value:''},L('لسه ما اتقيّمش','Not scored')),h('option',{key:'y',value:'yes'},L('اتحقق','Achieved')),h('option',{key:'n',value:'no'},L('ما اتحققش','Not achieved'))])])})),h('textarea',{key:'d',className:'pf-note-in',disabled:closed||!can,value:note,placeholder:L('ملاحظة','Note'),onChange:function(ev){set({note:ev.target.value})}}),!closed&&can&&crit.length?h('div',{className:'pf-btns',key:'buttons'},[!monthly?btn(L('تعليم الكل','Tick all'),function(){var a={};crit.forEach(function(c){a[c.id]=true});set({scores:a})},'all'):null,btn(L('حفظ','Save'),function(){save(e,choices,note,saved)},'save')]):null]);
+  return h('div',{className:'pf-row pf-team',key:id},[h('strong',{key:'n'},e.name),h('span',{key:'s',className:'pf-sv'+(saved?'':' off')},saved?L('مسجّل','Saved'):L('مش مسجّل','Not saved')),saved&&saved.at?h('div',{key:'stamp',className:'pf-hist'},[L('آخر تعديل: ','Last edit: '),h('bdi',{key:'at',dir:'ltr'},saved.at),saved.by?' · '+saved.by:'']):null,h('div',{key:'c',className:monthly?'pf06-fields':'pf-chips'},crit.map(function(c){if(!monthly)return h('button',{key:c.id,type:'button',disabled:closed||!can,className:'pf-chip'+(choices[c.id]===true?' on':''),'aria-pressed':choices[c.id]===true,onClick:function(){var m=Object.assign({},choices);m[c.id]=m[c.id]!==true;set({scores:m})}},c.name+' ('+PFP(c)+'%)');return h('label',{className:'pf06-control',key:c.id},[h('span',{key:'n'},c.name+' ('+PFP(c)+'%)'),h('select',{key:'s',disabled:closed||!can,value:choices[c.id]===true?'yes':choices[c.id]===false?'no':'',onChange:function(ev){var v=ev.target.value,m=Object.assign({},choices);if(v==='')delete m[c.id];else m[c.id]=v==='yes';set({scores:m})}},[h('option',{key:'u',value:''},L('لسه ما اتقيّمش','Not scored')),h('option',{key:'y',value:'yes'},L('اتحقق','Achieved')),h('option',{key:'n',value:'no'},L('ما اتحققش','Not achieved'))])])})),h('textarea',{key:'d',className:'pf-note-in',disabled:closed||!can,value:note,placeholder:L('ملاحظة','Note'),onChange:function(ev){set({note:ev.target.value})}}),!closed&&can&&crit.length?h('div',{className:'pf-btns',key:'buttons'},[!monthly?btn(L('تعليم الكل','Tick all'),function(){var a={};crit.forEach(function(c){a[c.id]=true});set({scores:a})},'all'):null,btn(L('حفظ','Save'),function(){save(e,choices,note,saved)},'save')]):null]);
  });
  var history=oldRows.length||Object.keys(oldDays).some(function(x){return x.slice(0,7)===ym});
  return h('div',{id:'xm-perfd'},[head,closed?h('p',{className:'pf-tag',key:'cls'},L('مقفول','Closed')):null,!crit.length?h('p',{key:'z'},L('مفيش محاور بالنظام ده في الفترة دي.','No criteria use this mode in this period.')):null,!monthly&&all.some(function(c){return PFCHOICES06(c.id,f.key,ym).mode==='monthly'})?h('p',{key:'m'},L('المحاور الشهرية بتتقيّم من «الأداء الشهري».','Monthly criteria are scored under Monthly performance.')):null,crit.length?items:null,h('p',{key:'s',role:'status'},sn[0]),history?h('div',{className:'pf06-box',key:'hist'},[btn(L('السجل اليومي قبل فصل المنشآت','Daily history before facility separation'),function(){sl[1](!sl[0])},'o'),sl[0]?h('div',{key:'h'},[h('p',{key:'n'},L('للقراءة فقط. النتائج القديمة من غير منشأة مثبتة مش داخلة في حساب المنشأة. المحور الشهري مش بياخد نتيجته من هنا.','Read only. Legacy results without a recorded facility do not count toward a facility result. Monthly criteria are not scored from this history.'))].concat(oldRows.map(function(r,i){var e=(q.emps.list||[]).find(function(x){return x.id===r.emp});return h('div',{key:i},r.date+' · '+(e?e.name:r.emp)+' · '+(Array.isArray(r.miss)?r.miss:[]).map(function(x){return x&&(x.name||x.id)}).filter(Boolean).join('، '))}))):null]):null]);
@@ -422,7 +424,7 @@ function PFLIVE06(emp,ym,no,cfg){
   else{
    nd++;
    Object.keys(map).forEach(function(d){if(!PFON(c,d))return;var v=map[d][c.id];if(v===true||v===false){seen++;if(v)hits++;dc[d]=1}});
-   Object.keys(oldBy).forEach(function(d){if(map[d]||!PFON(c,d))return;var row=oldBy[d],marker=oldDays[d];if((!row.miss||!row.miss.length)&&!(marker&&marker.fac===f&&Array.isArray(marker.emp)&&marker.emp.indexOf(emp)>=0))return;seen++;if(!row.miss.some(function(x){return x&&x.id===c.id}))hits++;dc[d]=1});
+   Object.keys(oldBy).forEach(function(d){if(map[d]||!PFON(c,d))return;var row=oldBy[d],marker=oldDays[d];if((!row.miss||!row.miss.length)&&!(marker&&marker.fac===f&&Array.isArray(marker.emp)&&marker.emp.indexOf(emp)>=0))return;seen++;if(PFSAVEDBOOL07(row,c.id,true)===true)hits++;dc[d]=1});
   }
   var r=seen?hits/seen:null,pay=r!==null&&c.pay!=null?r*(+c.pay||0):null;
   if(isM){wm+=w;if(r!==null)sm+=r*w;if(pay!=null){hasM=true;mp+=pay}}
@@ -492,11 +494,11 @@ function PFCALC(empId,ym){
   var row=byDate[d],miss={};
   if(row&&row.miss)row.miss.forEach(function(m){if(m&&m.id!=null)miss[m.id]=1});
   crit.forEach(function(c){
-   if(!PFON(c,d))return;
+   if(!PFON(c,d))return;var achieved=PFSAVEDBOOL07(row,c.id,true);if(achieved===null)return;
    var mx=PFW(c);poss+=mx;
    per[c.id]=per[c.id]||{s:0,m:0,name:c.name,pay:c.pay,id:c.id};
    per[c.id].m+=mx;
-   if(!miss[c.id]){ach+=mx;per[c.id].s+=mx}
+   if(achieved){ach+=mx;per[c.id].s+=mx}
   });
  });
  var payRaw=0,hasPay=false;
@@ -532,7 +534,7 @@ function PFDAYCELLS(empId,ym){
   var ds=ym+'-'+PFP2(d),sv=dd[ds],row=byDate[ds],miss={},poss=0,ach=0;
   var saved=!!sv&&(!sv.emp||!sv.emp.length||sv.emp.indexOf(empId)>=0);
   if(row&&row.miss)row.miss.forEach(function(m){if(m&&m.id!=null)miss[m.id]=1});
-  crit.forEach(function(c){if(!PFON(c,ds))return;var mx=PFW(c);poss+=mx;if(!miss[c.id])ach+=mx});
+  crit.forEach(function(c){if(!PFON(c,ds))return;var yes=PFSAVEDBOOL07(row,c.id,saved);if(yes===null)return;var mx=PFW(c);poss+=mx;if(yes)ach+=mx});
   out.push({d:ds,n:d,saved:saved,pct:(saved&&poss>0)?Math.round(ach/poss*1000)/10:null,nm:(row&&row.miss)?row.miss.length:0});
  }
  return out;
@@ -575,10 +577,10 @@ window.XM_DAILY_MOUNT=function(host){
 };
 /* v8-5-99: one shared daily-performance block, mounted inside the app tree */
 window.XMD=function(){
- var h=El.createElement;
- return h('div',{id:'xm-daily-host',className:'xm-blk'},[
+ var h=El.createElement,q=Nt(),day=q.date;
+ return h('div',{id:'xm-daily-host',className:'xm-blk','data-pf-day':day},[
   h('div',{key:'h',className:'xm-blk-h'},'\u0627\u0644\u0623\u062f\u0627\u0621 \u0627\u0644\u064a\u0648\u0645\u064a'),
-  h(PFACTIVE06(PFTODAY().slice(0,7))?PFSCORE06:PERFEV,{key:'b'})
+  h(PFACTIVE06(day.slice(0,7))?PFSCORE06:PERFEV,{key:'b',pageDay:day})
  ]);
 };
 window.XM_DAILY_MOUNT=function(){return true};
@@ -828,6 +830,7 @@ function PERFGEN(){
  return h('div',{id:'xm-perfg'},[head,gauge,branchRow,h('div',{key:'l',className:'pf-gen-list'},list)]);
 }
 
+function PFSCORINGENTRY08(){var h=El.createElement,q=Nt(),L=q.tr;return h('div',null,[h('p',{key:'p'},L('التقييم اليومي بيتسجّل من الحضور وبيتبع نفس يوم الحضور.','Daily performance is scored in Attendance and follows the attendance date.')),h('button',{key:'g',className:'pf-btn',type:'button',onClick:q.goAttendance08},L('افتح الحضور','Open Attendance')),PFACTIVE06(PFTODAY().slice(0,7))?h(PFSCORE06,{key:'m',monthlyOnly:true}):null])}
 function PERFHOME(){PERFBREATH();
  PERFCSS();PFSNAP();
  var h=El.createElement;
@@ -842,7 +845,7 @@ function PERFHOME(){PERFBREATH();
   h('div',{key:'t',className:'xm-blk-h xm-blk-h2'},L('الأداء والمعايير','Performance & criteria')),
   strip,
   tab==='ev'
-   ? h('div',{key:'ev',className:'pf-ev'},[h(MPViewGuard,{key:'e',area:'daily performance',en:isEn},h(PFACTIVE06(PFTODAY().slice(0,7))?PFSCORE06:PERFEV))])
+   ? h('div',{key:'ev',className:'pf-ev'},[h(MPViewGuard,{key:'e',area:'performance scoring',en:isEn},h(PFSCORINGENTRY08))])
    : h('div',{key:'g',className:'pf2'},[
    h('div',{key:'r',className:'pf2-c'},[h('div',{key:'rh',className:'pf2-h'},L('تعريف الأداء','Criteria setup')),h(MPViewGuard,{key:'c',area:'performance criteria',en:isEn},h(PERFCRIT))]),
    h('div',{key:'l',className:'pf2-c'},[h('div',{key:'lh',className:'pf2-h'},L('الأداء العام','Overall performance')),h(MPViewGuard,{key:'x',area:'overall performance',en:isEn},h(PERFGEN))])
@@ -1002,13 +1005,14 @@ function PERFEV(p){p=p||{};
  var isEn=false;try{isEn=(JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}').lang==='en')}catch(e){}
  function L(a,b){return isEn?b:a}
  var q1=El.useState(0),tk=q1[0],bump=q1[1];
- var q2=El.useState(p.initialDay||PFTODAY()),day=q2[0],setDay=q2[1];
+ var q2=El.useState(p.initialDay||PFTODAY()),day=p.pageDay||q2[0],setDay=q2[1];
  var q3=El.useState({}),draft=q3[0],setDraft=q3[1];
  var q4=El.useState({}),exp=q4[0],setExp=q4[1];
  var q5=El.useState(false),onlyMiss=q5[0],setOnlyMiss=q5[1];
  var q6=El.useState(''),msg=q6[0],setMsg=q6[1];
  var q7=El.useState(false),bad=q7[0],setBad=q7[1];  var q8=El.useState({}),fl=q8[0],setFl=q8[1];
- var can=PFEDIT()&&!p.previousOnly&&!PFACTIVE06(String(day).slice(0,7));
+ El.useEffect(function(){setMsg('');setBad(false)},[day]);
+ var can=PFEDIT()&&!p.previousOnly&&(!p.pageDay||day<=PFTODAY())&&!PFACTIVE06(String(day).slice(0,7));
  var ym=String(day).slice(0,7),closed=PFCLOSED(ym),act=PFACT(day);
  var staff=(emps.list||[]).filter(function(e){return e&&e.status!=='E'&&e.status!=='D'}).sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''))});var scId=(function(){try{if(!window.__qcExplicit&&window.__qcDefault!=null)return (window.__qcDefault==='all'?0:+window.__qcDefault);return +window.__attClin||0}catch(e){return 0}})();if(scId)staff=staff.filter(function(e){var ls=e.links||[];for(var i2=0;i2<ls.length;i2++){var l2=ls[i2];if(l2&&+l2.c===scId&&(!l2.end||String(l2.end).slice(0,10)>=String(day).slice(0,10)))return true}return false});var qs=El.useState(0),scTick=qs[0],setScTick=qs[1];El.useEffect(function(){function f(){setScTick(function(x){return x+1})}try{window.addEventListener('att:scope',f);return function(){window.removeEventListener('att:scope',f)}}catch(e){}},[]);
  var rows=PFROWS();
@@ -1017,7 +1021,7 @@ function PERFEV(p){p=p||{};
  /* v8-5-104: a day with no saved record opens with nothing ticked, for every day of the month (the old
     facility default and its "from today" stamp are gone). A row counts as scored only when it carries
     misses: a miss:[] row is a note-only row and must not make the day read as scored. */
- function base(id){var r=rowOf(id),m={},def=((r&&r.miss&&r.miss.length)||savedIn(id))?1:0;act.forEach(function(c){m[c.id]=def});if(r&&r.miss)r.miss.forEach(function(x){if(x&&x.id!=null)m[x.id]=0});return m}
+ function base(id){var r=rowOf(id),m={},legacy=!!((r&&r.miss&&r.miss.length)||savedIn(id));act.forEach(function(c){m[c.id]=PFSAVEDBOOL07(r,c.id,legacy)===true?1:0});return m}
  function dkey(id){return String(id)+'_'+String(day)} function state(id){var _k=dkey(id);if(draft[_k])return draft[_k];var m=base(id);var o=Object.assign({},draft);o[_k]=m;return m}
  function tog(id,cid){var _k=dkey(id);var cur=Object.assign({},state(id));cur[cid]=cur[cid]?0:1;var o=Object.assign({},draft);o[_k]=cur;setDraft(o);setMsg('');setBad(false)}
  function flashSaved(keys){var stamp=Date.now();setFl(function(prev){var next=Object.assign({},prev);keys.forEach(function(k){next[k]=stamp});return next});setTimeout(function(){setFl(function(prev){var next=Object.assign({},prev);keys.forEach(function(k){if(next[k]===stamp)delete next[k]});return next})},2900)}
@@ -1027,21 +1031,20 @@ function PERFEV(p){p=p||{};
   if(!can)return;
   if(closed){setMsg(L('الشهر ده مقفل. افتحه من الرواتب لو محتاج تعدّل.','This month is closed. Reopen it in Payroll to edit.'));setBad(true);return}
   var o=PFROWS(),dd=PFDAYS(),who=PFWHO(),n=0,at=PFNOW();
-  var inc=[];
+  var inc=[],savedBy={};
   staff.forEach(function(e){
-   inc.push(e.id);
-   var m=state(e.id),miss=[];
-   act.forEach(function(c){if(!m[c.id])miss.push({id:c.id,name:c.name,max:Math.round(PFW(c))/10})});
+   inc.push(e.id);savedBy[e.id]={at:at,by:who};
+   var m=state(e.id),miss=[],scores={};
+   act.forEach(function(c){scores[c.id]=!!m[c.id];if(!m[c.id])miss.push({id:c.id,name:c.name,max:Math.round(PFW(c))/10})});
    var ix=-1;for(var i=0;i<o.list.length;i++){if(o.list[i]&&o.list[i].emp===e.id&&o.list[i].date===day){ix=i;break}}
    /* v8-5-103: a note already on the row survives the save, and a row that holds a note is never dropped */
    var keep=(ix>=0&&o.list[ix]&&typeof o.list[ix].note==='string'&&o.list[ix].note.trim())?o.list[ix].note:'';
-   if(!miss.length){if(ix>=0){if(keep){o.list[ix].at=at;o.list[ix].by=who}else{o.list.splice(ix,1)}}return}
-   var row={id:'pe_'+e.id+'_'+day,emp:e.id,date:day,miss:miss,at:at,by:who};
+   var row=Object.assign({},ix>=0?o.list[ix]:{},{id:'pe_'+e.id+'_'+day,emp:e.id,date:day,miss:miss,scores:scores,at:at,by:who});
    if(keep)row.note=keep;
    if(ix>=0)o.list[ix]=row;else o.list.push(row);n++;
   });
   PFWR('attapp:perfd.v1',o);
-  dd.days[day]={at:at,by:who,n:n,emp:inc};
+  dd.days[day]={at:at,by:who,n:n,emp:inc,savedBy:savedBy};
   PFWR('attapp:perfdays.v1',dd);
   try{addLog(L('حفظ أداء يوم ','Saved daily performance ')+day+' · '+n+' '+L('موظف','employees'),'','perf')}catch(x){}
   setDraft(function(prev){var next=Object.assign({},prev);staff.forEach(function(e){delete next[dkey(e.id)]});return next});bump(tk+1);
@@ -1053,19 +1056,19 @@ function PERFEV(p){p=p||{};
  function saveEmp(e){
   if(!can)return;
   if(closed){setMsg(L('الشهر ده مقفل. افتحه من الرواتب لو محتاج تعدّل.','This month is closed. Reopen it in Payroll to edit.'));setBad(true);return}
-  var o=PFROWS(),dd=PFDAYS(),who=PFWHO(),at=PFNOW(),m=state(e.id),miss=[];
-  act.forEach(function(c){if(!m[c.id])miss.push({id:c.id,name:c.name,max:Math.round(PFW(c))/10})});
+  var o=PFROWS(),dd=PFDAYS(),who=PFWHO(),at=PFNOW(),m=state(e.id),miss=[],scores={};
+  act.forEach(function(c){scores[c.id]=!!m[c.id];if(!m[c.id])miss.push({id:c.id,name:c.name,max:Math.round(PFW(c))/10})});
   var ix=-1;for(var i=0;i<o.list.length;i++){if(o.list[i]&&o.list[i].emp===e.id&&o.list[i].date===day){ix=i;break}}
   var prevRow=ix>=0?o.list[ix]:null;var sameRow=!!prevRow&&JSON.stringify(prevRow.miss||[])===JSON.stringify(miss);
   /* v8-5-103: same rule as save() — the note survives, and a row that holds a note is never dropped */
   var keep=(ix>=0&&o.list[ix]&&typeof o.list[ix].note==='string'&&o.list[ix].note.trim())?o.list[ix].note:'';
-  if(!miss.length){if(ix>=0){if(keep){o.list[ix].at=at;o.list[ix].by=who}else{o.list.splice(ix,1)}}}
-  else{var row={id:'pe_'+e.id+'_'+day,emp:e.id,date:day,miss:miss,at:at,by:who};if(keep)row.note=keep;if(ix>=0)o.list[ix]=row;else o.list.push(row)}
+  var row=Object.assign({},prevRow||{},{id:'pe_'+e.id+'_'+day,emp:e.id,date:day,miss:miss,scores:scores,at:at,by:who});if(keep)row.note=keep;if(ix>=0)o.list[ix]=row;else o.list.push(row);
   PFWR('attapp:perfd.v1',o);
   var ent=dd.days[day],emps=(ent&&ent.emp&&ent.emp.length)?ent.emp.slice():[];
   if(emps.indexOf(e.id)<0)emps.push(e.id);
   var cnt=0;for(var j=0;j<o.list.length;j++){if(o.list[j]&&o.list[j].date===day)cnt++}
-  dd.days[day]={at:at,by:who,n:cnt,emp:emps};
+  var byEmp=Object.assign({},(ent&&ent.savedBy)||{});byEmp[e.id]={at:at,by:who};
+  dd.days[day]={at:at,by:who,n:cnt,emp:emps,savedBy:byEmp};
   PFWR('attapp:perfdays.v1',dd);
   try{addLog(L('حفظ أداء ','Saved performance ')+day+' · '+e.name,'','perf')}catch(x){}
   var nd=Object.assign({},draft);delete nd[dkey(e.id)];setDraft(nd);bump(tk+1);
@@ -1086,7 +1089,7 @@ function PERFEV(p){p=p||{};
  var wd=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
  var wdEn=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
  var di=null;try{di=new Date(day+'T00:00:00').getDay()}catch(x){}
- var dbar=h('div',{key:'d',className:'pf-dbar'},[
+ var dbar=p.pageDay?(closed?h('div',{key:'d',className:'pf-tag'},L('مقفول','Closed')):null):h('div',{key:'d',className:'pf-dbar'},[
   h('label',{key:'l'},L('يوم التقييم','Scoring day')),
   h('input',{key:'i',type:'date',className:'pf-in',value:day,disabled:!!p.previousOnly,onChange:function(ev){setDay(ev.target.value||PFTODAY());setMsg('')}}),
   h('button',{key:'t',type:'button',className:'pf-btn gh',disabled:!!p.previousOnly,onClick:function(){setDay(PFTODAY());setMsg('')}},L('النهاردة','Today')),
@@ -1104,11 +1107,12 @@ function PERFEV(p){p=p||{};
  else{
   var shown=staff.filter(function(e){if(!onlyMiss)return true;var t=dayTot(e.id);return t.ach<t.poss});
   body=h('div',{key:'b'},shown.length?shown.map(function(e){
-   var t=dayTot(e.id),r=rowOf(e.id),srow=(r&&r.miss&&r.miss.length)?r:null,isExp=!!exp[e.id];var saved=!!(srow||savedIn(e.id)),flash=!!(fl[dkey(e.id)]&&(Date.now()-fl[dkey(e.id)]<2800));
+   var t=dayTot(e.id),r=rowOf(e.id),srow=r&&(r.scores||(r.miss&&r.miss.length))?r:null,isExp=!!exp[e.id];var saved=!!(srow||savedIn(e.id)),flash=!!(fl[dkey(e.id)]&&(Date.now()-fl[dkey(e.id)]<2800));
    var dirty=!!srow&&JSON.stringify(state(e.id))!==JSON.stringify(base(e.id));
+   var mark=(PFDAYS().days||{})[day], own=((mark&&mark.savedBy)||{})[e.id]||srow;
    var head=h('div',{key:'h',className:'pf-dh'},[
     h('button',{key:'x',type:'button',className:'pf-btn',onClick:function(){var o=Object.assign({},exp);o[e.id]=!isExp;setExp(o)}},[e.name+' ',h('span',{key:'c',style:{fontWeight:400,opacity:.8}},t.n+'/'+act.length),' '+(isExp?'\u25b2':'\u25bc')]),
-    h('span',{key:'s',className:'pf-sc'},[h('b',{key:'a'},String(Math.round(t.ach)/10)),' / '+String(Math.round(t.poss)/10),' · '+(t.pct==null?'—':(t.pct+'%'))]),
+    h('bdi',{key:'s',dir:'ltr',className:'pf-sc'},[h('b',{key:'a'},String(Math.round(t.ach)/10)),' / '+String(Math.round(t.poss)/10),' · '+(t.pct==null?'—':(t.pct+'%'))]),
     saved?h('span',{key:'v',className:'pf-sv'},L('مسجّل','Saved')):h('span',{key:'v',className:'pf-sv off'},L('مش مسجّل','Not saved')),
     dirty?h('span',{key:'d',className:'pf-tag'},L('اتعدل بعد الحفظ','Changed after save')):null
    ]);
@@ -1117,9 +1121,9 @@ function PERFEV(p){p=p||{};
     return h('button',{key:c.id,type:'button',className:'pf-chip'+(on?' on':''),disabled:!can||closed,onClick:function(){tog(e.id,c.id)}},[c.name+' ',h('span',{key:'m',className:'pf-cm'},'('+PFP(c)+')')])
    })):null;
    return h('div',{key:e.id,className:'pf-row pf-team'},[head,chips,
-    h('div',{key:'nw',className:'pf-notew'},[h('span',{key:'nl',className:'pf-notel'},L('ملاحظة','Note')),h('textarea',{key:'nt'+e.id+'_'+day,className:'pf-note-in',defaultValue:PFNOTE(e.id,day),placeholder:L('اكتب ملاحظتك تحت الموظف…','Write a note for this employee…'),disabled:!!p.previousOnly||PFACTIVE06(ym),onBlur:function(ev){if(!p.previousOnly&&!PFACTIVE06(ym))PFNOTESET(e.id,day,ev.target.value)}})]),
+    h('div',{key:'nw',className:'pf-notew'},[h('span',{key:'nl',className:'pf-notel'},L('ملاحظة','Note')),h('textarea',{key:'nt'+e.id+'_'+day,className:'pf-note-in',defaultValue:PFNOTE(e.id,day),placeholder:L('اكتب ملاحظتك تحت الموظف…','Write a note for this employee…'),disabled:!!p.previousOnly||PFACTIVE06(ym)||(p.pageDay&&day>PFTODAY()),onBlur:function(ev){if(!p.previousOnly&&!PFACTIVE06(ym)&&(!p.pageDay||day<=PFTODAY()))PFNOTESET(e.id,day,ev.target.value)}})]),
     can&&!closed?h('div',{key:'sv',className:'pf-btns',style:{marginTop:'7px'}},[h('button',{key:'t',type:'button',className:'pf-btn gh',onClick:function(){tickAll(e)}},L('تعليم الكل','Tick all')),h('button',{key:'b',type:'button',className:'pf-btn pr'+(flash?' svd':''),onClick:function(){saveEmp(e)}},flash?L('اتحفظ ✓','Saved ✓'):L('حفظ','Save'))]):null,
-    saved?h('div',{key:'r',className:'pf-hist'},L('آخر تعديل: ','Last edit: ')+String((srow&&srow.at)||((PFDAYS().days||{})[day]||{}).at||'')+((srow&&srow.by)?(' · '+srow.by):'')):null]);
+    saved&&own&&own.at?h('div',{key:'r',className:'pf-hist'},[L('آخر تعديل: ','Last edit: '),h('bdi',{dir:'ltr',key:'d'},String(own.at)),own.by?' · '+own.by:'']):null]);
   }):h('div',{key:'0',className:'pf-empty'},L('مفيش حد ناقص. الكل تمام.','Nobody is short. Everyone is clear.')));
  }
  var tm=team();
@@ -1352,7 +1356,7 @@ function PERFEMP(empId){
   perfCard,
   donut,
   h('div',{key:'l'},list),
-  h('div',{key:'n',className:'pf-note'},L('التقييم بيتسجّل من «أداء الموظفين» ← «الأداء اليومي». الشهر من غير تقييم بيتعرض «—». المقابل المادي معروض جنب المعيار ومش داخل في النسبة. الإيقاف والتفعيل بيخصّوا الشهور الجاية بس، والشهور المقفولة بلقطتها ما بتتغيّرش.','Scoring is recorded in Staff performance → Daily performance. A month with no scoring shows “—”. The monetary value is shown per criterion and is not part of the percentage.'))
+  h('div',{key:'n',className:'pf-note'},L('التقييم اليومي بيتسجّل من الحضور. الشهر من غير تقييم بيتعرض «—». المقابل المادي معروض جنب المعيار ومش داخل في النسبة. الإيقاف والتفعيل بيخصّوا الشهور الجاية بس، والشهور المقفولة بلقطتها ما بتتغيّرش.','Scoring is recorded in Staff performance → Daily performance. A month with no scoring shows “—”. The monetary value is shown per criterion and is not part of the percentage.'))
  ]);
 }
 
@@ -2073,7 +2077,7 @@ function BR(){
   (0,at.jsx)("div",{className:"att-actions",children:(0,at.jsx)(L,{onClick:add,children:a("\u0625\u0636\u0627\u0641\u0629 \u0641\u0631\u0639","Add branch")})})
  ]})
 }
-function Fv(t){AUT();window.__navC=t.g.cfg.clinics.length;let{ym:n,g:e}=t,[l,a,i]=qt(`a.${n}.1`,{}),[u,c,s]=qt(`a.${n}.2`,{}),[f,v,y]=qt(`f.${n}`,{next:1,list:[]}),X3=XL(Math.max(8,Math.ceil(e.cfg.clinics.length/8)*8)).map(k=>qt(`a.${n}.${k}`,{})),XE=X3.some(z=>Object.keys(z[0]).length>0);if((0,tu.useEffect)(()=>{if(!i.ready||!s.ready||!y.ready)return;(Object.keys(l).length>0||Object.keys(u).length>0||XE||f.list.length>0)&&!e.months.includes(n)&&e.setMonths([...e.months,n].sort())},[i.ready,s.ready,y.ready,l,u,XE,f,e.months,n]),!i.ready||!s.ready||!y.ready)return(0,at.jsx)(jc,{children:e.tr("\u062C\u0627\u0631\u064A \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u2026","Loading\u2026")});let m=e.closed.m[n],r=!!m&&m.st==="closed",E=[l,u,...X3.map(z=>z[0])],C={...e,ym:n,att:E,fin:f,setFin:function(x){v(x)},isClosed:r,isClosedC:c9=>CLP(m,c9),lines:()=>r&&m.lines?m.lines:(m&&m.st==="partial"?CLMERGE(m,am({cfg:e.cfg,emps:e.emps,advs:e.advs,recs:e.recs,fin:f,att:E,ym:n,items:e.items,itemOff:e.itemOff}),e.cfg.clinics.map((_,k9)=>k9+1)):am({cfg:e.cfg,emps:e.emps,advs:e.advs,recs:e.recs,fin:f,att:E,ym:n,items:e.items,itemOff:e.itemOff})),setAtt:(d,g)=>{CLP(m,d)||(d===1?a(g):d===2?c(g):X3[d-3]&&X3[d-3][1](g))},sizes:{a1:JSON.stringify(l).length,a2:JSON.stringify(u).length+X3.reduce((q,z)=>q+JSON.stringify(z[0]).length,0),f:JSON.stringify(f).length}},o=NAVOK(t.tab);return(0,at.jsxs)(s0.Provider,{value:CRX(C),children:[(o==="fin"||o==="adv")&&(0,at.jsx)(APRC,{}),o==="dash"&&(0,at.jsx)(Tm,{}),o==="att"&&(0,at.jsx)(ym,{}),o==="pay"&&(0,at.jsx)(Nm,{}),o==="fin"&&(0,at.jsx)(Dm,{}),o==="adv"&&(0,at.jsx)(pm,{}),o==="emp"&&(0,at.jsx)(gm,{}),o==="perf"&&(0,at.jsx)(PERF,{}),o==="rep"&&(0,at.jsx)(Bm2,{}),o==="set"&&(0,at.jsx)(Om,{}),o==="br"&&(0,at.jsx)(BR,{}),o==="my"&&(0,at.jsx)(MYT,{}),(i.message||s.message||y.message)&&(0,at.jsx)(jc,{children:i.message||s.message||y.message})]})}function Rm(){AUT();let[t,n,e]=qt("cfg.v2",V2),[l,a,i]=qt("emp.v2",{next:1,list:[]}),[u,c,s]=qt("adv.v2",{next:1,list:[]}),[f,v,y]=qt("rec.v2",{next:1,list:[]}),[fT,fTS,fTR]=qt("fitems.v1",{next:1,list:[]}),[fO,fOS,fOR]=qt("fiemp.v1",{}),[m,r,E]=qt("log.v2",[]),[p,C,o]=qt("cl.v2",{m:{}}),[d,g,h]=qt("months.v1",[]),[D,z]=NS("tab","dash"),[A,M]=NS("date",Nn(new Date)),$=e.ready&&i.ready&&s.ready&&y.ready&&E.ready&&o.ready&&h.ready&&fTR.ready&&fOR.ready,N=t.lang==="ar",R=(H,k)=>N?H:k,F=(H,k,et)=>r([...m,{t:De(),a:H,r:k,k:et,u:(window.__attUser&&window.__attUser())||void 0}].slice(-400)),O=R("\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u062D\u0636\u0648\u0631 \u0648\u0627\u0644\u0631\u0648\u0627\u062A\u0628","Mosaed Payroll & Attendance"),q={cfg:t,setCfg:n,emps:l,setEmps:a,advs:u,setAdvs:c,recs:f,setRecs:v,items:fT,setItems:fTS,itemOff:fO,setItemOff:fOS,log:m,addLog:F,setLog:r,closed:p,setClosed:C,months:d,setMonths:g,date:A,setDate:M,tr:R};window.__setLang=function(l){n({...t,lang:l})};window.__setLate=function(p){try{n({...t,late:Object.assign({},t.late||{},p)})}catch(e){}};tu.useEffect(()=>{try{if(localStorage.getItem("attapp:cfg.v2")==null)localStorage.setItem("attapp:cfg.v2",JSON.stringify(t))}catch(x){}},[]);
+function Fv(t){AUT();window.__navC=t.g.cfg.clinics.length;let{ym:n,g:e}=t,[l,a,i]=qt(`a.${n}.1`,{}),[u,c,s]=qt(`a.${n}.2`,{}),[f,v,y]=qt(`f.${n}`,{next:1,list:[]}),X3=XL(Math.max(8,Math.ceil(e.cfg.clinics.length/8)*8)).map(k=>qt(`a.${n}.${k}`,{})),XE=X3.some(z=>Object.keys(z[0]).length>0);if((0,tu.useEffect)(()=>{if(!i.ready||!s.ready||!y.ready)return;(Object.keys(l).length>0||Object.keys(u).length>0||XE||f.list.length>0)&&!e.months.includes(n)&&e.setMonths([...e.months,n].sort())},[i.ready,s.ready,y.ready,l,u,XE,f,e.months,n]),!i.ready||!s.ready||!y.ready)return(0,at.jsx)(jc,{children:e.tr("\u062C\u0627\u0631\u064A \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u2026","Loading\u2026")});let m=e.closed.m[n],r=!!m&&m.st==="closed",E=[l,u,...X3.map(z=>z[0])],C={...e,ym:n,att:E,fin:f,setFin:function(x){v(x)},isClosed:r,isClosedC:c9=>CLP(m,c9),lines:()=>r&&m.lines?m.lines:(m&&m.st==="partial"?CLMERGE(m,am({cfg:e.cfg,emps:e.emps,advs:e.advs,recs:e.recs,fin:f,att:E,ym:n,items:e.items,itemOff:e.itemOff}),e.cfg.clinics.map((_,k9)=>k9+1)):am({cfg:e.cfg,emps:e.emps,advs:e.advs,recs:e.recs,fin:f,att:E,ym:n,items:e.items,itemOff:e.itemOff})),setAtt:(d,g)=>{CLP(m,d)||(d===1?a(g):d===2?c(g):X3[d-3]&&X3[d-3][1](g))},sizes:{a1:JSON.stringify(l).length,a2:JSON.stringify(u).length+X3.reduce((q,z)=>q+JSON.stringify(z[0]).length,0),f:JSON.stringify(f).length}},o=NAVOK(t.tab);return(0,at.jsxs)(s0.Provider,{value:CRX(C),children:[(o==="fin"||o==="adv")&&(0,at.jsx)(APRC,{}),o==="dash"&&(0,at.jsx)(Tm,{}),o==="att"&&(0,at.jsx)(ym,{}),o==="pay"&&(0,at.jsx)(Nm,{}),o==="fin"&&(0,at.jsx)(Dm,{}),o==="adv"&&(0,at.jsx)(pm,{}),o==="emp"&&(0,at.jsx)(gm,{}),o==="perf"&&(0,at.jsx)(PERF,{}),o==="rep"&&(0,at.jsx)(Bm2,{}),o==="set"&&(0,at.jsx)(Om,{}),o==="br"&&(0,at.jsx)(BR,{}),o==="my"&&(0,at.jsx)(MYT,{}),(i.message||s.message||y.message)&&(0,at.jsx)(jc,{children:i.message||s.message||y.message})]})}function Rm(){AUT();let[t,n,e]=qt("cfg.v2",V2),[l,a,i]=qt("emp.v2",{next:1,list:[]}),[u,c,s]=qt("adv.v2",{next:1,list:[]}),[f,v,y]=qt("rec.v2",{next:1,list:[]}),[fT,fTS,fTR]=qt("fitems.v1",{next:1,list:[]}),[fO,fOS,fOR]=qt("fiemp.v1",{}),[m,r,E]=qt("log.v2",[]),[p,C,o]=qt("cl.v2",{m:{}}),[d,g,h]=qt("months.v1",[]),[D,z]=NS("tab","dash"),[A,M]=NS("date",Nn(new Date)),$=e.ready&&i.ready&&s.ready&&y.ready&&E.ready&&o.ready&&h.ready&&fTR.ready&&fOR.ready,N=t.lang==="ar",R=(H,k)=>N?H:k,F=(H,k,et)=>r([...m,{t:De(),a:H,r:k,k:et,u:(window.__attUser&&window.__attUser())||void 0}].slice(-400)),O=R("\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u062D\u0636\u0648\u0631 \u0648\u0627\u0644\u0631\u0648\u0627\u062A\u0628","Mosaed Payroll & Attendance"),q={cfg:t,setCfg:n,emps:l,setEmps:a,advs:u,setAdvs:c,recs:f,setRecs:v,items:fT,setItems:fTS,itemOff:fO,setItemOff:fOS,log:m,addLog:F,setLog:r,closed:p,setClosed:C,months:d,setMonths:g,date:A,setDate:M,tr:R,goAttendance08:function(){z('att')}};window.__setLang=function(l){n({...t,lang:l})};window.__setLate=function(p){try{n({...t,late:Object.assign({},t.late||{},p)})}catch(e){}};tu.useEffect(()=>{try{if(localStorage.getItem("attapp:cfg.v2")==null)localStorage.setItem("attapp:cfg.v2",JSON.stringify(t))}catch(x){}},[]);
 tu.useEffect(function(){try{if(!e.ready)return;var L=t.clinics||[],ch=false,seen={};var L2=L.map(function(c,ix){var o=Object.assign({},c);if(!o.key){o.key="c"+(o.id||(ix+1));ch=true}if(seen[o.key]){o.key=o.key+"-"+(ix+1);ch=true}seen[o.key]=1;return o});if(ch)n(Object.assign({},t,{clinics:L2}))}catch(x){}},[e.ready]);return(0,at.jsxs)(Q2,{lang:N?"ar":"en",dir:N?"rtl":"ltr",children:[(0,at.jsx)("div",{className:"att-banner",children:(0,at.jsxs)("div",{children:[(0,at.jsx)("strong",{children:O}),(0,at.jsx)("br",{}),(0,at.jsxs)("span",{children:[CLnames(t)]})]})}),(0,at.jsx)(J2,{title:O,intro:R("\u0633\u062C\u0651\u0644 \u0627\u0644\u062D\u0636\u0648\u0631\u060C \u0631\u0627\u062C\u0639 \u0627\u0644\u0628\u0646\u0648\u062F \u0627\u0644\u0645\u0627\u0644\u064A\u0629\u060C \u0648\u0627\u0633\u062A\u062E\u0631\u062C \u0631\u0648\u0627\u062A\u0628 \u0627\u0644\u0634\u0647\u0631 \u0648\u0642\u0633\u0627\u0626\u0645\u0647\u0627.","Record attendance, review financial items, and get month payroll and pay slips.")}),(0,at.jsx)("div",{className:"att-tabs8",role:"tablist",children:Mv.map(H=>(0,at.jsx)(rt,{on:D===H[0],onClick:()=>{z(H[0]);if(H[0]==="att"){try{M(Nn(new Date))}catch(x){}}},children:[IC(H[0]),H[0]==="br"?(N?(t.brName||H[1]):(t.brNameEn||H[2])):(N?H[1]:H[2])]},H[0]))}),(0,at.jsxs)("div",{className:"att-datebar",children:[(0,at.jsx)(L,{onClick:()=>M($e(A.slice(0,7),-1)+"-01"),children:N?"\u2192":"\u2190"}),(0,at.jsxs)("div",{className:"att-date",children:[(0,at.jsx)("strong",{children:(0,at.jsx)("bdi",{dir:"ltr",children:A.slice(0,7)})}),(0,at.jsx)("span",{className:"att-sub",children:R("\u0627\u0644\u0634\u0647\u0631 \u0627\u0644\u062D\u0627\u0644\u064A \u0641\u064A \u0627\u0644\u0639\u0631\u0636","Month in view")})]}),(0,at.jsx)(L,{onClick:()=>M($e(A.slice(0,7),1)+"-01"),children:N?"\u2190":"\u2192"})]}),$?(0,at.jsx)(MPViewGuard,{area:"month / "+D,en:!N,children:(0,at.jsx)(Fv,{ym:A.slice(0,7),g:q,tab:D},A.slice(0,7)+"|"+Math.max(8,Math.ceil(t.clinics.length/8)*8))},A.slice(0,7)):(0,at.jsx)(jc,{children:R("\u062C\u0627\u0631\u064A \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u2026","Loading\u2026")}),(0,at.jsx)(Z2,{children:R("\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632 \u0648\u0647\u0630\u0627 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0641\u0642\u0637. \u0627\u0639\u0645\u0644 \u0643\u0648\u062F \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u0645\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0648\u0627\u062D\u062A\u0641\u0638 \u0628\u0647.","Data is saved on this device and browser only. Create a backup code in Settings and keep it safe.")}),(0,at.jsx)(BTT,{tr:R})]})}var g0=ot(Xt());(0,Mm.createRoot)(document.getElementById("root")).render((0,g0.jsx)(w2,{children:(0,g0.jsx)(MPViewGuard,{area:"main view",children:(0,g0.jsx)(Rm,{})})}));})();
 /*! Bundled license information:
 
