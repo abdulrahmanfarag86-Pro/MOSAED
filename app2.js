@@ -201,6 +201,7 @@ function PERFBREATH(){
   '#xm-perf .pf-gen-row{animation:xmPerfBreathe 4.6s ease-in-out .2s infinite}'+
   '#xm-perf .pf-gen-row:nth-child(2n){animation-delay:.7s}'+
   '#xm-perfd .pf-row{animation:xmPerfBreathe 4.6s ease-in-out .2s infinite}'+
+  '#xm-perf .pf2-c:has(.pf-crit-edit),#xm-perfd .pf-team:focus-within{animation:none!important}'+
   '.pf-sum,.pf-sumpay{animation:xmPerfBreathe 4.6s ease-in-out .4s infinite}'+
   '.att-tabs8 .att-seg.xm-br .gi{animation:xmPerfIcon 4.6s ease-in-out infinite!important}'+
   '@media (prefers-reduced-motion:reduce){#xm-perf .pf2-c,#xm-perf .pf-gen-row,#xm-perfd .pf-row,.pf-sum,.pf-sumpay,.att-tabs8 .att-seg.xm-br .gi{animation:none!important}}';
@@ -789,7 +790,7 @@ function PERFCRIT(){
   o=reW(o);PFWR('attapp:perf.v1',o);bump(tk+1)}
  function field(lbl,key,wide){return h('div',{className:wide?'wide':''},[
   h('label',{key:'l'},lbl),
-  h('input',{key:'i',className:'pf-in',inputMode:'decimal',value:draft[key],onChange:function(ev){var t={};t[key]=ev.target.value;setDraft(Object.assign({},draft,t))}})
+  h('input',{key:'i',className:'pf-in '+(key==='name'?'pf-crit-name':'pf-crit-number xm-num'),inputMode:key==='name'?'text':'decimal',value:draft[key],onChange:function(ev){var t={};t[key]=ev.target.value;setDraft(Object.assign({},draft,t))}})
  ])}
  var list=rows.length?rows.map(function(c){
   var isEd=can&&editId===c.id;
@@ -800,7 +801,7 @@ function PERFCRIT(){
     if(sp&&un.length){pv=h('div',{key:'p',className:'pf-note'},L('\u0647\u064a\u062a\u0648\u0632\u0651\u0639 ','Splits over ')+String(un.length)+' '+L('\u0645\u0639\u064a\u0627\u0631 \u063a\u064a\u0631 \u0645\u062b\u0628\u0651\u062a = ','unpinned criteria = ')+String(Math.round(sp[un[0].id])/10)+'% '+L('\u0644\u0643\u0644 \u0648\u0627\u062d\u062f','each'));
 }
     else if(!sp&&un.length){pv=h('div',{key:'p',className:'pf-note'},L('\u0645\u0641\u064a\u0634 \u0645\u0639\u0627\u064a\u064a\u0631 \u063a\u064a\u0631 \u0645\u062b\u0628\u0651\u062a\u0629 \u2014 \u0627\u0644\u0628\u0627\u0642\u064a \u0645\u0627\u064a\u062a\u063a\u064a\u0631\u0634 \u0644\u062d\u062f \u0645\u0627 \u062a\u0641\u0643\u0651 \u0627\u0644\u062a\u062b\u0628\u064a\u062a.','No unpinned criteria \u2014 the rest will not move until you unpin.'))}}}
-  var body=isEd?h('div',{key:'e'},[
+  var body=isEd?h('div',{key:'e',className:'pf-crit-edit'},[
     h('div',{className:'pf-f',key:'f'},[field(L('اسم المعيار','Criterion'),'name',true),field(L('الوزن %','Weight %'),'val'),field(L('المقابل المادي (اختياري)','Monetary value (optional)'),'pay')]),
     pv,
     h('div',{key:'hint',className:'pf-note',style:{fontSize:'10.5px'}},L('\u0627\u0644\u0645\u0628\u0644\u063a \u0627\u0644\u0644\u064a \u0627\u0644\u0645\u0648\u0638\u0641 \u0628\u064a\u0627\u062e\u062f\u0647 \u0644\u0648 \u062c\u0627\u0628 \u0627\u0644\u0645\u0639\u064a\u0627\u0631 \u0643\u0627\u0645\u0644.','The amount the employee gets if he achieves the criterion fully.')),
@@ -875,6 +876,7 @@ function PERFEV(){
  function base(id){var r=rowOf(id),m={},def=((r&&r.miss&&r.miss.length)||savedIn(id))?1:0;act.forEach(function(c){m[c.id]=def});if(r&&r.miss)r.miss.forEach(function(x){if(x&&x.id!=null)m[x.id]=0});return m}
  function dkey(id){return String(id)+'_'+String(day)} function state(id){var _k=dkey(id);if(draft[_k])return draft[_k];var m=base(id);var o=Object.assign({},draft);o[_k]=m;return m}
  function tog(id,cid){var _k=dkey(id);var cur=Object.assign({},state(id));cur[cid]=cur[cid]?0:1;var o=Object.assign({},draft);o[_k]=cur;setDraft(o);setMsg('');setBad(false)}
+ function flashSaved(keys){var stamp=Date.now();setFl(function(prev){var next=Object.assign({},prev);keys.forEach(function(k){next[k]=stamp});return next});setTimeout(function(){setFl(function(prev){var next=Object.assign({},prev);keys.forEach(function(k){if(next[k]===stamp)delete next[k]});return next})},2900)}
  function dayTot(id){var m=state(id),ach=0,poss=0,n=0;act.forEach(function(c){var mx=PFW(c);poss+=mx;if(m[c.id]){ach+=mx;n++}});return {ach:ach,poss:poss,n:n,pct:poss>0?Math.round(ach/poss*1000)/10:null}}
  function team(){var ach=0,poss=0;staff.forEach(function(e){var t=dayTot(e.id);ach+=t.ach;poss+=t.poss});return {ach:ach,poss:poss,pct:poss>0?Math.round(ach/poss*1000)/10:null}}
  function save(){
@@ -898,9 +900,9 @@ function PERFEV(){
   dd.days[day]={at:at,by:who,n:n,emp:inc};
   PFWR('attapp:perfdays.v1',dd);
   try{addLog(L('حفظ أداء يوم ','Saved daily performance ')+day+' · '+n+' '+L('موظف','employees'),'','perf')}catch(x){}
-  setDraft({});bump(tk+1);
+  setDraft(function(prev){var next=Object.assign({},prev);staff.forEach(function(e){delete next[dkey(e.id)]});return next});bump(tk+1);
   setMsg(L('اتحفظ للفريق. اليوم ده بقى داخل في التغطية.','Saved for the team. This day now counts towards coverage.'));
-  setBad(false);   var _tf={};staff.forEach(function(_e){_tf[_e.id]=Date.now()});setFl(_tf);setTimeout(function(){try{setFl({})}catch(x){}},2900);   pfToast(L('اتحفظ أداء يوم ','Saved performance for ')+pfDayTxt(day)+' · '+pfClockTxt()+' · '+n+' '+L('موظف','employees'));
+  setBad(false);   flashSaved(staff.map(function(e){return dkey(e.id)}));   pfToast(L('اتحفظ أداء يوم ','Saved performance for ')+pfDayTxt(day)+' · '+pfClockTxt()+' · '+n+' '+L('موظف','employees'));
  }
  /* v8-5-101: save one employee only — upserts his own (employee, day) row and adds him to the day's
     evaluated list without dropping anyone already saved on that day */
@@ -923,13 +925,13 @@ function PERFEV(){
   PFWR('attapp:perfdays.v1',dd);
   try{addLog(L('حفظ أداء ','Saved performance ')+day+' · '+e.name,'','perf')}catch(x){}
   var nd=Object.assign({},draft);delete nd[dkey(e.id)];setDraft(nd);bump(tk+1);
-  setMsg(L('اتحفظ لـ '+e.name+'.','Saved for '+e.name+'.'));setBad(false);   var _f=Object.assign({},fl);_f[e.id]=Date.now();setFl(_f);setTimeout(function(){var _g=Object.assign({},_f);delete _g[e.id];try{setFl(_g)}catch(x){}},2900);   pfToast(sameRow?(L('مفيش تغيير · اليوم مسجّل بالفعل · ','No change · day already saved · ')+pfDayTxt(day)+' · '+pfClockTxt()):(L('اتحفظ لـ ','Saved for ')+e.name+' · '+pfDayTxt(day)+' · '+pfClockTxt()));
+  setMsg(L('اتحفظ لـ '+e.name+'.','Saved for '+e.name+'.'));setBad(false);   flashSaved([dkey(e.id)]);   pfToast(sameRow?(L('مفيش تغيير · اليوم مسجّل بالفعل · ','No change · day already saved · ')+pfDayTxt(day)+' · '+pfClockTxt()):(L('اتحفظ لـ ','Saved for ')+e.name+' · '+pfDayTxt(day)+' · '+pfClockTxt()));
  }
  /* v8-5-104: one tap ticks every criterion for one employee, so a full day is tick-all + save */
  function tickAll(e){
   if(!can||closed)return;
   var m={};act.forEach(function(c){m[c.id]=1});
-  var o=Object.assign({},draft);o[e.id]=m;setDraft(o);
+  var o=Object.assign({},draft);o[dkey(e.id)]=m;setDraft(o);
   setMsg(L('كل المعايير متعلّمة لـ '+e.name+'. اضغط حفظ لتثبيت اليوم.','All criteria ticked for '+e.name+'. Press Save to record the day.'));setBad(false);
  }
  function allClear(){
@@ -958,7 +960,7 @@ function PERFEV(){
  else{
   var shown=staff.filter(function(e){if(!onlyMiss)return true;var t=dayTot(e.id);return t.ach<t.poss});
   body=h('div',{key:'b'},shown.length?shown.map(function(e){
-   var t=dayTot(e.id),r=rowOf(e.id),srow=(r&&r.miss&&r.miss.length)?r:null,isExp=!!exp[e.id];var saved=!!(srow||savedIn(e.id)),flash=!!(fl[e.id]&&(Date.now()-fl[e.id]<2800));
+   var t=dayTot(e.id),r=rowOf(e.id),srow=(r&&r.miss&&r.miss.length)?r:null,isExp=!!exp[e.id];var saved=!!(srow||savedIn(e.id)),flash=!!(fl[dkey(e.id)]&&(Date.now()-fl[dkey(e.id)]<2800));
    var dirty=!!srow&&JSON.stringify(state(e.id))!==JSON.stringify(base(e.id));
    var head=h('div',{key:'h',className:'pf-dh'},[
     h('button',{key:'x',type:'button',className:'pf-btn',onClick:function(){var o=Object.assign({},exp);o[e.id]=!isExp;setExp(o)}},[e.name+' ',h('span',{key:'c',style:{fontWeight:400,opacity:.8}},t.n+'/'+act.length),' '+(isExp?'\u25b2':'\u25bc')]),
