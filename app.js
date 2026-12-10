@@ -2723,8 +2723,7 @@ async function qcMarkSt(cn,e,link,st){
   var ok=await qcSyncClinic(cn),done=false;
   if(ok){var y=qcNativeList(cn),idx=-1;for(var i=0;i<y.length;i++)if(y[i].e.id===e.id){idx=i;break}
    var rows=[].slice.call(document.querySelectorAll('.att-list > .att-card'));
-   var card=rows.filter(function(x){var d=x.getAttribute('data-id')||x.getAttribute('data-e')||x.getAttribute('data-emp')||x.getAttribute('data-emp-id')||'';return d&&String(d)===String(e.id)})[0];
-   if(!card&&idx>=0&&idx<rows.length)card=rows[idx];
+   var card=rows.filter(function(x){return String(x.getAttribute('data-id')||'')===String(e.id)&&String(x.getAttribute('data-c')||'')===String(cn)})[0];
    if(card){var chip=card.querySelector('.att-seg.k-'+st);
     if(chip&&!chip.disabled){chip.click();await qcWait(320);
      done=!!qcRecOf(cn,e,link)}}}
@@ -6269,4 +6268,18 @@ setInterval(tick,30000);
     });
     mo.observe(document.head||document.documentElement,{childList:true});
   }catch(e){}
+})();
+
+/* v8-5-102: top bar - the logo owns its trailing gap in one place, physical right margin so the
+   spacing is identical in Arabic and English. Replaces the old #mp-lang margin-inline-end:14px in
+   index.html, which landed on the logo side in Arabic and on the bell side in English. */
+(function(){
+ try{
+  if(document.getElementById('xm-hdr16'))return;
+  var st=document.createElement('style');st.id='xm-hdr16';
+  st.textContent='#mp-bar .xt-lg,#mp-bar img.xt-lg,.gt-top .xt-lg{margin-right:12px!important;margin-inline-end:12px!important;margin-left:0!important;margin-inline-start:0!important}'+
+   '#mp-lang,#gt-lng,#mp-bar .mp-langbtn{margin-left:0!important;margin-right:0!important;margin-inline-start:0!important;margin-inline-end:0!important}'+
+   '#mp-bar .xt-bell,.gt-top .xt-bell{margin-left:0!important;margin-right:0!important;margin-inline-start:0!important;margin-inline-end:0!important}';
+  document.head.appendChild(st);
+ }catch(e){}
 })();
