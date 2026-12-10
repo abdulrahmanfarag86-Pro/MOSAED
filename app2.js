@@ -284,6 +284,7 @@ st.textContent=
 '.pfd3-lg{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:10.5px;color:#4f6672}'+
 '.pfd3-lg i.k{width:10px;height:10px;border-radius:3px;display:inline-block;margin-inline-end:4px;vertical-align:-1px;border:1px solid #b8e6cc;background:#e6f7ee}'+
 '.pfd3-lg i.k.off{border:1px dashed #c9d7dd;background:#f4f7f8}'+
+'.pf-sv{font-size:10.5px;font-weight:700;border-radius:8px;padding:3px 7px;background:#e6f7ee;border:1px solid #b8e6cc;color:#146c3b;white-space:nowrap}'+'.pf-sv.off{background:#f4f7f8;border:1px dashed #c9d7dd;color:#7d8f98}'+'.pf-btn.svd{background:#146c3b!important;border-color:#146c3b!important;color:#fff!important}'+'#pf-toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:2147483000;max-width:88vw;box-sizing:border-box;background:#146c3b;color:#fff;font:700 12.5px Alexandria,Tahoma,sans-serif;padding:10px 14px;border-radius:12px;box-shadow:0 6px 18px rgba(20,108,59,.28);text-align:center;display:none}'+'#pf-toast.bad{background:#9b2c2c;box-shadow:0 6px 18px rgba(155,44,44,.28)}'+
 '@media(min-width:700px){.pf-f{grid-template-columns:1fr 1fr 1fr}.pf-f .wide{grid-column:auto}}';
 document.head.appendChild(st)}
 
@@ -830,6 +831,9 @@ function PERFCRIT(){
  ]);
 }
 
+function pfToast(txt,bad){try{var d=document.getElementById('pf-toast');if(!d){d=document.createElement('div');d.id='pf-toast';document.body.appendChild(d)}d.className=bad?'bad':'';d.textContent=txt;d.style.display='block';clearTimeout(window.__pfTT);window.__pfTT=setTimeout(function(){try{d.style.display='none'}catch(e){}},3800)}catch(e){}}
+function pfDayTxt(d){try{return new Date(String(d)+'T00:00:00').toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit'})}catch(e){return String(d)}}
+function pfClockTxt(){try{return new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
 function PERFEV(){
  PERFCSS();PFSNAP();
  var h=El.createElement;
@@ -842,13 +846,13 @@ function PERFEV(){
  var q4=El.useState({}),exp=q4[0],setExp=q4[1];
  var q5=El.useState(false),onlyMiss=q5[0],setOnlyMiss=q5[1];
  var q6=El.useState(''),msg=q6[0],setMsg=q6[1];
- var q7=El.useState(false),bad=q7[0],setBad=q7[1];
+ var q7=El.useState(false),bad=q7[0],setBad=q7[1];  var q8=El.useState({}),fl=q8[0],setFl=q8[1];
  var can=PFEDIT();
  var ym=String(day).slice(0,7),closed=PFCLOSED(ym),act=PFACT(day);
  var staff=(emps.list||[]).filter(function(e){return e&&e.status!=='E'&&e.status!=='D'}).sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''))});var scId=(function(){try{if(!window.__qcExplicit&&window.__qcDefault!=null)return (window.__qcDefault==='all'?0:+window.__qcDefault);return +window.__attClin||0}catch(e){return 0}})();if(scId)staff=staff.filter(function(e){var ls=e.links||[];for(var i2=0;i2<ls.length;i2++){var l2=ls[i2];if(l2&&+l2.c===scId&&(!l2.end||String(l2.end).slice(0,10)>=String(day).slice(0,10)))return true}return false});var qs=El.useState(0),scTick=qs[0],setScTick=qs[1];El.useEffect(function(){function f(){setScTick(function(x){return x+1})}try{window.addEventListener('att:scope',f);return function(){window.removeEventListener('att:scope',f)}}catch(e){}},[]);
  var rows=PFROWS();
  function rowOf(id){for(var i=0;i<rows.list.length;i++){if(rows.list[i]&&rows.list[i].emp===id&&rows.list[i].date===day)return rows.list[i]}return null}
- function savedIn(id){var dd=PFDAYS().days||{};var sv=dd[day];if(!sv)return false;if(sv.emp&&sv.emp.length)return sv.emp.indexOf(id)>=0;return true}
+ function savedIn(id){var dd=PFDAYS().days||{};var sv=dd[day];if(!sv)return false;if(sv.emp&&sv.emp.length)return sv.emp.indexOf(id)>=0;var rr=rowOf(id);return !!(rr&&rr.miss&&rr.miss.length)}
  /* v8-5-104: a day with no saved record opens with nothing ticked, for every day of the month (the old
     facility default and its "from today" stamp are gone). A row counts as scored only when it carries
     misses: a miss:[] row is a note-only row and must not make the day read as scored. */
@@ -880,7 +884,7 @@ function PERFEV(){
   try{addLog(L('حفظ أداء يوم ','Saved daily performance ')+day+' · '+n+' '+L('موظف','employees'),'','perf')}catch(x){}
   setDraft({});bump(tk+1);
   setMsg(L('اتحفظ للفريق. اليوم ده بقى داخل في التغطية.','Saved for the team. This day now counts towards coverage.'));
-  setBad(false);
+  setBad(false);   var _tf={};staff.forEach(function(_e){_tf[_e.id]=Date.now()});setFl(_tf);setTimeout(function(){try{setFl({})}catch(x){}},2900);   pfToast(L('اتحفظ أداء يوم ','Saved performance for ')+pfDayTxt(day)+' · '+pfClockTxt()+' · '+n+' '+L('موظف','employees'));
  }
  /* v8-5-101: save one employee only — upserts his own (employee, day) row and adds him to the day's
     evaluated list without dropping anyone already saved on that day */
@@ -890,6 +894,7 @@ function PERFEV(){
   var o=PFROWS(),dd=PFDAYS(),who=PFWHO(),at=PFNOW(),m=state(e.id),miss=[];
   act.forEach(function(c){if(!m[c.id])miss.push({id:c.id,name:c.name,max:Math.round(PFW(c))/10})});
   var ix=-1;for(var i=0;i<o.list.length;i++){if(o.list[i]&&o.list[i].emp===e.id&&o.list[i].date===day){ix=i;break}}
+  var prevRow=ix>=0?o.list[ix]:null;var sameRow=!!prevRow&&JSON.stringify(prevRow.miss||[])===JSON.stringify(miss);
   /* v8-5-103: same rule as save() — the note survives, and a row that holds a note is never dropped */
   var keep=(ix>=0&&o.list[ix]&&typeof o.list[ix].note==='string'&&o.list[ix].note.trim())?o.list[ix].note:'';
   if(!miss.length){if(ix>=0){if(keep){o.list[ix].at=at;o.list[ix].by=who}else{o.list.splice(ix,1)}}}
@@ -902,7 +907,7 @@ function PERFEV(){
   PFWR('attapp:perfdays.v1',dd);
   try{addLog(L('حفظ أداء ','Saved performance ')+day+' · '+e.name,'','perf')}catch(x){}
   var nd=Object.assign({},draft);delete nd[dkey(e.id)];setDraft(nd);bump(tk+1);
-  setMsg(L('اتحفظ لـ '+e.name+'.','Saved for '+e.name+'.'));setBad(false);
+  setMsg(L('اتحفظ لـ '+e.name+'.','Saved for '+e.name+'.'));setBad(false);   var _f=Object.assign({},fl);_f[e.id]=Date.now();setFl(_f);setTimeout(function(){var _g=Object.assign({},_f);delete _g[e.id];try{setFl(_g)}catch(x){}},2900);   pfToast(sameRow?(L('مفيش تغيير · اليوم مسجّل بالفعل · ','No change · day already saved · ')+pfDayTxt(day)+' · '+pfClockTxt()):(L('اتحفظ لـ ','Saved for ')+e.name+' · '+pfDayTxt(day)+' · '+pfClockTxt()));
  }
  /* v8-5-104: one tap ticks every criterion for one employee, so a full day is tick-all + save */
  function tickAll(e){
@@ -937,11 +942,12 @@ function PERFEV(){
  else{
   var shown=staff.filter(function(e){if(!onlyMiss)return true;var t=dayTot(e.id);return t.ach<t.poss});
   body=h('div',{key:'b'},shown.length?shown.map(function(e){
-   var t=dayTot(e.id),r=rowOf(e.id),srow=(r&&r.miss&&r.miss.length)?r:null,isExp=!!exp[e.id];
+   var t=dayTot(e.id),r=rowOf(e.id),srow=(r&&r.miss&&r.miss.length)?r:null,isExp=!!exp[e.id];var saved=!!(srow||savedIn(e.id)),flash=!!(fl[e.id]&&(Date.now()-fl[e.id]<2800));
    var dirty=!!srow&&JSON.stringify(state(e.id))!==JSON.stringify(base(e.id));
    var head=h('div',{key:'h',className:'pf-dh'},[
     h('button',{key:'x',type:'button',className:'pf-btn',onClick:function(){var o=Object.assign({},exp);o[e.id]=!isExp;setExp(o)}},[e.name+' ',h('span',{key:'c',style:{fontWeight:400,opacity:.8}},t.n+'/'+act.length),' '+(isExp?'\u25b2':'\u25bc')]),
     h('span',{key:'s',className:'pf-sc'},[h('b',{key:'a'},String(Math.round(t.ach)/10)),' / '+String(Math.round(t.poss)/10),' · '+(t.pct==null?'—':(t.pct+'%'))]),
+    saved?h('span',{key:'v',className:'pf-sv'},L('مسجّل','Saved')):h('span',{key:'v',className:'pf-sv off'},L('مش مسجّل','Not saved')),
     dirty?h('span',{key:'d',className:'pf-tag'},L('اتعدل بعد الحفظ','Changed after save')):null
    ]);
    var chips=isExp?h('div',{key:'c',className:'pf-chips'},act.map(function(c){
@@ -950,8 +956,8 @@ function PERFEV(){
    })):null;
    return h('div',{key:e.id,className:'pf-row pf-team'},[head,chips,
     h('div',{key:'nw',className:'pf-notew'},[h('span',{key:'nl',className:'pf-notel'},L('ملاحظة','Note')),h('textarea',{key:'nt'+e.id+'_'+day,className:'pf-note-in',defaultValue:PFNOTE(e.id,day),placeholder:L('اكتب ملاحظتك تحت الموظف…','Write a note for this employee…'),onBlur:function(ev){PFNOTESET(e.id,day,ev.target.value)}})]),
-    can&&!closed?h('div',{key:'sv',className:'pf-btns',style:{marginTop:'7px'}},[h('button',{key:'t',type:'button',className:'pf-btn gh',onClick:function(){tickAll(e)}},L('تعليم الكل','Tick all')),h('button',{key:'b',type:'button',className:'pf-btn pr',onClick:function(){saveEmp(e)}},L('حفظ','Save'))]):null,
-    srow?h('div',{key:'r',className:'pf-hist'},L('آخر تعديل: ','Last edit: ')+srow.at+(srow.by?(' · '+srow.by):'')):null]);
+    can&&!closed?h('div',{key:'sv',className:'pf-btns',style:{marginTop:'7px'}},[h('button',{key:'t',type:'button',className:'pf-btn gh',onClick:function(){tickAll(e)}},L('تعليم الكل','Tick all')),h('button',{key:'b',type:'button',className:'pf-btn pr'+(flash?' svd':''),onClick:function(){saveEmp(e)}},flash?L('اتحفظ ✓','Saved ✓'):L('حفظ','Save'))]):null,
+    saved?h('div',{key:'r',className:'pf-hist'},L('آخر تعديل: ','Last edit: ')+String((srow&&srow.at)||((PFDAYS().days||{})[day]||{}).at||'')+((srow&&srow.by)?(' · '+srow.by):'')):null]);
   }):h('div',{key:'0',className:'pf-empty'},L('مفيش حد ناقص. الكل تمام.','Nobody is short. Everyone is clear.')));
  }
  var tm=team();
