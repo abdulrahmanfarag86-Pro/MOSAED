@@ -859,7 +859,9 @@ function PERFEV(){
  var rows=PFROWS();
  function rowOf(id){for(var i=0;i<rows.list.length;i++){if(rows.list[i]&&rows.list[i].emp===id&&rows.list[i].date===day)return rows.list[i]}return null}
  function savedIn(id){var dd=PFDAYS().days||{};var sv=dd[day];if(!sv)return false;if(sv.emp&&sv.emp.length)return sv.emp.indexOf(id)>=0;return true}
- function base(id){var r=rowOf(id),cfgb=PFRD('attapp:cfg.v2',{}),dfOn=(cfgb.perfDefault==='none'&&(!cfgb.perfDefaultFrom||String(day)>=String(cfgb.perfDefaultFrom))),m={},def=((r&&r.miss)||savedIn(id))?1:(dfOn?0:1);act.forEach(function(c){m[c.id]=def});if(r&&r.miss)r.miss.forEach(function(x){if(x&&x.id!=null)m[x.id]=0});return m}
+ /* v8-5-103: a row counts as scored only when it actually carries misses. A row with miss:[] is a
+    note-only row (PFNOTESET writes one), so it must not make the day read as scored for that employee. */
+ function base(id){var r=rowOf(id),cfgb=PFRD('attapp:cfg.v2',{}),dfOn=(cfgb.perfDefault==='none'&&(!cfgb.perfDefaultFrom||String(day)>=String(cfgb.perfDefaultFrom))),m={},def=((r&&r.miss&&r.miss.length)||savedIn(id))?1:(dfOn?0:1);act.forEach(function(c){m[c.id]=def});if(r&&r.miss)r.miss.forEach(function(x){if(x&&x.id!=null)m[x.id]=0});return m}
  function state(id){if(draft[id])return draft[id];var m=base(id);var o=Object.assign({},draft);o[id]=m;return m}
  function tog(id,cid){var cur=Object.assign({},state(id));cur[cid]=cur[cid]?0:1;var o=Object.assign({},draft);o[id]=cur;setDraft(o);setMsg('');setBad(false)}
  function dayTot(id){var m=state(id),ach=0,poss=0,n=0;act.forEach(function(c){var mx=PFW(c);poss+=mx;if(m[c.id]){ach+=mx;n++}});return {ach:ach,poss:poss,n:n,pct:poss>0?Math.round(ach/poss*1000)/10:null}}
@@ -874,8 +876,11 @@ function PERFEV(){
    var m=state(e.id),miss=[];
    act.forEach(function(c){if(!m[c.id])miss.push({id:c.id,name:c.name,max:Math.round(PFW(c))/10})});
    var ix=-1;for(var i=0;i<o.list.length;i++){if(o.list[i]&&o.list[i].emp===e.id&&o.list[i].date===day){ix=i;break}}
-   if(!miss.length){if(ix>=0)o.list.splice(ix,1);return}
+   /* v8-5-103: a note already on the row survives the save, and a row that holds a note is never dropped */
+   var keep=(ix>=0&&o.list[ix]&&typeof o.list[ix].note==='string'&&o.list[ix].note.trim())?o.list[ix].note:'';
+   if(!miss.length){if(ix>=0){if(keep){o.list[ix].at=at;o.list[ix].by=who}else{o.list.splice(ix,1)}}return}
    var row={id:'pe_'+e.id+'_'+day,emp:e.id,date:day,miss:miss,at:at,by:who};
+   if(keep)row.note=keep;
    if(ix>=0)o.list[ix]=row;else o.list.push(row);n++;
   });
   PFWR('attapp:perfd.v1',o);
@@ -894,8 +899,10 @@ function PERFEV(){
   var o=PFROWS(),dd=PFDAYS(),who=PFWHO(),at=PFNOW(),m=state(e.id),miss=[];
   act.forEach(function(c){if(!m[c.id])miss.push({id:c.id,name:c.name,max:Math.round(PFW(c))/10})});
   var ix=-1;for(var i=0;i<o.list.length;i++){if(o.list[i]&&o.list[i].emp===e.id&&o.list[i].date===day){ix=i;break}}
-  if(!miss.length){if(ix>=0)o.list.splice(ix,1)}
-  else{var row={id:'pe_'+e.id+'_'+day,emp:e.id,date:day,miss:miss,at:at,by:who};if(ix>=0)o.list[ix]=row;else o.list.push(row)}
+  /* v8-5-103: same rule as save() — the note survives, and a row that holds a note is never dropped */
+  var keep=(ix>=0&&o.list[ix]&&typeof o.list[ix].note==='string'&&o.list[ix].note.trim())?o.list[ix].note:'';
+  if(!miss.length){if(ix>=0){if(keep){o.list[ix].at=at;o.list[ix].by=who}else{o.list.splice(ix,1)}}}
+  else{var row={id:'pe_'+e.id+'_'+day,emp:e.id,date:day,miss:miss,at:at,by:who};if(keep)row.note=keep;if(ix>=0)o.list[ix]=row;else o.list.push(row)}
   PFWR('attapp:perfd.v1',o);
   var ent=dd.days[day],emps=(ent&&ent.emp&&ent.emp.length)?ent.emp.slice():[];
   if(emps.indexOf(e.id)<0)emps.push(e.id);
@@ -932,8 +939,8 @@ function PERFEV(){
  else{
   var shown=staff.filter(function(e){if(!onlyMiss)return true;var t=dayTot(e.id);return t.ach<t.poss});
   body=h('div',{key:'b'},shown.length?shown.map(function(e){
-   var t=dayTot(e.id),r=rowOf(e.id),isExp=!!exp[e.id];
-   var dirty=r&&JSON.stringify(state(e.id))!==JSON.stringify(base(e.id));
+   var t=dayTot(e.id),r=rowOf(e.id),srow=(r&&r.miss&&r.miss.length)?r:null,isExp=!!exp[e.id];
+   var dirty=!!srow&&JSON.stringify(state(e.id))!==JSON.stringify(base(e.id));
    var head=h('div',{key:'h',className:'pf-dh'},[
     h('button',{key:'x',type:'button',className:'pf-btn',onClick:function(){var o=Object.assign({},exp);o[e.id]=!isExp;setExp(o)}},[e.name+' ',h('span',{key:'c',style:{fontWeight:400,opacity:.8}},t.n+'/'+act.length),' '+(isExp?'\u25b2':'\u25bc')]),
     h('span',{key:'s',className:'pf-sc'},[h('b',{key:'a'},String(Math.round(t.ach)/10)),' / '+String(Math.round(t.poss)/10),' · '+(t.pct==null?'—':(t.pct+'%'))]),
@@ -944,9 +951,9 @@ function PERFEV(){
     return h('button',{key:c.id,type:'button',className:'pf-chip'+(on?' on':''),disabled:!can||closed,onClick:function(){tog(e.id,c.id)}},[c.name+' ',h('span',{key:'m',className:'pf-cm'},'('+PFP(c)+')')])
    })):null;
    return h('div',{key:e.id,className:'pf-row pf-team'},[head,chips,
-    h('div',{key:'nw',className:'pf-notew'},[h('span',{key:'nl',className:'pf-notel'},L('ملاحظة','Note')),h('textarea',{key:'nt',className:'pf-note-in',defaultValue:PFNOTE(e.id,day),placeholder:L('اكتب ملاحظتك تحت الموظف…','Write a note for this employee…'),onBlur:function(ev){PFNOTESET(e.id,day,ev.target.value)}})]),
+    h('div',{key:'nw',className:'pf-notew'},[h('span',{key:'nl',className:'pf-notel'},L('ملاحظة','Note')),h('textarea',{key:'nt'+e.id+'_'+day,className:'pf-note-in',defaultValue:PFNOTE(e.id,day),placeholder:L('اكتب ملاحظتك تحت الموظف…','Write a note for this employee…'),onBlur:function(ev){PFNOTESET(e.id,day,ev.target.value)}})]),
     can&&!closed?h('div',{key:'sv',className:'pf-btns',style:{marginTop:'7px'}},[h('button',{key:'b',type:'button',className:'pf-btn pr',onClick:function(){saveEmp(e)}},L('حفظ','Save'))]):null,
-    r?h('div',{key:'r',className:'pf-hist'},L('آخر تعديل: ','Last edit: ')+r.at+(r.by?(' · '+r.by):'')):null]);
+    srow?h('div',{key:'r',className:'pf-hist'},L('آخر تعديل: ','Last edit: ')+srow.at+(srow.by?(' · '+srow.by):'')):null]);
   }):h('div',{key:'0',className:'pf-empty'},L('مفيش حد ناقص. الكل تمام.','Nobody is short. Everyone is clear.')));
  }
  var tm=team();
