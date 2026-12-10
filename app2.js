@@ -408,8 +408,136 @@ function PERF(p){
 
 
 /* v8-5-99: overall performance (month + branch + employees + team number) */
+/* v8-5-99: team gauge — one headline ring + criteria rows + staff chips (shape 2) */
+function PFGCSS(){try{if(document.getElementById('pfg-css'))return;var st=document.createElement('style');st.id='pfg-css';
+ st.textContent='.pfg-wrap{background:#fff;border-radius:16px;padding:13px 12px 12px;box-shadow:0 1px 3px rgba(11,43,51,.07)}'+
+ '.pfg{display:flex;flex-direction:column;align-items:center;gap:14px}'+
+ '.pfg-stage{position:relative;width:186px;height:186px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}'+
+ '.pfg-l{position:absolute;border-radius:50%;inset:0;border:20px solid rgba(49,172,204,.10)}'+
+ '.pfg-l.l1{transform:translateY(10px) scale(.955);box-shadow:0 12px 18px rgba(11,43,51,.07)}'+
+ '.pfg-l.l2{transform:translateY(6px) scale(.975);border-color:rgba(49,172,204,.15)}'+
+ '.pfg-l.l3{transform:translateY(3px) scale(.99);border-color:rgba(49,172,204,.09)}'+
+ '.pfg-svg{position:relative;width:186px;height:186px;display:block}'+
+ '.pfg-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}'+
+ '.pfg-mid b{font-size:33px;line-height:1;letter-spacing:-.5px;color:#173d47}'+
+ '.pfg-mid span{font-size:10px;color:#4f6672}'+
+ '.pfg-rows{width:100%;display:flex;flex-direction:column;gap:9px}'+
+ '.pfg-r{display:flex;flex-direction:column;gap:5px}'+
+ '.pfg-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11.5px;color:#3f5b66}'+
+ '.pfg-top b{color:#173d47;font-weight:700;font-size:11.5px}'+
+ '.pfg-bar{height:13px;border-radius:9px;background:#eef3f5;box-shadow:inset 0 2px 3px rgba(11,43,51,.12);overflow:hidden}'+
+ '.pfg-bar i{display:block;height:100%;border-radius:9px;box-shadow:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -2px 3px rgba(0,0,0,.07)}'+
+ '.pfg-sub{font-size:10.5px;color:#4f6672;margin-top:9px;text-align:center}'+
+ '.pfg-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}'+
+ '.pfg-ch{display:inline-flex;align-items:center;gap:5px;background:#fff;border-radius:11px;padding:6px 9px;font-size:11px;color:#3f5b66;box-shadow:0 4px 10px rgba(49,172,204,.13),inset 0 2px 0 rgba(255,255,255,.95);border:1px solid rgba(11,43,51,.05)}'+
+ '.pfg-ch b{color:#173d47}'+
+ '.pfg-ch u{text-decoration:none;width:7px;height:7px;border-radius:50%;flex:0 0 auto}'+
+ '.pfg-branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin-top:10px}'+
+ '.pfg-mini{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border-radius:14px;padding:10px 8px;border:1px solid rgba(11,43,51,.05);box-shadow:0 5px 12px rgba(49,172,204,.13),inset 0 2px 0 rgba(255,255,255,.95)}'+
+ '.pfg-mini .pfg-stage,.pfg-mini .pfg-svg{width:92px;height:92px}'+
+ '.pfg-mini .pfg-mid b{font-size:17px}'+
+ '.pfg-mini .pfg-mid span{display:none}'+
+ '.pfg-mini .nm{font-size:11px;color:#3f5b66;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+ '.pfg-mini .pv{font-size:11px;font-weight:700;color:#173d47}'+
+ '.pfg-mini .cv{font-size:9.5px;color:#7b8f97;text-align:center;line-height:1.25}'+
+ '@media (min-width:560px){.pfg{flex-direction:row;align-items:center;gap:26px}.pfg-stage,.pfg-svg{width:230px;height:230px}.pfg-mid b{font-size:41px}.pfg-rows{flex:1 1 auto}.pfg-sub{text-align:right}}'+
+ '.pfg{animation:pfgIn .45s ease-out both}'+
+ '.pfg-stage{border-radius:50%;box-shadow:0 6px 14px rgba(11,43,51,.10);animation:pfgBreathe 4.6s ease-in-out 0s infinite;will-change:box-shadow;--sc:rgba(11,43,51,.08);--sc2:rgba(11,43,51,.13)}'+
+ '.pfg-bar{animation:pfgBreathe 4.6s ease-in-out var(--dl,0s) infinite;will-change:box-shadow;--sc:rgba(49,172,204,.08);--sc2:rgba(49,172,204,.14)}'+
+ '@keyframes pfgBreathe{0%,100%{transform:none;box-shadow:0 5px 12px var(--sc,rgba(49,172,204,.15)),inset 0 2px 0 rgba(255,255,255,.95)}50%{transform:none;box-shadow:0 13px 24px var(--sc2,rgba(49,172,204,.3)),inset 0 2px 0 rgba(255,255,255,.95)}}'+
+ '@keyframes pfgIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}'+
+ '@media (prefers-reduced-motion:reduce){.pfg,.pfg-stage,.pfg-bar{animation:none}}';
+ (document.head||document.documentElement).appendChild(st)}catch(e){}}
+function PFGCOL(ix){var P=['#5fbdb8','#e0a044','#8a9fe0','#e07f9c','#8cc46a','#b78fd6','#5fb4d6','#d9a45f','#9d8ccb','#6cbfa4'];return P[ix%P.length]}
+/* one shared indicator: team total, employee total — same ring, same rows, same motion */
+function PFGAUGE(p){
+ PFGCSS();
+ var h=El.createElement;
+ var isEn=false;try{isEn=(JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}').lang==='en')}catch(e){}
+ function L(a,b){return isEn?b:a}
+ p=p||{};
+ var tp=(p.pct==null?null:p.pct);
+ var rows=p.rows||[],chips=p.chips||[];
+ var RING_R=66,RING_C=2*Math.PI*RING_R,RING_D=(tp==null?0:(RING_C*Math.max(0,Math.min(100,tp))/100));
+ var arcProps={cx:100,cy:100,r:RING_R,fill:'none','stroke-width':26,'stroke-linecap':'butt','stroke-dasharray':RING_D.toFixed(1)+' '+RING_C.toFixed(1)};
+ function arcAt(dy,stroke,extra){var o={};for(var k in arcProps)o[k]=arcProps[k];o.key='a'+dy;o.stroke=stroke;o.transform='rotate(-90 100 100) translate(0 '+(dy||0)+')';if(extra)for(var k2 in extra)o[k2]=extra[k2];return h('circle',o)}
+ var ringSvg=h('svg',{key:'svg',className:'pfg-svg',viewBox:'0 0 200 200',role:'img','aria-label':L('دايرة الأداء','Performance ring')},[
+  h('defs',{key:'d'},[
+   h('linearGradient',{key:'body',id:'pfgbody',x1:'0',y1:'0',x2:'0',y2:'1'},[
+    h('stop',{key:'a',offset:'0%','stop-color':'#7fd9e4'}),
+    h('stop',{key:'b',offset:'55%','stop-color':'#3fb4d1'}),
+    h('stop',{key:'c',offset:'100%','stop-color':'#2389a8'})]),
+   h('linearGradient',{key:'spec',id:'pfgspec',x1:'0',y1:'0',x2:'0',y2:'1'},[
+    h('stop',{key:'a',offset:'0%','stop-color':'#ffffff','stop-opacity':'0.85'}),
+    h('stop',{key:'b',offset:'60%','stop-color':'#ffffff','stop-opacity':'0.10'}),
+    h('stop',{key:'c',offset:'100%','stop-color':'#ffffff','stop-opacity':'0'})]),
+   h('radialGradient',{key:'well',id:'pfgwell',cx:'50%',cy:'42%',r:'62%'},[
+    h('stop',{key:'a',offset:'0%','stop-color':'#ffffff'}),
+    h('stop',{key:'b',offset:'100%','stop-color':'#eef5f7'})]),
+   h('filter',{key:'sh',id:'pfgsh',x:'-40%',y:'-40%',width:'180%',height:'190%'},[
+    h('feDropShadow',{key:'s',dx:'0',dy:'9',stdDeviation:'7','flood-color':'#0b2b33','flood-opacity':'0.22'})]),
+   h('filter',{key:'in',id:'pfgin',x:'-30%',y:'-30%',width:'160%',height:'160%'},[
+    h('feDropShadow',{key:'s',dx:'0',dy:'2',stdDeviation:'2.4','flood-color':'#0b2b33','flood-opacity':'0.16'})])
+  ]),
+  h('circle',{key:'well',cx:100,cy:100,r:RING_R-13,fill:'url(#pfgwell)'}),
+  h('g',{key:'track',filter:'url(#pfgin)'},[
+   h('circle',{key:'bg',cx:100,cy:100,r:RING_R,fill:'none',stroke:'#dde8eb','stroke-width':26}),
+   h('circle',{key:'in',cx:100,cy:100,r:RING_R-12.5,fill:'none',stroke:'#ffffff','stroke-width':1.6,'stroke-opacity':'0.85'}),
+   h('circle',{key:'out',cx:100,cy:100,r:RING_R+12.5,fill:'none',stroke:'#b9cfd6','stroke-width':1.4,'stroke-opacity':'0.55'})
+  ]),
+  RING_D>0?h('g',{key:'val',filter:'url(#pfgsh)'},[
+   arcAt(6,'#1d7e9c'),
+   arcAt(3.4,'#2494b3'),
+   arcAt(1.2,'#2ea6c6'),
+   arcAt(0,'url(#pfgbody)'),
+   arcAt(-4.6,'url(#pfgspec)',{'stroke-width':8})
+  ]):null
+ ]);
+ var rowsBox=h('div',{key:'r',className:'pfg-rows'},rows.length?rows.map(function(a,ix){
+  /* numbers stay in their own LTR runs so RTL never reorders "0 / 200" into "200 / 0" */
+  var LTR=function(t){return h('bdi',{dir:'ltr',style:{unicodeBidi:'isolate'}},t)};
+  var bits=[LTR(a.pct==null?'—':(String(a.pct)+'%'))];
+  if(a.wp!=null)bits.push(L('وزن ','weight ')+a.wp+'%');
+  if(a.money!=null)bits.push(LTR(a.money+' / '+a.mtot));
+  var line=[];
+  bits.forEach(function(b,bi){if(bi)line.push(' · ');line.push(b)});
+  return h('div',{key:String(a.id),className:'pfg-r'},[
+   h('div',{key:'t',className:'pfg-top'},[h('span',{key:'n'},String(a.name||'')),h('b',{key:'v'},line)]),
+   h('div',{key:'b',className:'pfg-bar',style:{'--dl':((ix*0.35).toFixed(2))+'s'}},[
+    h('i',{key:'i',style:{width:(a.pct==null?0:Math.max(0,Math.min(100,a.pct)))+'%',background:a.color||PFGCOL(ix)}})])
+  ]);
+ }):h('div',{key:'0',className:'pf-empty'},L('مفيش معايير متقيّمة الشهر ده.','No scored criteria this month.')));
+ var chipsBox=chips.length?h('div',{key:'c',className:'pfg-chips'},chips.map(function(x){
+  var v=(x.pct==null?null:x.pct);
+  return h('span',{key:String(x.id),className:'pfg-ch'},[
+   h('u',{key:'u',style:{background:(v==null?'#cfdde2':(v>=85?'#5fbdb8':(v>=80?'#e0a044':'#e07f9c')))}}),
+   String(x.name||'')+' ',
+   h('b',{key:'b'},(v==null?'—':(v+'%')))
+  ]);
+ })):null;
+ return h('div',{key:'t',className:p.compact?'pfg-mini':'pfg-wrap'},[
+  p.title?h('div',{key:'h',className:'pf-gen-th'},String(p.title)):null,
+  h('div',{key:'g',className:p.compact?'pfg-mini-in':'pfg'},[
+   h('div',{key:'s',className:'pfg-stage'},[
+    h('div',{key:'l1',className:'pfg-l l1'}),
+    h('div',{key:'l2',className:'pfg-l l2'}),
+    h('div',{key:'l3',className:'pfg-l l3'}),
+    ringSvg,
+    h('div',{key:'m',className:'pfg-mid'},[
+     h('b',{key:'b'},tp==null?'—':(String(tp)+'%')),
+     h('span',{key:'s'},L('إجمالي الأداء','Overall'))
+    ])
+   ]),
+   p.compact?null:rowsBox
+  ]),
+  p.compact?h('div',{key:'n',className:'nm'},String(p.name||'')):null,
+  p.compact?(p.cov==null?null:h('div',{key:'cv',className:'cv'},[L('مسجل ','saved '),h('bdi',{key:'n',dir:'ltr',style:{unicodeBidi:'isolate'}},String(p.cov)+' / '+String(p.den)),' '+L('يوم','days')])):null,
+  p.compact?null:(p.sub?h('div',{key:'s2',className:'pfg-sub'},String(p.sub)):null),
+  p.compact?null:chipsBox
+ ]);
+}
 function PERFGEN(){
- PERFCSS();
+ PERFCSS();PFGCSS();
  var h=El.createElement;
  var isEn=false;try{isEn=(JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}').lang==='en')}catch(e){}
  function L(a,b){return isEn?b:a}
@@ -423,10 +551,49 @@ function PERFGEN(){
  var rows=[];emps.forEach(function(e){var cl=PFCLINK(cfg,e.id,ym);if(br&&cl!==br)return;rows.push({e:e,r:PFCALC(e.id,ym),cl:cl})});
  rows.sort(function(a,b){return String(a.e.name||'').localeCompare(String(b.e.name||''),'ar')});
  function pack(list){return list.map(function(x){return {pct:x.r.pct,cov:x.r.covPct,ach:x.r.ach,poss:x.r.poss,id:x.e.id,name:x.e.name}})}
- var team,parts=[];
- if(br){team=window.XM_TEAMAGG(pack(rows),br,minC)}
- else{var tot=0,n=0;for(var c=1;c<=Math.max(names.length,1);c++){var rc=rows.filter(function(x){return x.cl===c});if(!rc.length)continue;var a=window.XM_TEAMAGG(pack(rc),c,minC);if(a.pct!=null){tot+=a.pct;n++;parts.push({c:c,name:names[c-1]||('عيادة '+c),pct:a.pct})}}team={pct:n?Math.round(tot/n*10)/10:null,used:rows.length,excluded:[]}}
+ /* one aggregation over the selected scope, under the facility's own team rule (avg / weighted) */
+ var team=window.XM_TEAMAGG(pack(rows),br,minC),parts=[],branches=[];
+ if(br===0){
+  for(var c1=1;c1<=Math.max(names.length,1);c1++){
+   var rc1=rows.filter(function(x){return x.cl===c1});
+   if(!rc1.length)continue;
+   var ag1=window.XM_TEAMAGG(pack(rc1),c1,minC);
+   var cv1=0,dn1=0;
+   rc1.forEach(function(x){var rr=x.r||{};cv1+=(+rr.cov||0);dn1+=(+(PFCLOSED(ym)?(rr.denTot==null?rr.covTot:rr.denTot):rr.covTot)||0)});
+   /* a branch always shows a number: no evaluations = 0, with its coverage line beside it so 0 is not read as bad performance */
+   /* recorded days can exceed the month divisor (records land on non-work days), coverage never reads above full */
+   if(dn1>0&&cv1>dn1)cv1=dn1;
+   branches.push({c:c1,name:names[c1-1]||('عيادة '+c1),pct:(ag1&&ag1.pct!=null)?ag1.pct:0,cov:cv1,den:dn1});
+  }
+  parts=branches.filter(function(b){return b.pct!=null});
+ }
  var exc={};(team.excluded||[]).forEach(function(x){exc[x.id]=1});
+ /* per-criterion team aggregate: sums each counted employee's own detail, so a closed month reads its frozen
+    snapshot detail inside PFCALC and is never recomputed from today's definitions */
+ var PAL2=['#5fbdb8','#e0a044','#8a9fe0','#e07f9c','#8cc46a','#b78fd6','#5fb4d6','#d9a45f','#9d8ccb','#6cbfa4'];
+ var agg={},order=[];
+ rows.forEach(function(x){
+  if(exc[x.e.id])return;var r=x.r;if(!r||!r.det||!r.det.length)return;
+  r.det.forEach(function(d){
+   if(!d||!(+d.w>0))return;
+   var a=agg[d.id];
+   if(!a){a=agg[d.id]={id:d.id,name:d.name,w:0,s:0,pay:d.pay,earned:0,n:0};order.push(a)}
+   a.w+=(+d.w||0);a.s+=(+d.s||0);a.n++;
+   if(d.money!=null)a.earned+=(+d.money||0);
+   if(a.pay==null&&d.pay!=null)a.pay=d.pay;
+  });
+ });
+ order.sort(function(a,b){return a.id-b.id});
+ var critDef={};
+ try{var snp0=PFRD('attapp:perfsnap.v1',{m:{}});var sd0=(snp0.m&&snp0.m[ym]&&snp0.m[ym].crit)||null;((sd0&&sd0.length)?sd0:(PFCRIT().list||[])).forEach(function(c){critDef[c.id]=c})}catch(e){}
+ var aggRows=order.map(function(a,ix){
+  var cd=critDef[a.id];
+  return {id:a.id,name:a.name,color:PAL2[ix%PAL2.length],
+   pct:a.w>0?Math.round(a.s/a.w*1000)/10:null,
+   wp:cd?Math.round(PFW(cd))/10:null,
+   money:(a.pay!=null&&a.n>0)?Math.round(a.earned*100)/100:null,
+   mtot:(a.pay!=null&&a.n>0)?Math.round(a.pay*a.n*100)/100:null};
+ });
  /* months: 12 back .. 2 forward */
  var opts=[],now=new Date(+today.slice(0,4),+today.slice(5,7)-1,1);
  for(var k=-12;k<=2;k++){var d2=new Date(now.getFullYear(),now.getMonth()+k,1);var v=d2.getFullYear()+'-'+PFP2(d2.getMonth()+1);opts.push(h('option',{key:v,value:v},v+(v===today?L(' (الشهر ده)',' (this month)'):'')))}
@@ -437,12 +604,18 @@ function PERFGEN(){
   h('div',{key:'m',className:'pf-gen-f'},[h('label',{key:'l'},L('الشهر','Month')),sel]),
   h('div',{key:'b',className:'pf-gen-f'},[h('label',{key:'l'},L('الفرع','Branch')),h('div',{key:'c',className:'pf-gen-chips'},chips)])
  ]);
- var teamBox=h('div',{key:'t',className:'pf-gen-team'},[
-  h('div',{key:'h',className:'pf-gen-th'},L('الأداء العام للفريق','Team overall')+' · '+ym),
-  h('div',{key:'n',className:'pf-gen-tn'},[h('b',{key:'a'},team.pct==null?'—':String(team.pct)),h('span',{key:'b'},'%')]),
-  h('div',{key:'s',className:'pf-gen-ts'},(team.used||0)+' '+L('موظف داخل الحساب','staff counted')+((team.excluded||[]).length?(' · '+(team.excluded||[]).length+' '+L('مستبعد','excluded')):'')),
-  parts.length?h('div',{key:'p',className:'pf-gen-parts'},parts.map(function(x){return h('span',{key:x.c,className:'pf-gen-part'},x.name+': '+x.pct+'%')})):null
- ]);
+ var chipsList=rows.filter(function(x){return !exc[x.e.id]}).map(function(x){return {id:x.e.id,name:x.e.name,pct:(x.r&&x.r.pct!=null)?x.r.pct:null}});
+ var gauge=PFGAUGE({
+  title:L('الأداء العام للفريق','Team overall')+' \u00b7 '+ym,
+  pct:(team.pct==null?(rows.length?0:null):team.pct),
+  rows:aggRows,
+  sub:(team.used||0)+' '+L('موظف داخل الحساب','staff counted')+((team.excluded||[]).length?(' \u00b7 '+(team.excluded||[]).length+' '+L('مستبعد','excluded')):''),
+  chips:chipsList
+ });
+ /* level 2: one indicator per branch, each readable on its own; wraps instead of shrinking */
+ var branchRow=(br===0&&branches.length>1)?h('div',{key:'br',className:'pfg-branches'},branches.map(function(b){
+  return PFGAUGE({key:'b'+b.c,compact:true,name:b.name,pct:b.pct,cov:b.cov,den:b.den});
+ })):null;
  var list=rows.length?rows.map(function(x){
   var bad=!!exc[x.e.id],low=x.r&&x.r.low&&!x.r.notEval,nev=x.r&&x.r.notEval;
   return h('div',{key:x.e.id,className:'pf-gen-row'+(bad?' x':''),},[
@@ -453,7 +626,7 @@ function PERFGEN(){
    ])
   ]);
  }):h('div',{key:'0',className:'pf-empty'},L('مفيش موظفين في الفرع ده.','No employees in this branch.'));
- return h('div',{id:'xm-perfg'},[head,teamBox,h('div',{key:'l',className:'pf-gen-list'},list)]);
+ return h('div',{id:'xm-perfg'},[head,gauge,branchRow,h('div',{key:'l',className:'pf-gen-list'},list)]);
 }
 
 function PERFHOME(){PERFBREATH();
@@ -468,7 +641,10 @@ function PERFHOME(){PERFBREATH();
  ]);
  return h('div',{id:'xm-perf'},[
   h('div',{key:'t',className:'xm-blk-h xm-blk-h2'},L('الأداء والمعايير','Performance & criteria')),
-  h('div',{key:'g',className:'pf2'},[
+  strip,
+  tab==='ev'
+   ? h('div',{key:'ev',className:'pf-ev'},[h(PERFEV,{key:'e'})])
+   : h('div',{key:'g',className:'pf2'},[
    h('div',{key:'r',className:'pf2-c'},[h('div',{key:'rh',className:'pf2-h'},L('تعريف الأداء','Criteria setup')),h(PERFCRIT,{key:'c'})]),
    h('div',{key:'l',className:'pf2-c'},[h('div',{key:'lh',className:'pf2-h'},L('الأداء العام','Overall performance')),h(PERFGEN,{key:'x'})])
   ])
@@ -642,7 +818,7 @@ function PERFEV(){
  var q7=El.useState(false),bad=q7[0],setBad=q7[1];
  var can=PFEDIT();
  var ym=String(day).slice(0,7),closed=PFCLOSED(ym),act=PFACT(day);
- var staff=(emps.list||[]).filter(function(e){return e&&e.status!=='E'&&e.status!=='D'}).sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''))});var scId=(function(){try{return +window.__attClin||0}catch(e){return 0}})();if(scId)staff=staff.filter(function(e){var ls=e.links||[];for(var i2=0;i2<ls.length;i2++){var l2=ls[i2];if(l2&&+l2.c===scId&&(!l2.end||String(l2.end).slice(0,10)>=String(day).slice(0,10)))return true}return false});var qs=El.useState(0),scTick=qs[0],setScTick=qs[1];El.useEffect(function(){function f(){setScTick(function(x){return x+1})}try{window.addEventListener('att:scope',f);return function(){window.removeEventListener('att:scope',f)}}catch(e){}},[]);
+ var staff=(emps.list||[]).filter(function(e){return e&&e.status!=='E'&&e.status!=='D'}).sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''))});var scId=(function(){try{if(!window.__qcExplicit&&window.__qcDefault!=null)return (window.__qcDefault==='all'?0:+window.__qcDefault);return +window.__attClin||0}catch(e){return 0}})();if(scId)staff=staff.filter(function(e){var ls=e.links||[];for(var i2=0;i2<ls.length;i2++){var l2=ls[i2];if(l2&&+l2.c===scId&&(!l2.end||String(l2.end).slice(0,10)>=String(day).slice(0,10)))return true}return false});var qs=El.useState(0),scTick=qs[0],setScTick=qs[1];El.useEffect(function(){function f(){setScTick(function(x){return x+1})}try{window.addEventListener('att:scope',f);return function(){window.removeEventListener('att:scope',f)}}catch(e){}},[]);
  var rows=PFROWS();
  function rowOf(id){for(var i=0;i<rows.list.length;i++){if(rows.list[i]&&rows.list[i].emp===id&&rows.list[i].date===day)return rows.list[i]}return null}
  function savedIn(id){var dd=PFDAYS().days||{};var sv=dd[day];if(!sv)return false;if(sv.emp&&sv.emp.length)return sv.emp.indexOf(id)>=0;return true}
@@ -902,7 +1078,11 @@ function PERFEMP(empId){
    ])
   ])
  }):h('div',{className:'pf-empty',key:'0'},L('مفيش معايير متعرّفة. أضفها من تبويب «أداء الموظفين».','No criteria defined. Add them from the “Staff performance” tab.'));
- var donut=PFDONUT({det:r.det,poss:r.poss,ach:r.ach,pct:r.pct});
+ var gaugeRows=rows.filter(function(c){var d=detMap[c.id];return d&&(+d.w>0)}).map(function(c){
+  var d=detMap[c.id];
+  return {id:c.id,name:c.name,pct:Math.round((+d.s||0)/(+d.w||1)*1000)/10,wp:PFP(c),money:(d.money==null?null:d.money),mtot:(c.pay==null?null:c.pay)};
+ });
+ var donut=PFGAUGE({title:L('أداء الموظف','Employee performance')+' \u00b7 '+mSel,pct:r.pct,rows:gaugeRows,sub:null,chips:null});
  return h('div',{id:'xm-perf'},[ 
   h('div',{className:'pf-h',key:'h'},[h('b',{key:'b'},L('أداء الموظف','Employee performance')),h('span',{key:'s'},L('درجات الموظف وإجمالي الشهر','Scores and the month total'))]),
   sum,
