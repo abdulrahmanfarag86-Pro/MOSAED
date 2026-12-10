@@ -725,7 +725,7 @@ function touchKT(k){try{var o=getKT();o[k]=new Date().toISOString();rawSet.call(
 function getKB(){var m=getMeta();return m.kb||{}}
 Storage.prototype.setItem=function(k,v){if(this===LS&&!PULLING&&syncable(k)&&PULLP[k]){try{v=mpMergeKey(PULLP[k].base,PULLP[k].fresh,v)}catch(e){v=PULLP[k].fresh}}rawSet.call(this,k,v);if(this===LS&&!PULLING&&syncable(k)){dirty[k]=1;delete delk[k];touchKT(k);schedule();savePending()}};
 Storage.prototype.removeItem=function(k){if(this===LS&&!PULLING&&syncable(k)&&PULLP[k]){dirty[k]=1;delete delk[k];touchKT(k);schedule();savePending();return}rawRem.call(this,k);if(this===LS&&!PULLING&&syncable(k)){delk[k]=1;delete dirty[k];touchKT(k);schedule();savePending()}};
-function schedule(){var m=getMeta();if(!ORG||m.auto===false||!m.synced||!canWrite()||!LS.getItem('attapp:emp.v2'))return;clearTimeout(timer);timer=setTimeout(autoPush,4000)}
+var retryT=null,retryN=0; function rearm(ms){try{clearTimeout(retryT)}catch(e){}retryT=setTimeout(function(){retryT=null;try{autoPush()}catch(e){}},ms)} function schedule(){var m=getMeta();if(!ORG||m.auto===false||!m.synced||!canWrite()||!LS.getItem('attapp:emp.v2'))return;clearTimeout(timer);timer=setTimeout(autoPush,4000)}
 function canWrite(){return ORG&&!ORG.expired&&(ORG.role==='owner'||ORG.role==='manager'||(ORG.role==='assistant'&&!ORG.suspended&&anyPerm()))}
 function localKeys(){var o=[];for(var i=0;i<LS.length;i++){var k=LS.key(i);if(syncable(k))o.push(k)}return o}
 async function cloudMax(){var r=await sb.from('app_data').select('updated_at').eq('org_id',ORG.id).order('updated_at',{ascending:false}).limit(1);return(r.data&&r.data[0])?r.data[0].updated_at:null}
@@ -736,7 +736,9 @@ function syncChip(){try{
  if(!el){el=document.createElement('div');el.id='mp-syncst';document.body.appendChild(el)}
  var m=getMeta();var last=m.at?' · آخر رفع: '+new Date(m.at).toLocaleString(lang()==='en'?'en-GB':'ar-EG',{dateStyle:'short',timeStyle:'short'}):'';
  var txt='',kind='';
- if(n>0){kind='pend';txt=(lang()==='en'?'There are changes not uploaded yet: ':'فيه تغييرات لسه ما اترفعتش: ')+n+last}
+ if(BUSY){kind='pend';txt=(lang()==='en'?'Uploading…':'بترفع…')+last}
+ else if(n>0&&m.err&&m.err.msg){kind='bad';txt=(lang()==='en'?'Upload failed: ':'الرفع فشل: ')+m.err.msg+(lang()==='en'?' · retrying':' · بيحاول تاني')+last}
+ else if(n>0){kind='pend';txt=(lang()==='en'?'There are changes not uploaded yet: ':'فيه تغييرات لسه ما اترفعتش: ')+n+last}
  if(!txt){el.style.display='none';return}
  el.style.display='';el.className=kind;el.textContent=txt;
 }catch(e){}}
@@ -760,16 +762,18 @@ function uiTyping(){try{var el=document.activeElement;if(!el)return false;var tg
 function uiBusy(){try{if(document.body&&document.body.classList.contains("pg-open"))return true;if(uiTyping())return true;if(Date.now()-(window.__uiIn||0)<2500)return true}catch(e){}return false}
 function tryReload(){if(!NEEDRL)return;if(uiBusy())return;NEEDRL=false;try{location.reload()}catch(e){}}
 try{document.addEventListener("input",function(){window.__uiIn=Date.now()},true);document.addEventListener("change",function(){window.__uiIn=Date.now()},true);document.addEventListener("focusout",function(){if(NEEDRL)setTimeout(tryReload,600)},true);document.addEventListener("visibilitychange",function(){if(NEEDRL&&document.visibilityState==="visible")setTimeout(tryReload,600)});setInterval(tryReload,2000)}catch(e){}
-async function autoPush(force){if(BUSY)return;var m0=getMeta();if(!ORG||!m0.synced||m0.auto===false||!canWrite())return;if(!force&&!Object.keys(dirty).length&&!Object.keys(delk).length)return;
- BUSY=true;var landed=0;
- try{var rc=await reconcile();landed=rc.landed;var keys=Object.keys(dirty),dels=Object.keys(delk);
+async function autoPush(force){if(BUSY){rearm(3000);return}var m0=getMeta();if(!ORG||!m0.synced||m0.auto===false||!canWrite()){if(Object.keys(dirty).length||Object.keys(delk).length)rearm(30000);return}if(!force&&!Object.keys(dirty).length&&!Object.keys(delk).length)return;
+ BUSY=true;var landed=0;try{syncChip()}catch(e){}
+ try{var rc=await reconcile();landed=rc.landed;var keys=Object.keys(dirty),dels=Object.keys(delk);var snap={};keys.forEach(function(k){snap[k]=LS.getItem(k)});
   var now=new Date().toISOString();
   var rows=keys.map(function(k){return{org_id:ORG.id,k:k,v:{s:LS.getItem(k)},updated_at:now}}).filter(function(r){return r.v.s!=null});
   rows=await teamSplit(rows);if(rows.length){var r=await sb.from('app_data').upsert(rows,{onConflict:'org_id,k'});if(r.error)throw r.error}
   for(var i=0;i<dels.length;i++){var d=await sb.from('app_data').delete().eq('org_id',ORG.id).eq('k',dels[i]);if(d.error)throw d.error}
-  if(keys.length||dels.length){var m=getMeta();m.kb=m.kb||{};keys.forEach(function(k){m.kb[k]=now});dels.forEach(function(k){delete m.kb[k]});m.at=now;setMeta(m);keys.forEach(function(k){delete dirty[k];if(landed===0&&!NEEDRL)delete PULLP[k]});dels.forEach(function(k){delete delk[k]})}
-  savePending();try{syncChip()}catch(e){}}catch(e){try{savePending()}catch(e2){}}
- BUSY=false;if(landed>0){NEEDRL=true;tryReload()}}
+  if(keys.length||dels.length){var m=getMeta();m.kb=m.kb||{};keys.forEach(function(k){m.kb[k]=now});dels.forEach(function(k){delete m.kb[k]});m.at=now;try{delete m.err}catch(e){}setMeta(m);keys.forEach(function(k){if(LS.getItem(k)===snap[k]){delete dirty[k];if(landed===0&&!NEEDRL)delete PULLP[k]}});dels.forEach(function(k){if(LS.getItem(k)==null)delete delk[k]})}  retryN=0;
+  savePending();try{syncChip()}catch(e){}}catch(e){retryN=Math.min(retryN+1,6);var mm=getMeta();mm.err={at:new Date().toISOString(),msg:String((e&&e.message)||e||'?').slice(0,140)};try{setMeta(mm)}catch(e3){}try{savePending()}catch(e2){}}
+ BUSY=false;try{syncChip()}catch(e){}
+ if(Object.keys(dirty).length||Object.keys(delk).length){rearm(retryN?Math.min(60000,5000*Math.pow(2,retryN-1)):1500)}
+ if(landed>0){NEEDRL=true;tryReload()}}
 async function doPush(){if(!LS.getItem('attapp:emp.v2')){var _cm=await cloudMax();if(_cm)throw new Error('هذا الجهاز لا يحتوي على بيانات. اضغط «تنزيل بيانات النسخة الاحتياطية لهذا الجهاز» أولًا، ولا ترفع من جهاز فاضي.');}
 var now=new Date().toISOString(),keys=localKeys(),rows=keys.map(function(k){return{org_id:ORG.id,k:k,v:{s:LS.getItem(k)},updated_at:now}});
  rows=await teamSplit(rows);
@@ -4599,7 +4603,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-02';
+ var BUILD='v9-0-03';
  function tag(){
   try{
    var s=document.createElement('style');s.id='xm-ver-css';

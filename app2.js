@@ -812,17 +812,7 @@ function PERFCRIT(){
    h('input',{key:'i',id:'pf-mincov',className:'pf-in',style:{width:'96px'},inputMode:'decimal',defaultValue:String(PFRD('attapp:perfcfg.v1',{minCoverage:80}).minCoverage||80)}),
    h('button',{key:'s',type:'button',className:'pf-btn pr',onClick:function(){var el=document.getElementById('pf-mincov');var v=PFNUM(el?el.value:'');var n=isNaN(+v)?80:Math.max(0,Math.min(100,+v));PFWR('attapp:perfcfg.v1',{minCoverage:n});setErr('');bump(tk+1)}},L('حفظ','Save'))
   ]),
-  h('div',{key:'m2',className:'pf-btns',style:{marginTop:'8px'}},[
-   h('span',{key:'l',style:{fontSize:'11px',color:'#4f6672'}},L('الوضع الافتراضي للتعليم في الأداء اليومي (إعداد المنشأة)','Default ticks in daily performance (facility setting)')),
-   h('select',{key:'s',id:'pf-defmode',className:'pf-sel',defaultValue:((cfgC.perfDefault==='none')?'none':'all')},[
-     h('option',{key:'a',value:'all'},L('كل المعايير متعلّمة','All criteria ticked')),
-     h('option',{key:'n',value:'none'},L('بدون تعليم','No ticks'))
-   ]),
-   h('button',{key:'b',type:'button',className:'pf-btn pr',onClick:function(){var el=document.getElementById('pf-defmode');var v=(el&&el.value==='none')?'none':'all';
-     if(setCfgC)setCfgC(Object.assign({},cfgC,{perfDefault:v,perfDefaultFrom:PFTODAY()}));
-     else PFWR('attapp:cfg.v2',Object.assign({},PFRD('attapp:cfg.v2',{}),{perfDefault:v,perfDefaultFrom:PFTODAY()}));
-     bump(tk+1)}},L('حفظ','Save'))
-  ])
+  h('div',{key:'m2',className:'pf-note',style:{fontSize:'10.5px',marginTop:'8px'}},L('اليوم اللي مفيش فيه حفظ بيفتح من غير أي تعليم. علّم اللي عدّى، أو اضغط «تعليم الكل» جنب اسم الموظف، وبعدين «حفظ».','A day with no save opens with nothing ticked. Tick whoever passed, or press “Tick all” next to the employee, then Save.'))
  ]):null;
  var addBox=can?h('div',{key:'a',className:'pf-add'},[
    h('div',{className:'pf-f',key:'f'},[field(L('اسم المعيار','Criterion name'),'name',true),field(L('الوزن %','Weight %'),'val'),field(L('المقابل المادي (اختياري)','Monetary value (optional)'),'pay')]),
@@ -859,11 +849,12 @@ function PERFEV(){
  var rows=PFROWS();
  function rowOf(id){for(var i=0;i<rows.list.length;i++){if(rows.list[i]&&rows.list[i].emp===id&&rows.list[i].date===day)return rows.list[i]}return null}
  function savedIn(id){var dd=PFDAYS().days||{};var sv=dd[day];if(!sv)return false;if(sv.emp&&sv.emp.length)return sv.emp.indexOf(id)>=0;return true}
- /* v8-5-103: a row counts as scored only when it actually carries misses. A row with miss:[] is a
-    note-only row (PFNOTESET writes one), so it must not make the day read as scored for that employee. */
- function base(id){var r=rowOf(id),cfgb=PFRD('attapp:cfg.v2',{}),dfOn=(cfgb.perfDefault==='none'&&(!cfgb.perfDefaultFrom||String(day)>=String(cfgb.perfDefaultFrom))),m={},def=((r&&r.miss&&r.miss.length)||savedIn(id))?1:(dfOn?0:1);act.forEach(function(c){m[c.id]=def});if(r&&r.miss)r.miss.forEach(function(x){if(x&&x.id!=null)m[x.id]=0});return m}
- function state(id){if(draft[id])return draft[id];var m=base(id);var o=Object.assign({},draft);o[id]=m;return m}
- function tog(id,cid){var cur=Object.assign({},state(id));cur[cid]=cur[cid]?0:1;var o=Object.assign({},draft);o[id]=cur;setDraft(o);setMsg('');setBad(false)}
+ /* v8-5-104: a day with no saved record opens with nothing ticked, for every day of the month (the old
+    facility default and its "from today" stamp are gone). A row counts as scored only when it carries
+    misses: a miss:[] row is a note-only row and must not make the day read as scored. */
+ function base(id){var r=rowOf(id),m={},def=((r&&r.miss&&r.miss.length)||savedIn(id))?1:0;act.forEach(function(c){m[c.id]=def});if(r&&r.miss)r.miss.forEach(function(x){if(x&&x.id!=null)m[x.id]=0});return m}
+ function dkey(id){return String(id)+'_'+String(day)} function state(id){var _k=dkey(id);if(draft[_k])return draft[_k];var m=base(id);var o=Object.assign({},draft);o[_k]=m;return m}
+ function tog(id,cid){var _k=dkey(id);var cur=Object.assign({},state(id));cur[cid]=cur[cid]?0:1;var o=Object.assign({},draft);o[_k]=cur;setDraft(o);setMsg('');setBad(false)}
  function dayTot(id){var m=state(id),ach=0,poss=0,n=0;act.forEach(function(c){var mx=PFW(c);poss+=mx;if(m[c.id]){ach+=mx;n++}});return {ach:ach,poss:poss,n:n,pct:poss>0?Math.round(ach/poss*1000)/10:null}}
  function team(){var ach=0,poss=0;staff.forEach(function(e){var t=dayTot(e.id);ach+=t.ach;poss+=t.poss});return {ach:ach,poss:poss,pct:poss>0?Math.round(ach/poss*1000)/10:null}}
  function save(){
@@ -910,12 +901,19 @@ function PERFEV(){
   dd.days[day]={at:at,by:who,n:cnt,emp:emps};
   PFWR('attapp:perfdays.v1',dd);
   try{addLog(L('حفظ أداء ','Saved performance ')+day+' · '+e.name,'','perf')}catch(x){}
-  var nd=Object.assign({},draft);delete nd[e.id];setDraft(nd);bump(tk+1);
+  var nd=Object.assign({},draft);delete nd[dkey(e.id)];setDraft(nd);bump(tk+1);
   setMsg(L('اتحفظ لـ '+e.name+'.','Saved for '+e.name+'.'));setBad(false);
+ }
+ /* v8-5-104: one tap ticks every criterion for one employee, so a full day is tick-all + save */
+ function tickAll(e){
+  if(!can||closed)return;
+  var m={};act.forEach(function(c){m[c.id]=1});
+  var o=Object.assign({},draft);o[e.id]=m;setDraft(o);
+  setMsg(L('كل المعايير متعلّمة لـ '+e.name+'. اضغط حفظ لتثبيت اليوم.','All criteria ticked for '+e.name+'. Press Save to record the day.'));setBad(false);
  }
  function allClear(){
   if(!can||closed)return;
-  var o=Object.assign({},draft);staff.forEach(function(e){var m={};act.forEach(function(c){m[c.id]=1});o[e.id]=m});
+  var o=Object.assign({},draft);staff.forEach(function(e){var m={};act.forEach(function(c){m[c.id]=1});o[dkey(e.id)]=m});
   setDraft(o);setMsg(L('الكل تمام. اضغط حفظ للفريق لتثبيت اليوم.','Everyone clear. Press Save for the team to lock the day. '));setBad(false);
  }
  var wd=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
@@ -923,8 +921,8 @@ function PERFEV(){
  var di=null;try{di=new Date(day+'T00:00:00').getDay()}catch(x){}
  var dbar=h('div',{key:'d',className:'pf-dbar'},[
   h('label',{key:'l'},L('يوم التقييم','Scoring day')),
-  h('input',{key:'i',type:'date',className:'pf-in',value:day,onChange:function(ev){setDay(ev.target.value||PFTODAY());setDraft({});setMsg('')}}),
-  h('button',{key:'t',type:'button',className:'pf-btn gh',onClick:function(){setDay(PFTODAY());setDraft({});setMsg('')}},L('النهاردة','Today')),
+  h('input',{key:'i',type:'date',className:'pf-in',value:day,onChange:function(ev){setDay(ev.target.value||PFTODAY());setMsg('')}}),
+  h('button',{key:'t',type:'button',className:'pf-btn gh',onClick:function(){setDay(PFTODAY());setMsg('')}},L('النهاردة','Today')),
   di!=null?h('span',{key:'w',className:'pf-wd'},isEn?wdEn[di]:wd[di]):null,
   closed?h('span',{key:'c',className:'pf-tag'},L('مقفول','Closed')):null
  ]);
@@ -952,7 +950,7 @@ function PERFEV(){
    })):null;
    return h('div',{key:e.id,className:'pf-row pf-team'},[head,chips,
     h('div',{key:'nw',className:'pf-notew'},[h('span',{key:'nl',className:'pf-notel'},L('ملاحظة','Note')),h('textarea',{key:'nt'+e.id+'_'+day,className:'pf-note-in',defaultValue:PFNOTE(e.id,day),placeholder:L('اكتب ملاحظتك تحت الموظف…','Write a note for this employee…'),onBlur:function(ev){PFNOTESET(e.id,day,ev.target.value)}})]),
-    can&&!closed?h('div',{key:'sv',className:'pf-btns',style:{marginTop:'7px'}},[h('button',{key:'b',type:'button',className:'pf-btn pr',onClick:function(){saveEmp(e)}},L('حفظ','Save'))]):null,
+    can&&!closed?h('div',{key:'sv',className:'pf-btns',style:{marginTop:'7px'}},[h('button',{key:'t',type:'button',className:'pf-btn gh',onClick:function(){tickAll(e)}},L('تعليم الكل','Tick all')),h('button',{key:'b',type:'button',className:'pf-btn pr',onClick:function(){saveEmp(e)}},L('حفظ','Save'))]):null,
     srow?h('div',{key:'r',className:'pf-hist'},L('آخر تعديل: ','Last edit: ')+srow.at+(srow.by?(' · '+srow.by):'')):null]);
   }):h('div',{key:'0',className:'pf-empty'},L('مفيش حد ناقص. الكل تمام.','Nobody is short. Everyone is clear.')));
  }
