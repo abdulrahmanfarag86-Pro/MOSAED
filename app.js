@@ -4603,7 +4603,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-04';
+ var BUILD='v9-0-05';
  function tag(){
   try{
    var s=document.createElement('style');s.id='xm-ver-css';
