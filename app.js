@@ -565,7 +565,7 @@ function frame(inner,withOut){gate.dir=dirOf();gate.innerHTML=topbar(withOut)+'<
 var CUR=null;function view(){if(CUR)CUR()}
 function show(f){CUR=f;f()}
 /* ---------- screens ---------- */
-/* v9-0-27: the floating-tile logo (same asset, same look), centred on the loading screen, breathing + brand colour shift */
+/* v9-0-28: the floating-tile logo (same asset, same look), centred on the loading screen, breathing + brand colour shift */
 function FLC_CSS(){try{if(document.getElementById('xm-flc-css'))return;var st=document.createElement('style');st.id='xm-flc-css';
  st.textContent='.xm-flc{display:flex;justify-content:center;align-items:center;margin:0 auto;animation:xm-breathe 2.8s ease-in-out infinite,xm-hue 2.8s ease-in-out infinite}'+
  '.xm-flt{width:76px;height:76px;border-radius:26px;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#e3f4f9);box-shadow:0 2px 0 #fff inset,0 -3px 6px rgba(49,172,204,.25) inset,0 10px 16px rgba(30,86,104,.32)}'+
@@ -4669,7 +4669,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-27';
+ var BUILD='v9-0-29';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -6359,7 +6359,7 @@ setInterval(tick,30000);
  }catch(e){}
 })();
 
-/* v9-0-27: the loading gate can never stay on top of a rendered page */
+/* v9-0-28: the loading gate can never stay on top of a rendered page */
 (function(){try{
  function appReady(){var r=document.getElementById('root');if(!r)return false;if(r.children&&r.children.length>0)return true;return !!(r.querySelector&&r.querySelector('.att-card,.att-tabs,.att-tabs8,.set-cards,.pg-ttl,.att-h'))}
  function isLogin(g){return !!(g.querySelector&&g.querySelector('input[type=password],input[type=email],#gt-in,#gt-big,.gt-big'))}
