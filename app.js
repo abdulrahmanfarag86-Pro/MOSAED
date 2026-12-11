@@ -565,7 +565,18 @@ function frame(inner,withOut){gate.dir=dirOf();gate.innerHTML=topbar(withOut)+'<
 var CUR=null;function view(){if(CUR)CUR()}
 function show(f){CUR=f;f()}
 /* ---------- screens ---------- */
-function vLoading(){var tx='جاري التحميل…';try{var tt=t('loading');if(tt)tx=tt}catch(e){}frame('<div class="gt-c" id="mp-loading" style="text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px 16px;min-height:70vh">'+'<img src="'+L3D_M+'" alt="Mosaed" width="97" height="70" style="height:auto;max-width:100%">'+'<div class="mp-spin" aria-hidden="true"></div>'+'<div id="mp-loading-tx" role="status" style="font-weight:700;color:#17323b;font-size:16px">'+esc(tx)+'</div></div>')}
+/* v9-0-27: the floating-tile logo (same asset, same look), centred on the loading screen, breathing + brand colour shift */
+function FLC_CSS(){try{if(document.getElementById('xm-flc-css'))return;var st=document.createElement('style');st.id='xm-flc-css';
+ st.textContent='.xm-flc{display:flex;justify-content:center;align-items:center;margin:0 auto;animation:xm-breathe 2.8s ease-in-out infinite,xm-hue 2.8s ease-in-out infinite}'+
+ '.xm-flt{width:76px;height:76px;border-radius:26px;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#e3f4f9);box-shadow:0 2px 0 #fff inset,0 -3px 6px rgba(49,172,204,.25) inset,0 10px 16px rgba(30,86,104,.32)}'+
+ '.xm-flt img{width:52px;height:auto;display:block}'+
+ '@keyframes xm-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}'+
+ '@keyframes xm-hue{0%,100%{filter:hue-rotate(0deg) saturate(1.04)}50%{filter:hue-rotate(-18deg) saturate(1.16)}}'+
+ '@media (max-width:600px){.xm-flt{width:52px;height:52px;border-radius:17px}.xm-flt img{width:34px}}'+
+ '@media (prefers-reduced-motion:reduce){.xm-flc{animation:none!important}}';
+ document.head.appendChild(st)}catch(e){}}
+function FLC_MARK(){FLC_CSS();return '<div class="xm-flc"><div class="xm-flt"><img src="'+LOGO_B+'" alt="Mosaed"></div></div>'}
+function vLoading(){var tx='مساعد الحضور والرواتب';try{var tt=t('short');if(tt)tx=tt}catch(e){}frame('<div class="gt-c" id="mp-loading" style="text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px 16px;min-height:70vh">'+FLC_MARK()+'<div class="mp-spin" aria-hidden="true"></div>'+'<div id="mp-loading-tx" role="status" style="font-weight:700;color:#17323b;font-size:16px">'+esc(tx)+'</div></div>')}
 /* v9-0-01b: offline = a thin bar under the header; the blocking gate only when there is no local data at all */
 function hasLocalData(){try{
   var a=null;try{a=JSON.parse(LS.getItem('attauth:v1')||'null')}catch(e){}
@@ -4658,7 +4669,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-23';
+ var BUILD='v9-0-27';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -6348,7 +6359,7 @@ setInterval(tick,30000);
  }catch(e){}
 })();
 
-/* v9-0-23: the loading gate can never stay on top of a rendered page */
+/* v9-0-27: the loading gate can never stay on top of a rendered page */
 (function(){try{
  function appReady(){var r=document.getElementById('root');if(!r)return false;if(r.children&&r.children.length>0)return true;return !!(r.querySelector&&r.querySelector('.att-card,.att-tabs,.att-tabs8,.set-cards,.pg-ttl,.att-h'))}
  function isLogin(g){return !!(g.querySelector&&g.querySelector('input[type=password],input[type=email],#gt-in,#gt-big,.gt-big'))}
