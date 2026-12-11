@@ -415,8 +415,8 @@ function openData(){var old=document.getElementById('mp-dn');if(old){old.remove(
  var sv=document.createElement('button');sv.type='button';sv.className='mp-langbtn';sv.textContent=en?'Save':'حفظ';sv.onclick=function(){var n={};ins.forEach(function(i){var v=i.value.trim();if(v)n[i.getAttribute('data-k')]=v});try{localStorage.setItem('attapp:en.v1',JSON.stringify(n))}catch(e){}cache={};w.remove();setTimeout(apply,30)};
  var cb=document.createElement('button');cb.type='button';cb.className='mp-langbtn';cb.textContent=en?'Close':'إغلاق';cb.onclick=function(){w.remove()};bt.appendChild(sv);bt.appendChild(cb);w.appendChild(bt);document.body.appendChild(w)}
 function bar(){var b=document.getElementById('mp-bar');if(!b)return;var r=b.querySelector('.mp-bar-r');if(!r||b.querySelector('#mp-lang'))return;var x=document.createElement('button');x.id='mp-lang';x.type='button';x.className='mp-langbtn';x.setAttribute('data-lang',lang());x.textContent=lang()==='en'?'ع':'EN';x.onclick=function(){window.__langSwitch(lang()==='en'?'ar':'en')};r.insertBefore(x,r.firstChild);}
-function dnCard(){var g=document.getElementById('set-cards');if(!g)return;var l=lang(),x=document.getElementById('mp-dncard');if(x&&x.getAttribute('data-l')===l)return;if(x)x.remove();x=document.createElement('button');x.id='mp-dncard';x.type='button';x.className='att-btn set-card';x.setAttribute('data-l',l);x.onclick=openData;var ic={innerHTML:'<svg viewBox="0 0 24 24" class=\"gi\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d="M4 6h9M8.5 4v2M6 6c.6 3 2.6 5.4 5.5 7M12 6c-.6 3-3 5.8-7 7.5M13 20l4-9 4 9M14.5 17h5"/></svg>'};x.innerHTML='<span class="set-ic">'+(ic?ic.innerHTML:'')+'</span><span class="set-tx"><b>'+(l==='en'?'Data names':'أسماء البيانات')+'</b><small>'+(l==='en'?'English names for facilities, job titles, categories and finance items':'الأسماء الإنجليزية للمنشآت والمسميات والفئات وبنود المالية')+'</small></span>';g.appendChild(x)}
-setInterval(dnCard,700);
+function dnCard(){return;var g=document.getElementById('set-cards');if(!g)return;var l=lang(),x=document.getElementById('mp-dncard');if(x&&x.getAttribute('data-l')===l)return;if(x)x.remove();x=document.createElement('button');x.id='mp-dncard';x.type='button';x.className='att-btn set-card';x.setAttribute('data-l',l);x.onclick=openData;var ic={innerHTML:'<svg viewBox="0 0 24 24" class=\"gi\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d="M4 6h9M8.5 4v2M6 6c.6 3 2.6 5.4 5.5 7M12 6c-.6 3-3 5.8-7 7.5M13 20l4-9 4 9M14.5 17h5"/></svg>'};x.innerHTML='<span class="set-ic">'+(ic?ic.innerHTML:'')+'</span><span class="set-tx"><b>'+(l==='en'?'Data names':'أسماء البيانات')+'</b><small>'+(l==='en'?'English names for facilities, job titles, categories and finance items':'الأسماء الإنجليزية للمنشآت والمسميات والفئات وبنود المالية')+'</small></span>';g.appendChild(x)}
+window.__xmOpenData=openData;
 window.__langSwitch=function(l){
  if(window.__setLang){window.__setLang(l)}else{try{var c=JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}');c.lang=l;localStorage.setItem('attapp:cfg.v2',JSON.stringify(c))}catch(e){}}
  var x=document.getElementById('mp-lang');if(x){x.setAttribute('data-lang',l);x.textContent=l==='en'?'ع':'EN'}
@@ -4658,7 +4658,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-22';
+ var BUILD='v9-0-23';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -6207,7 +6207,7 @@ setInterval(tick,30000);
     curCl=RD().last||1;
     try{draw()}catch(e){closePanel()}
   }
-  function inject(){
+  function inject(){return;
     try{
       var box=document.getElementById('set-cards');
       if(!box)return;
@@ -6225,7 +6225,7 @@ setInterval(tick,30000);
   var t=null,obs=null,tm=null;function q(){if(t)return;t=setTimeout(function(){t=null;inject()},400)}
   try{obs=new MutationObserver(q);obs.observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
   document.addEventListener('click',q,true);
-  tm=setInterval(inject,2500);setTimeout(inject,1500);
+  window.__xmOpenTiset=open;
 })();
 
 /* ---------------- v9-0-01h5: two-column "add financial item" screen (additions right, deductions left) ----------------
@@ -6347,3 +6347,15 @@ setInterval(tick,30000);
   document.head.appendChild(st);
  }catch(e){}
 })();
+
+/* v9-0-23: the loading gate can never stay on top of a rendered page */
+(function(){try{
+ function appReady(){var r=document.getElementById('root');if(!r)return false;if(r.children&&r.children.length>0)return true;return !!(r.querySelector&&r.querySelector('.att-card,.att-tabs,.att-tabs8,.set-cards,.pg-ttl,.att-h'))}
+ function isLogin(g){return !!(g.querySelector&&g.querySelector('input[type=password],input[type=email],#gt-in,#gt-big,.gt-big'))}
+ function hide(why){var g=document.getElementById('mp-gate');if(!g||g.hidden)return false;if(isLogin(g))return false;g.hidden=true;try{document.documentElement.classList.remove('mpg-pending')}catch(e){}try{window.__gateForced=why}catch(e){}try{var l=document.getElementById('mp-loading');if(l&&l.parentNode)l.parentNode.removeChild(l)}catch(e){}return true}
+ var t0=Date.now(),iv=setInterval(function(){
+   if(!appReady())return;
+   if(document.getElementById('mp-loading')){if(hide('loading-after-render'))clearInterval(iv);return}
+   if(Date.now()-t0>9000){if(hide('cap-9s'))clearInterval(iv)}
+ },400);
+}catch(e){}})();
