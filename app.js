@@ -3883,7 +3883,37 @@ window.__mpComm=function(eid,cid,ym){
   return commCalc(eid,ym)}catch(err){return 0}};
 function commMonths(){var d=commData(),out=[];Object.keys(d.mo||{}).forEach(function(ym){var m=d.mo[ym];if(m&&m.st===2&&m.snap)out.push(ym)});return out.sort()}
 var CM=null,CP='m';
-function openComm(){CM=CM||ymNow();CP='m';ovOpen(x('cm_t'),'');drawComm()}
+/* v9-0-32: the commissions page uses the same back control as the rest of the app (teal square, left side) */
+function commBack(){try{
+ var host=document.getElementById('mp-ov');if(!host)return;
+ var body=document.getElementById('ov-b');
+ var old=document.getElementById('ov-x');if(old){old.style.setProperty('display','none','important');old.setAttribute('aria-hidden','true')}
+ var row=document.getElementById('ov-back-row');
+ if(!row){row=document.createElement('div');row.id='ov-back-row';row.className='gt-w xt-w';row.dir=host.dir||'rtl';
+  var b=document.createElement('button');b.type='button';b.id='ov-back-app';b.className='xback';b.setAttribute('aria-label',t('close'));
+  b.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M20 10 H11 L11 5 L4 12 L11 19 L11 14 H20 Z" fill="#fff"/></svg>';
+  b.addEventListener('click',function(){ovClose()});
+  row.appendChild(b);
+  var st=row.style;st.setProperty('padding-top','12px','important');st.setProperty('padding-bottom','0','important');
+  st.setProperty('padding-left','15px','important');st.setProperty('padding-right','15px','important');
+  st.setProperty('max-width','none','important');st.setProperty('margin','0','important');
+  st.setProperty('display','flex','important');st.setProperty('align-items','center','important');
+  st.setProperty('justify-content','flex-start','important');st.setProperty('direction','ltr','important');
+  if(body)host.insertBefore(row,body);else host.appendChild(row)}
+ var bb=document.getElementById('ov-back-app');
+ if(bb){var s2=bb.style;
+  s2.setProperty('width','56px','important');s2.setProperty('height','48px','important');
+  s2.setProperty('min-width','56px','important');s2.setProperty('min-height','48px','important');
+  s2.setProperty('border','0','important');s2.setProperty('border-radius','15px','important');
+  s2.setProperty('background','#1c7f96','important');s2.setProperty('color','#fff','important');
+  s2.setProperty('display','inline-flex','important');s2.setProperty('align-items','center','important');
+  s2.setProperty('justify-content','center','important');
+  s2.setProperty('box-shadow','0 4px 12px rgba(28,127,150,.35)','important');
+  s2.setProperty('cursor','pointer','important');s2.setProperty('padding','0','important');
+  s2.setProperty('flex','0 0 auto','important');
+  s2.setProperty('margin-right','auto','important');s2.setProperty('margin-left','0','important')}
+}catch(e){}}
+function openComm(){CM=CM||ymNow();CP='m';ovOpen(x('cm_t'),'');commBack();drawComm()}
 function drawComm(){
  var b=$('#ov-b',ov);if(!b)return;
  var d=commData(),c=d.cfg,E=emps(),ym=CM,per=CP;
@@ -4669,7 +4699,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-31';
+ var BUILD='v9-0-35';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{

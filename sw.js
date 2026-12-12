@@ -1,6 +1,6 @@
 /* Mosaed attendance app - offline shell. Works on GitHub Pages (same folder as index.html).
    Code files are network-first so a new deploy is picked up at once; the cache is only an offline fallback. */
-const C = 'mosaed-6753270f';
+const C = 'mosaed-41030009';
 const CODE = ['./', './index.html', './app.js', './app2.js', './manifest.webmanifest'];
 const ASSETS = ['./icon-192.png', './icon-512.png', './icon-180.png', './apple-touch-icon.png', './icon-192-maskable.png', './icon-512-maskable.png', './fonts/alex-400.woff2', './fonts/alex-700.woff2', './icons/icon.png', './icons/logo-a.png', './icons/logo-b.png', './icons/l3d-mark-92.png', './icons/l3d-mark-48.png', './icons/l3d-markw-92.png', './icons/l3d-markw-48.png', './icons/ss-y.png', './icons/ss-w.png', './icons/ss-t.png'];
 const ALL = CODE.concat(ASSETS);
