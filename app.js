@@ -567,15 +567,24 @@ function show(f){CUR=f;f()}
 /* ---------- screens ---------- */
 /* v9-0-28: the floating-tile logo (same asset, same look), centred on the loading screen, breathing + brand colour shift */
 function FLC_CSS(){try{if(document.getElementById('xm-flc-css'))return;var st=document.createElement('style');st.id='xm-flc-css';
- st.textContent='.xm-flc{display:flex;justify-content:center;align-items:center;margin:0 auto;animation:xm-breathe 2.8s ease-in-out infinite,xm-hue 2.8s ease-in-out infinite}'+
- '.xm-flt{width:76px;height:76px;border-radius:26px;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#e3f4f9);box-shadow:0 2px 0 #fff inset,0 -3px 6px rgba(49,172,204,.25) inset,0 10px 16px rgba(30,86,104,.32)}'+
- '.xm-flt img{width:52px;height:auto;display:block}'+
+ st.textContent='.xm-flc{display:flex;justify-content:center;align-items:center;margin:0 auto;animation:xm-breathe 2.8s ease-in-out infinite}'+
+ '.xm-flt{position:relative;width:76px;height:76px;border-radius:26px;overflow:hidden;background:#fff;box-shadow:0 10px 16px rgba(30,86,104,.32)}'+
+ '.xm-flt img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;object-fit:cover;opacity:0}'+
+ '.xm-flt img.xm-s1{opacity:1;animation:xm-s1 11.2s linear infinite}'+
+ '.xm-flt img.xm-s2{animation:xm-s2 11.2s linear infinite}'+
+ '.xm-flt img.xm-s3{animation:xm-s3 11.2s linear infinite}'+
+ '.xm-flt img.xm-s4{animation:xm-s4 11.2s linear infinite}'+
  '@keyframes xm-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}'+
- '@keyframes xm-hue{0%,100%{filter:hue-rotate(0deg) saturate(1.04)}50%{filter:hue-rotate(-18deg) saturate(1.16)}}'+
- '@media (max-width:600px){.xm-flt{width:52px;height:52px;border-radius:17px}.xm-flt img{width:34px}}'+
- '#mp-loading .xm-flt{width:140px;height:140px;border-radius:48px}'+'#mp-loading .xm-flt img{width:96px}'+'@media (max-width:600px){#mp-loading .xm-flt{width:104px;height:104px;border-radius:36px}#mp-loading .xm-flt img{width:71px}}'+'@media (prefers-reduced-motion:reduce){.xm-flc{animation:none!important}}';
+ '@keyframes xm-s1{0%,21.4%{opacity:1}25%,96.4%{opacity:0}100%{opacity:1}}'+
+ '@keyframes xm-s2{0%,21.4%{opacity:0}25%,46.4%{opacity:1}50%,100%{opacity:0}}'+
+ '@keyframes xm-s3{0%,46.4%{opacity:0}50%,71.4%{opacity:1}75%,100%{opacity:0}}'+
+ '@keyframes xm-s4{0%,71.4%{opacity:0}75%,96.4%{opacity:1}100%{opacity:0}}'+
+ '@media (max-width:600px){.xm-flt{width:52px;height:52px;border-radius:17px}}'+
+ '#mp-loading .xm-flt{width:140px;height:140px;border-radius:48px}'+
+ '@media (max-width:600px){#mp-loading .xm-flt{width:104px;height:104px;border-radius:36px}}'+
+ '@media (prefers-reduced-motion:reduce){.xm-flc,.xm-flt img{animation:none!important}}';
  document.head.appendChild(st)}catch(e){}}
-function FLC_MARK(){FLC_CSS();return '<div class="xm-flc"><div class="xm-flt"><img src="'+LOGO_B+'" alt="Mosaed"></div></div>'}
+function FLC_MARK(){FLC_CSS();return '<div class="xm-flc"><div class="xm-flt"><img class="xm-s1" src="icons/fl-1.png" alt="Mosaed"><img class="xm-s2" src="icons/fl-2.png" alt=""><img class="xm-s3" src="icons/fl-3.png" alt=""><img class="xm-s4" src="icons/fl-4.png" alt=""></div></div>'}
 function vLoading(){frame('<div class="gt-c" id="mp-loading" style="text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 16px;min-height:70vh">'+FLC_MARK()+'</div>')}
 /* v9-0-01b: offline = a thin bar under the header; the blocking gate only when there is no local data at all */
 function hasLocalData(){try{
@@ -4699,7 +4708,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-46';
+ var BUILD='v9-0-51';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
