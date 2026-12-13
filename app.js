@@ -573,10 +573,10 @@ function FLC_CSS(){try{if(document.getElementById('xm-flc-css'))return;var st=do
  '@keyframes xm-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}'+
  '@keyframes xm-hue{0%,100%{filter:hue-rotate(0deg) saturate(1.04)}50%{filter:hue-rotate(-18deg) saturate(1.16)}}'+
  '@media (max-width:600px){.xm-flt{width:52px;height:52px;border-radius:17px}.xm-flt img{width:34px}}'+
- '@media (prefers-reduced-motion:reduce){.xm-flc{animation:none!important}}';
+ '#mp-loading .xm-flt{width:140px;height:140px;border-radius:48px}'+'#mp-loading .xm-flt img{width:96px}'+'@media (max-width:600px){#mp-loading .xm-flt{width:104px;height:104px;border-radius:36px}#mp-loading .xm-flt img{width:71px}}'+'@media (prefers-reduced-motion:reduce){.xm-flc{animation:none!important}}';
  document.head.appendChild(st)}catch(e){}}
 function FLC_MARK(){FLC_CSS();return '<div class="xm-flc"><div class="xm-flt"><img src="'+LOGO_B+'" alt="Mosaed"></div></div>'}
-function vLoading(){var tx='مساعد الحضور والرواتب';try{var tt=t('short');if(tt)tx=tt}catch(e){}frame('<div class="gt-c" id="mp-loading" style="text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px 16px;min-height:70vh">'+FLC_MARK()+'<div class="mp-spin" aria-hidden="true"></div>'+'<div id="mp-loading-tx" role="status" style="font-weight:700;color:#17323b;font-size:16px">'+esc(tx)+'</div></div>')}
+function vLoading(){frame('<div class="gt-c" id="mp-loading" style="text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 16px;min-height:70vh">'+FLC_MARK()+'</div>')}
 /* v9-0-01b: offline = a thin bar under the header; the blocking gate only when there is no local data at all */
 function hasLocalData(){try{
   var a=null;try{a=JSON.parse(LS.getItem('attauth:v1')||'null')}catch(e){}
@@ -4699,7 +4699,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-36';
+ var BUILD='v9-0-46';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -6008,7 +6008,7 @@ async function fullFor(id,path){if(FULLC[id])return FULLC[id];
  try{var r=await fetch(u);if(!r.ok)return null;var b=await r.blob();if(!b||!b.size)return null;
   FULLC[id]=b;return b}catch(e){return null}}
 async function prepExport(){
- var ix=idx(),rows=await all(),byId={};rows.forEach(function(r){if(r&&r.id)byId[r.id]=r});
+ var ix=null;try{ix=idx()}catch(x){ix=null}if(!ix||!ix.docs)ix={docs:{}};var rows=await all(),byId={};rows.forEach(function(r){if(r&&r.id)byId[r.id]=r});
  var skipped=0,fixed=0;
  for(var id in ix.docs){var e=ix.docs[id];if(!e||!e.path)continue;
   var r=byId[id];if(!r)continue;
@@ -6019,14 +6019,12 @@ async function prepExport(){
   try{b.__efid=id}catch(x){}
   r.blob=b;r.__full=1;try{delete r.__cloud}catch(x){}
   await put(r);fixed++}
- if(fixed)window.dispatchEvent(new Event('attapp-efiles-changed'));
+ for(var id2 in byId){var r2=byId[id2];if(!r2||r2.__full||!r2.__thumb)continue;var e2=null;try{e2=(ix.docs||{})[id2]}catch(x){e2=null}if(e2&&e2.path)continue;skipped++}
+  if(fixed)window.dispatchEvent(new Event('attapp-efiles-changed'));
  diag={at:Date.now(),ok:!skipped,err:skipped?('export-skipped '+skipped):'',path:'',stage:'prepExport'};
  return {fixed:fixed,skipped:skipped}}
 window.__efPrepExport=prepExport;
-window.__efStubState=async function(id){
- try{var e=idx().docs[id];if(!e||!e.path)return null;
-  var rows=await all(),r=null;for(var i=0;i<rows.length;i++){if(rows[i]&&rows[i].id===id){r=rows[i];break}}
-  if(!r)return null;return r.__full?true:false}catch(x){return null}};
+window.__efStubState=async function(id){  try{   var rows=await all(),r=null;for(var i=0;i<rows.length;i++){if(rows[i]&&rows[i].id===id){r=rows[i];break}}   if(!r)return null;   if(r.__full)return true;   if(r.__thumb)return false;   var e=null;try{e=(idx().docs||{})[id]}catch(x){e=null}   if(!e||!e.path)return null;   return false}catch(x){return null}};
 function onView(ev){try{var t=ev.target;if(!t)return;
  var u=t.currentSrc||t.src||'';if(!u||u.indexOf('blob:')!==0)return;
  var id=STUB[u];if(!id)return;var e=idx().docs[id];if(!e||!e.path)return;
