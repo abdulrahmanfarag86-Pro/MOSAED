@@ -1393,11 +1393,11 @@ function PERFCRIT(){
   h('div',{key:'l',style:{fontSize:'11.5px',color:'#3f6b78',fontWeight:'700',margin:'0 2px 4px'}},L('الحد الأدنى لنسبة الأداء عشان تتحسب مكافأة الأداء % (افتراضي 75)','Minimum performance % before the bonus counts (default 75)')),
   h('div',{key:'b',className:'pf-btns'},[
    h('input',{key:'i',id:'pf-minpct',className:'pf-in',style:{width:'96px'},inputMode:'decimal',defaultValue:String(PFMINPCT06())}),
-   h('button',{key:'s',type:'button',className:'pf-btn pr',onClick:function(){var el=document.getElementById('pf-minpct');var v=PFNUM(el?el.value:'');var n=isNaN(+v)?75:Math.max(0,Math.min(100,+v));PFWR('attapp:perfcfg.v1',Object.assign({},PFRD('attapp:perfcfg.v1',{}),{minPct:n}));setErr('');bump(tk+1)}},L('حفظ','Save'))
+   h('button',{key:'s',type:'button',className:'pf-btn pr',onClick:function(){var el=document.getElementById('pf-minpct');var v=PFNUM(el?el.value:'');var n=isNaN(+v)?75:Math.max(0,Math.min(100,+v));PFWR('attapp:perfcfg.v1',Object.assign({},PFRD('attapp:perfcfg.v1',{}),{minPct:n}));try{OKD('تم الحفظ')}catch(e){};setErr('');bump(tk+1)}},L('حفظ','Save'))
   ]),
   h('div',{key:'lb',style:{fontSize:'11.5px',color:'#3f6b78',fontWeight:'700',margin:'10px 2px 4px'}},L('احتساب المكافأة','Bonus basis')),
   h('div',{key:'bb',className:'pf-btns'},[
-   h('select',{key:'s',id:'pf-basis',className:'pf-in',value:PFBASIS06(),onChange:function(ev){PFWR('attapp:perfcfg.v1',Object.assign({},PFRD('attapp:perfcfg.v1',{}),{bonusBasis:(ev.target.value==='day'?'day':'month')}));setErr('');bump(tk+1)}},[
+   h('select',{key:'s',id:'pf-basis',className:'pf-in',value:PFBASIS06(),onChange:function(ev){PFWR('attapp:perfcfg.v1',Object.assign({},PFRD('attapp:perfcfg.v1',{}),{bonusBasis:(ev.target.value==='day'?'day':'month')}));try{OKD('تم الحفظ')}catch(e){};setErr('');bump(tk+1)}},[
     h('option',{key:'m',value:'month'},L('النسبة الشهرية','Monthly percentage')),
     h('option',{key:'d',value:'day'},L('النسبة اليومية','Daily percentage'))
    ])
@@ -1407,7 +1407,7 @@ function PERFCRIT(){
   h('div',{key:'l3',style:{fontSize:'11.5px',color:'#3f6b78',fontWeight:'700',margin:'0 2px 4px'}},L('الحد الأدنى لتغطية الشهر % (افتراضي 80) — تحذير فقط، مش بيوقف المكافأة','Minimum month coverage % (default 80) — a warning only, it does not stop the bonus')),
   h('div',{key:'b3',className:'pf-btns'},[
    h('input',{key:'i',id:'pf-mincov',className:'pf-in',style:{width:'96px'},inputMode:'decimal',defaultValue:String(PFRD('attapp:perfcfg.v1',{minCoverage:80}).minCoverage||80)}),
-   h('button',{key:'s',type:'button',className:'pf-btn pr',onClick:function(){var el=document.getElementById('pf-mincov');var v=PFNUM(el?el.value:'');var n=isNaN(+v)?80:Math.max(0,Math.min(100,+v));PFWR('attapp:perfcfg.v1',Object.assign({},PFRD('attapp:perfcfg.v1',{}),{minCoverage:n}));setErr('');bump(tk+1)}},L('حفظ','Save'))
+   h('button',{key:'s',type:'button',className:'pf-btn pr',onClick:function(){var el=document.getElementById('pf-mincov');var v=PFNUM(el?el.value:'');var n=isNaN(+v)?80:Math.max(0,Math.min(100,+v));PFWR('attapp:perfcfg.v1',Object.assign({},PFRD('attapp:perfcfg.v1',{}),{minCoverage:n}));try{OKD('تم الحفظ')}catch(e){};setErr('');bump(tk+1)}},L('حفظ','Save'))
   ]),
   h('div',{key:'m2',className:'pf-note',style:{fontSize:'10.5px',marginTop:'8px'}},L('اليوم اللي مفيش فيه حفظ بيفتح من غير أي تعليم. علّم اللي عدّى، أو اضغط «تعليم الكل» جنب اسم الموظف، وبعدين «حفظ».','A day with no save opens with nothing ticked. Tick whoever passed, or press “Tick all” next to the employee, then Save.'))
  ]):null;
@@ -1723,7 +1723,7 @@ function PERFEMP(empId){
    else{nx.perfOn=false;nx.perfOffAt=PFTODAY();nx.perfOffFrom=PFNEXTMONTH()}
    return nx;
   });
-  setEmpsX(Object.assign({},empsX,{list:list}));
+  setEmpsX(Object.assign({},empsX,{list:list}));try{OKD('تم الحفظ')}catch(e){}
  }
  if(PFACTIVE06(mSel))return h('div',{id:'xm-perf'},[h('div',{className:'pf-btns',key:'m'},mons.map(function(m){return h('button',{type:'button',className:'pf-btn',key:m,onClick:function(){setMSel(m)}},m)})),h(PFCRITBOX06,{key:'co',empId:empId})]);
  var perfOn=!PFOFFM(empX,mSel);
@@ -1746,7 +1746,7 @@ function PERFEMP(empId){
     snz.m[mSel].emp[empId]=nz;PFWR('attapp:perfsnap.v1',snz);
    }
   }catch(_e){}
-  setEmpsX(Object.assign({},empsX,{list:list}));
+  setEmpsX(Object.assign({},empsX,{list:list}));try{OKD('تم الحفظ')}catch(e){}
  }
  var perfCard=h('div',{key:'pf',className:'pf-sum',style:{background:'#fff'}},[
   h('div',{key:'h',className:'pf-sumh'},[L('مكافأة الأداء','Performance bonus'),h('span',{key:'s'},perfOn?L('مفعّلة','On'):L('موقوفة','Off'))]),
@@ -2896,3 +2896,4 @@ try{(window.__pfBoot||function(){})()}catch(e){}
 (function(){try{if(document.getElementById('xm-hd23'))return;var s=document.createElement('style');s.id='xm-hd23';
 s.textContent='header.att-h{padding-inline:18px!important;box-sizing:border-box}'+'header.att-h h1{max-width:100%;overflow-wrap:break-word;word-break:break-word;line-height:1.25}'+'#root .set-head{max-width:100%;overflow-wrap:break-word}'+'@media(max-width:1360px){header.att-h h1{font-size:32px}}';
 (document.head||document.documentElement).appendChild(s)}catch(e){}})();
+;(function(){try{var w0=PFWR;if(typeof w0==='function'){PFWR=function(k,o){var r=w0(k,o);try{if(r&&/^attapp:perf(v1|cfg\.v1|mode\.v1|off\.v1|base\.v1|facemp\.v1)$/.test(String(k)))OKD('تم الحفظ')}catch(e){}return r}}}catch(e){}})();
