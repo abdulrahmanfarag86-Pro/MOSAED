@@ -4716,7 +4716,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-62';
+ var BUILD='v9-0-68';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -5630,6 +5630,9 @@ function section(){var d=document.getElementById('xm-live');if(!d&&LIVE_N)d=LIVE
  d.innerHTML='<div class="lv-hd"><b>متابعة مباشرة</b><span class="lv-sub">حضور اليوم · يتحدث تلقائيًا</span></div><div class="lv-in"></div>';
  LIVE_N=d;return d}
 function ensure(){
+ /* v9-0-65: the live-follow strip was removed by request — it never inserts and any copy left on the page is dropped */
+ try{var _o=document.getElementById('xm-live');if(_o&&_o.parentNode)_o.parentNode.removeChild(_o)}catch(e){}
+ return null;
  var g=grid();if(!g)return null;
  /* v9-0-00: the live bar belongs to the attendance page only, so switching tabs never moves it, resizes it or replays its animation */
  if(!canSee()||!liveOnAtt()){var o=document.getElementById('xm-live');if(o&&o.parentNode)o.parentNode.removeChild(o);return null}
