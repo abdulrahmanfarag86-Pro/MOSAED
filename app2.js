@@ -527,7 +527,7 @@ function PFWRITE06(p,fac,no,emp,scores,note,monthly){
  return PFPUT06(k,Object.assign({},o,{rows:rows}));
 }
 function PFDATEROW06(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)}
-function PFSCORE06(p){p=p||{};
+function PFSCORE06(p){p=p||{};PERFCSS();
  var q=Nt(),h=El.createElement,L=q.tr,initial=PFTODAY(),sd=El.useState(initial),day=p.pageDay||sd[0],ym=day.slice(0,7),sm=El.useState(p.monthlyOnly?'monthly':'daily'),monthly=!p.pageDay&&sm[0]==='monthly',sf=El.useState(''),so=El.useState({}),sn=El.useState(''),sb=El.useState(0),sl=El.useState(false),sx=El.useState({}),xp=sx[0],setXp=sx[1];
  El.useEffect(function(){sn[1]('')},[day]);
  var can=PFEDIT()&&(!p.pageDay||day<=initial),allow=window.__attClinics&&window.__attClinics(),facilities=(q.cfg.clinics||[]).map(function(c,i){return {c:c,no:i+1,key:PFFAC06(c)}}).filter(function(x){return x.c&&(!allow||allow.indexOf(x.no)>=0)});
