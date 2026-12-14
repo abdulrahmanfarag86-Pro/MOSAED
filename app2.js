@@ -2332,7 +2332,7 @@ function FINC(pr){
   var S12=(0,jt.useState)(t.clinics[0]?[1]:[]),scl=S12[0],sScl=S12[1];
   var S13=(0,jt.useState)([]),pk=S13[0],sPk=S13[1];
   var S14=(0,jt.useState)(!1),pkOn=S14[0],sPkOn=S14[1];
-  var S15=(0,jt.useState)(""),fr=S15[0],sFr=S15[1];
+  var S15=(0,jt.useState)(PFTODAY().slice(0,7)),fr=S15[0],sFr=S15[1];
   var edOn=!!(ed&&ed.id&&KS.indexOf(ed.kind)>=0);
   (0,jt.useEffect)(function(){if(!edOn)return;sK(ed.kind);sO(ed.sub||"");sG(String(ed.amt||""));sD(ed.why||"");sMd(ed.mode==="pct"?"pct":"fixed");sPb(ed.pctBase==="day"?"day":"month");var sa=SC(ed);sSc(sa.length?"clinic":"all");sScl(sa);sPk((ed.emps||[]).slice());sPkOn(!!(ed.emps&&ed.emps.length));sFr(ed.from||"")},[ed]);
   var cand=EMPS.filter(function(e){if(e.status&&e.status!=="A")return false;if(sc==="all")return true;return (e.links||[]).some(function(l){return scl.indexOf(l.c)>=0&&!l.end})});
@@ -2344,7 +2344,7 @@ function FINC(pr){
     var ob={kind:k,sub:String(o).trim(),mode:md,amt:String(v),pctBase:md==="pct"?pb:"",scope:sc,sc:sc==="all"?[]:scl,c:sc==="all"?0:(scl[0]||0),why:String(D||"").trim(),on:edOn?(ed.on!==!1):!0,created:edOn&&ed.created?ed.created:Date.now(),emps:pkOn?pk.slice():[]};
     ob.from=String(fr||"").trim()||(edOn?(ed.from||""):(ym||""));if(edOn){SIT({next:IT.next,list:IT.list.map(function(z){return z.id===ed.id?{...z,...ob}:z})});s(c("تعديل بند مالي","Financial item edited")+": "+ob.sub,ob.why);edS(null)}
     else{SIT({next:IT.next+1,list:[...IT.list,{id:IT.next,...ob}]});s(c("بند مالي جديد","New financial item")+": "+ob.sub,ob.why)}
-    sO("");sG("");sD("");sHr("");sRtv("");sRp(!1);sUn("");sPk([]);sPkOn(!1);sFr("")}catch(err){say(c("البند ما اتحفظش: ","The item was not saved: ")+String(err&&err.message||err))}};
+    sO("");sG("");sD("");sHr("");sRtv("");sRp(!1);sUn("");sPk([]);sPkOn(!1);sFr(PFTODAY().slice(0,7))}catch(err){say(c("البند ما اتحفظش: ","The item was not saved: ")+String(err&&err.message||err))}};
   var kn=function(kk){var q=qc.find(function(z){return z[0]===kk});return q?(y?q[1]:q[2]):kk};
   return (0,T.jsxs)("div",{className:"fin-col "+(side==="ded"?"ded":"add"),children:[
     (0,T.jsxs)("div",{className:"fin-col-hd",children:[(0,T.jsx)("b",{children:side==="ded"?c("بنود تُخصم","Deductions"):c("بنود تُضاف","Additions")}),(0,T.jsx)("small",{children:KS.map(kn).join(" · ")})]}),
