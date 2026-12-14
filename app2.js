@@ -752,7 +752,12 @@ function PFGCSS(){try{if(document.getElementById('pfg-css'))return;var st=docume
  '.pfg-bar{animation:pfgBreathe 4.6s ease-in-out var(--dl,0s) infinite;will-change:box-shadow;--sc:rgba(49,172,204,.08);--sc2:rgba(49,172,204,.14)}'+
  '@keyframes pfgBreathe{0%,100%{transform:none;box-shadow:0 5px 12px var(--sc,rgba(49,172,204,.15)),inset 0 2px 0 rgba(255,255,255,.95)}50%{transform:none;box-shadow:0 13px 24px var(--sc2,rgba(49,172,204,.3)),inset 0 2px 0 rgba(255,255,255,.95)}}'+
  '@keyframes pfgIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}'+
- '@media (prefers-reduced-motion:reduce){.pfg,.pfg-stage,.pfg-bar{animation:none}}'+'.pfg-bare{background:transparent;border:0;box-shadow:none;padding:0;border-radius:0}'+'.pfg-bare>.pf-gen-th{font-size:12px;color:#3f6b78}'+'.pf-home{display:flex;flex-direction:column;gap:26px;padding:6px 12px 10px}';
+ '@media (prefers-reduced-motion:reduce){.pfg,.pfg-stage,.pfg-bar{animation:none}}'+'.pfg-bare{background:transparent;border:0;box-shadow:none;padding:0;border-radius:0}'+'.pfg-bare>.pf-gen-th{font-size:12px;color:#3f6b78}'+'.pf-home{display:flex;flex-direction:column;align-items:center;gap:24px;padding:6px 10px 12px}'+
+ '.pf-home>.pfg-bare{width:100%;max-width:620px}'+
+ '.pf-home>.pfg-bare:nth-child(2){width:94%}'+
+ '.pf-home>.pfg-bare:nth-child(3){width:88%}'+
+ '.pf-home>.pfg-bare:nth-child(4){width:82%}'+
+ '.pf-home>.pfg-bare:nth-child(n+5){width:78%}';
  (document.head||document.documentElement).appendChild(st)}catch(e){}}
 function PFGCOL(ix){var P=['#5fbdb8','#e0a044','#8a9fe0','#e07f9c','#8cc46a','#b78fd6','#5fb4d6','#d9a45f','#9d8ccb','#6cbfa4'];return P[ix%P.length]}
 /* one shared indicator: team total, employee total — same ring, same rows, same motion */
@@ -812,7 +817,7 @@ function PFGAUGE(p){
    h('div',{key:'b',className:'pfg-bar',style:{'--dl':((ix*0.35).toFixed(2))+'s'}},[
     h('i',{key:'i',style:{width:(a.pct==null?0:Math.max(0,Math.min(100,a.pct)))+'%',background:a.color||PFGCOL(ix)}})])
   ]);
- }):h('div',{key:'0',className:'pf-empty'},L('مفيش معايير متقيّمة الشهر ده.','No scored criteria this month.')));
+ }):h('div',{key:'0',className:'pf-empty'},String(p.empty||L('مفيش معايير متقيّمة الشهر ده.','No scored criteria this month.'))));
  var chipsBox=chips.length?h('div',{key:'c',className:'pfg-chips'},chips.map(function(x){
   var v=(x.pct==null?null:x.pct);
   return h('span',{key:String(x.id),className:'pfg-ch'},[
@@ -945,12 +950,33 @@ function PFHOME53(p){
  function L(a,b){return ar?a:b}
  var cfg=PFRD('attapp:cfg.v2',{clinics:[]})||{},list=((PFRD('attapp:emp.v2',{list:[]})||{}).list)||[],crits=(PFCRIT().list||[]);
  var emps=list.filter(function(e){return e&&e.status==='A'});
+/* v9-0-60: the home block also reads the older daily rows (attapp:perfd.v1, written before the per-facility store),
+   so a month scored on an older build is not shown as empty. Additive: only used when the current store has no rate. */
+function legacyParts(emp,no){
+ try{
+  var f=PFFAC06(cfg.clinics[no-1]);if(!f)return null;
+  var rows=(PFROWS().list||[]),by={},i;
+  for(i=0;i<rows.length;i++){var r=rows[i];if(!r||r.emp!==emp||String(r.date||'').slice(0,7)!==ym)continue;if(r.fac&&r.fac!==f)continue;if(!r.scores||typeof r.scores!=='object')continue;if(!by[r.date])by[r.date]=r.scores}
+  var crit=PFMONTHCRIT06(ym),parts=[];
+  crit.forEach(function(c){
+   if(!PFCRITON(emp,c.id))return;
+   var seen=0,hits=0;
+   Object.keys(by).forEach(function(d){if(!PFON(c,d))return;var v=by[d][c.id];if(v===true||v===false){seen++;if(v)hits++}});
+   if(!seen)return;
+   var rate=hits/seen;
+   parts.push({id:c.id,name:c.name,weight:PFW(c),seen:seen,hits:hits,rate:rate,pay:(c.pay!=null)?rate*(+c.pay||0):null});
+  });
+  return parts.length?{parts:parts}:null
+ }catch(x){return null}
+}
+
 function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)return crits[i]}return null}
  function r1(x){return Math.round(x*10)/10}
  function agg(lst,no){
   var by={},order=[];
   lst.forEach(function(e){
    var r=null;try{r=PFRESULT06(e.id,ym,no,cfg)}catch(x){r=null}
+   try{if(!r||r.legacy||!r.parts||!r.parts.some(function(p){return p&&p.rate!=null})){var lg=legacyParts(e.id,no);if(lg)r=lg}}catch(x){}
    if(!r||r.legacy||!r.parts)return;
    r.parts.forEach(function(a){
     if(!a||!(+a.weight>0)||a.rate==null)return;
@@ -987,8 +1013,10 @@ function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)
  var fk=[];for(var k in fac){if(Object.prototype.hasOwnProperty.call(fac,k))fk.push(fac[k])}
  fk.sort(function(a,b){return a.id-b.id});
  var fb=block(fk);
- var out=[h(PFGAUGE,{key:'fac',bare:true,title:L('المنشأة','Facility')+' \u00b7 '+ym,pct:fb.pct,rows:fb.rows})];
- blocks.forEach(function(b){out.push(h(PFGAUGE,{key:b.key,bare:true,title:b.title,pct:b.pct,rows:b.rows}))});
+ var Z=function(v){return v==null?0:v},ZR=function(rs){return (rs||[]).map(function(r){return Object.assign({},r,{pct:Z(r.pct)})})};
+ var EMPTY=L('لسه ما اتسجلش تقييم يومي الشهر ده. التقييم بيتسجّل من تاب «الحضور» — علّم اللي عدّى واضغط حفظ.','No daily scoring saved for this month yet. Scoring is done from the Attendance tab — tick who passed and save.');
+ var out=[h(PFGAUGE,{key:'fac',bare:true,empty:EMPTY,title:L('المنشأة','Facility')+' \u00b7 '+ym,pct:Z(fb.pct),rows:ZR(fb.rows)})];
+ blocks.forEach(function(b){out.push(h(PFGAUGE,{key:b.key,bare:true,empty:EMPTY,title:b.title,pct:Z(b.pct),rows:ZR(b.rows)}))});
  return h('div',{className:'pf-home'},out);
  }catch(e53){return null}
 }
@@ -1467,7 +1495,7 @@ function PERFEMP(empId){
   });
   setEmpsX(Object.assign({},empsX,{list:list}));
  }
- if(PFACTIVE06(mSel))return h('div',{id:'xm-perf'},[h('div',{className:'pf-btns',key:'m'},mons.map(function(m){return h('button',{type:'button',className:'pf-btn',key:m,onClick:function(){setMSel(m)}},m)})),h(PFSUMUI06,{key:mSel,ym:mSel,emp:empId}),h(PFCRITBOX06,{key:'co',empId:empId})]);
+ if(PFACTIVE06(mSel))return h('div',{id:'xm-perf'},[h('div',{className:'pf-btns',key:'m'},mons.map(function(m){return h('button',{type:'button',className:'pf-btn',key:m,onClick:function(){setMSel(m)}},m)})),h(PFCRITBOX06,{key:'co',empId:empId})]);
  var perfOn=!PFOFFM(empX,mSel);
  var perfSwOn=!(empX&&empX.perfOn===false);
  var perfZero=!!(empX&&empX.perfZero&&empX.perfZero[mSel]);
@@ -1500,25 +1528,12 @@ function PERFEMP(empId){
   h('div',{key:'n',className:'pf-note'},L('الإيقاف بيخص الفلوس بس: الدرجات والتقييمات بتفضل مسجلة ومحسوبة زي ما هي. لو رجّعت فعّلتها بتبدأ من الشهر اللي بعده.','Turning it off only affects the money: scores and evaluations stay recorded and calculated. Turning it back on starts from the following month.'))
  ]);
  var covNow=PFCLOSED(mSel)?(r.denTot==null?r.covTot:r.denTot):r.covTot;
- var sum=h('div',{key:'sum',className:'pf-sum'},[
-  h('div',{key:'h',className:'pf-sumh'},[L('إجمالي الأداء العام','Overall performance'),h('span',{key:'s'},mSel+(PFCLOSED(mSel)?' · '+L('شهر مقفول','closed month'):''))]),
-  h('div',{key:'n',className:'pf-sumn'},[
-    h('b',{key:'a'},String(Math.round(r.ach)/10)),h('span',{key:'b'},L('من','of')),h('em',{key:'c'},String(Math.round(r.poss)/10)),
-    h('span',{key:'d'},L('درجة · ','points · ')),h('b',{key:'e'},r.pct==null?(r.notEval?L('غير مقيّم','Not evaluated'):'—'):(r.pct+'%')),
-    h('span',{key:'cvb',className:'pf-cvb'+(r.low?' low':'')},L('تغطية ','cover ')+String(r.cov)+'/'+String(covNow)+' '+L('يوم','days')+' · '+String(r.covPct)+'%')
-  ]),
-  h('div',{key:'cv',className:'pf-sumpay'},[L('التغطية: اتسجل ','Coverage: saved '),h('b',{key:'b'},String(r.cov)),' '+L('من','of')+' '+String(PFCLOSED(mSel)?(r.denTot==null?r.covTot:r.denTot):r.covTot)+' '+(PFCLOSED(mSel)?(' '+L('يوم عمل','work days')):(' '+L('متوقع لحد اليوم','expected so far')+' ('+L('من أصل','out of')+' '+String(r.denTot==null?r.covTot:r.denTot)+')'))+' · '+String(r.covPct)+'% · '+L('الحد الأدنى ','min ')+String(r.minC)+'%']),
-  r.low?h('div',{key:'p',className:'pf-sumpay',style:{color:'#9b2c2c'}},[L('مكافأة الأداء: غير محسوبة — تغطية ناقصة','Performance bonus: not calculated — coverage too low')])
-   :(r.pay==null?null:h('div',{key:'p',className:'pf-sumpay'},[L('مكافأة الأداء المحسوبة: ','Computed performance bonus: '),h('b',{key:'b'},String(r.pay))])),
-  r.chg?h('div',{key:'ch',className:'pf-hist'},L('المقام اتغيّر في ','Denominator changed on ')+r.chg):null,
-  h('div',{key:'m',className:'pf-btns'},[
-    h('button',{key:'p',type:'button',className:'pf-btn gh',disabled:!prevM,onClick:function(){if(prevM)setMSel(prevM)}},L('الشهر السابق','Previous month')),
-    h('select',{key:'s',className:'pf-sel',value:mSel,onChange:function(ev){setMSel(ev.target.value)}},mons.map(function(m){return h('option',{key:m,value:m},m)})),
-    h('button',{key:'x',type:'button',className:'pf-btn gh',disabled:!nextM,onClick:function(){if(nextM)setMSel(nextM)}},L('الشهر التالي','Next month'))
-  ]),
-  h('div',{key:'d',className:'pf-hist'},L('أيام فيها تقييم: ','Scored days: ')+r.days)
+ var monthRow=h('div',{key:'mr',className:'pf-btns'},[
+   h('button',{key:'p',type:'button',className:'pf-btn gh',disabled:!prevM,onClick:function(){if(prevM)setMSel(prevM)}},L('الشهر السابق','Previous month')),
+   h('select',{key:'s',className:'pf-sel',value:mSel,onChange:function(ev){setMSel(ev.target.value)}},mons.map(function(m){return h('option',{key:m,value:m},m)})),
+   h('button',{key:'x',type:'button',className:'pf-btn gh',disabled:!nextM,onClick:function(){if(nextM)setMSel(nextM)}},L('الشهر التالي','Next month'))
  ]);
- var detMap={};(r.det||[]).forEach(function(x){detMap[x.id]=x});
+var detMap={};(r.det||[]).forEach(function(x){detMap[x.id]=x});
  var list=rows.length?rows.map(function(c){
   return h('div',{key:c.id,className:'pf-row'+(c.active?'':' off')},[
    h('div',{className:'pf-nm',key:'n'},[h('i',{key:'i'}),h('span',{key:'t'},c.name),c.active?null:h('span',{key:'g',className:'pf-tag'},L('موقوف','Inactive')),PFCRITON(empId,c.id)?null:h('span',{key:'o',className:'pf-tag'},L('مش محسوب لهذا الموظف','Not counted for this employee'))]),
@@ -1534,7 +1549,6 @@ function PERFEMP(empId){
   var d=detMap[c.id];
   return {id:c.id,name:c.name,pct:Math.round((+d.s||0)/(+d.w||1)*1000)/10,wp:PFP(c),money:(d.money==null?null:d.money),mtot:(c.pay==null?null:c.pay)};
  });
- var donut=PFGAUGE({title:L('أداء الموظف','Employee performance')+' \u00b7 '+mSel,pct:r.pct,rows:gaugeRows,sub:null,chips:null});
  /* v8-5-100: day strip — one cell per day, so one day's shortfall reads as one day and the rest of the
     month reads as not recorded yet instead of everything collapsing into one number */
  var strip=null;
@@ -1564,10 +1578,9 @@ function PERFEMP(empId){
  }
  return h('div',{id:'xm-perf'},[ 
   h('div',{className:'pf-h',key:'h'},[h('b',{key:'b'},L('أداء الموظف','Employee performance')),h('span',{key:'s'},L('درجات الموظف وإجمالي الشهر','Scores and the month total'))]),
-  sum,
+  monthRow,
   strip,
   perfCard,
-  donut,
   h('div',{key:'l'},list),
   h(PFCRITBOX06,{key:'co',empId:empId}),
   h('div',{key:'n',className:'pf-note'},L('التقييم اليومي بيتسجّل من الحضور. الشهر من غير تقييم بيتعرض «—». المقابل المادي معروض جنب المعيار ومش داخل في النسبة. الإيقاف والتفعيل بيخصّوا الشهور الجاية بس، والشهور المقفولة بلقطتها ما بتتغيّرش.','Scoring is recorded in Staff performance → Daily performance. A month with no scoring shows “—”. The monetary value is shown per criterion and is not part of the percentage.'))
@@ -2341,7 +2354,7 @@ function BR(){
  ]})
 }
 function Fv(t){AUT();window.__navC=t.g.cfg.clinics.length;let{ym:n,g:e}=t,[l,a,i]=qt(`a.${n}.1`,{}),[u,c,s]=qt(`a.${n}.2`,{}),[f,v,y]=qt(`f.${n}`,{next:1,list:[]}),X3=XL(Math.max(8,Math.ceil(e.cfg.clinics.length/8)*8)).map(k=>qt(`a.${n}.${k}`,{})),XE=X3.some(z=>Object.keys(z[0]).length>0);if((0,tu.useEffect)(()=>{if(!i.ready||!s.ready||!y.ready)return;(Object.keys(l).length>0||Object.keys(u).length>0||XE||f.list.length>0)&&!e.months.includes(n)&&e.setMonths([...e.months,n].sort())},[i.ready,s.ready,y.ready,l,u,XE,f,e.months,n]),!i.ready||!s.ready||!y.ready)return(0,at.jsx)(jc,{children:e.tr("\u062C\u0627\u0631\u064A \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u2026","Loading\u2026")});let m=e.closed.m[n],r=!!m&&m.st==="closed",E=[l,u,...X3.map(z=>z[0])],C={...e,ym:n,att:E,fin:f,setFin:function(x){v(x)},isClosed:r,isClosedC:c9=>CLP(m,c9),lines:()=>r&&m.lines?m.lines:(m&&m.st==="partial"?CLMERGE(m,am({cfg:e.cfg,emps:e.emps,advs:e.advs,recs:e.recs,fin:f,att:E,ym:n,items:e.items,itemOff:e.itemOff}),e.cfg.clinics.map((_,k9)=>k9+1)):am({cfg:e.cfg,emps:e.emps,advs:e.advs,recs:e.recs,fin:f,att:E,ym:n,items:e.items,itemOff:e.itemOff})),setAtt:(d,g)=>{CLP(m,d)||(d===1?a(g):d===2?c(g):X3[d-3]&&X3[d-3][1](g))},sizes:{a1:JSON.stringify(l).length,a2:JSON.stringify(u).length+X3.reduce((q,z)=>q+JSON.stringify(z[0]).length,0),f:JSON.stringify(f).length}},o=NAVOK(t.tab);return(0,at.jsxs)(s0.Provider,{value:CRX(C),children:[(o==="fin"||o==="adv")&&(0,at.jsx)(APRC,{}),o==="dash"&&(0,at.jsx)(Tm,{}),o==="att"&&(0,at.jsx)(ym,{}),o==="pay"&&(0,at.jsx)(Nm,{}),o==="fin"&&(0,at.jsx)(Dm,{}),o==="adv"&&(0,at.jsx)(pm,{}),o==="emp"&&(0,at.jsx)(gm,{}),o==="perf"&&(0,at.jsx)(PERF,{}),o==="rep"&&(0,at.jsx)(Bm2,{}),o==="set"&&(0,at.jsx)(Om,{}),o==="br"&&(0,at.jsx)(BR,{}),o==="my"&&(0,at.jsx)(MYT,{}),(i.message||s.message||y.message)&&(0,at.jsx)(jc,{children:i.message||s.message||y.message})]})}function Rm(){AUT();let[t,n,e]=qt("cfg.v2",V2),[l,a,i]=qt("emp.v2",{next:1,list:[]}),[u,c,s]=qt("adv.v2",{next:1,list:[]}),[f,v,y]=qt("rec.v2",{next:1,list:[]}),[fT,fTS,fTR]=qt("fitems.v1",{next:1,list:[]}),[fO,fOS,fOR]=qt("fiemp.v1",{}),[m,r,E]=qt("log.v2",[]),[p,C,o]=qt("cl.v2",{m:{}}),[d,g,h]=qt("months.v1",[]),[D,z]=NS("tab","dash"),[A,M]=NS("date",Nn(new Date)),$=e.ready&&i.ready&&s.ready&&y.ready&&E.ready&&o.ready&&h.ready&&fTR.ready&&fOR.ready,N=t.lang==="ar",R=(H,k)=>N?H:k,F=(H,k,et)=>r([...m,{t:De(),a:H,r:k,k:et,u:(window.__attUser&&window.__attUser())||void 0}].slice(-400)),O=R("\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u062D\u0636\u0648\u0631 \u0648\u0627\u0644\u0631\u0648\u0627\u062A\u0628","Mosaed Payroll & Attendance"),q={cfg:t,setCfg:n,emps:l,setEmps:a,advs:u,setAdvs:c,recs:f,setRecs:v,items:fT,setItems:fTS,itemOff:fO,setItemOff:fOS,log:m,addLog:F,setLog:r,closed:p,setClosed:C,months:d,setMonths:g,date:A,setDate:M,tr:R,goAttendance08:function(){z('att')}};window.__setLang=function(l){n({...t,lang:l})};window.__setLate=function(p){try{n({...t,late:Object.assign({},t.late||{},p)})}catch(e){}};tu.useEffect(()=>{try{if(localStorage.getItem("attapp:cfg.v2")==null)localStorage.setItem("attapp:cfg.v2",JSON.stringify(t))}catch(x){}},[]);
-tu.useEffect(function(){try{if(!e.ready)return;var L=t.clinics||[],ch=false,seen={};var L2=L.map(function(c,ix){var o=Object.assign({},c);if(!o.key){o.key="c"+(o.id||(ix+1));ch=true}if(seen[o.key]){o.key=o.key+"-"+(ix+1);ch=true}seen[o.key]=1;return o});if(ch)n(Object.assign({},t,{clinics:L2}))}catch(x){}},[e.ready]);return(0,at.jsxs)(Q2,{lang:N?"ar":"en",dir:N?"rtl":"ltr",children:[(0,at.jsx)("div",{className:"att-banner",children:(0,at.jsxs)("div",{children:[(0,at.jsx)("strong",{children:O}),(0,at.jsx)("br",{}),(0,at.jsxs)("span",{children:[CLnames(t)]})]})}),(0,at.jsx)(J2,{title:O,intro:R("\u0633\u062C\u0651\u0644 \u0627\u0644\u062D\u0636\u0648\u0631\u060C \u0631\u0627\u062C\u0639 \u0627\u0644\u0628\u0646\u0648\u062F \u0627\u0644\u0645\u0627\u0644\u064A\u0629\u060C \u0648\u0627\u0633\u062A\u062E\u0631\u062C \u0631\u0648\u0627\u062A\u0628 \u0627\u0644\u0634\u0647\u0631 \u0648\u0642\u0633\u0627\u0626\u0645\u0647\u0627.","Record attendance, review financial items, and get month payroll and pay slips.")}),(0,at.jsx)("div",{className:"att-tabs8",role:"tablist",children:Mv.map(H=>(0,at.jsx)(rt,{on:D===H[0],onClick:()=>{z(H[0]);if(H[0]==="att"){try{M(Nn(new Date))}catch(x){}}},children:[IC(H[0]),H[0]==="br"?(N?(t.brName||H[1]):(t.brNameEn||H[2])):(N?H[1]:H[2])]},H[0]))}),(0,at.jsxs)("div",{className:"att-datebar",children:[(0,at.jsx)(L,{onClick:()=>M($e(A.slice(0,7),-1)+"-01"),children:N?"\u2192":"\u2190"}),(0,at.jsxs)("div",{className:"att-date",children:[(0,at.jsx)("strong",{children:(0,at.jsx)("bdi",{dir:"ltr",children:A.slice(0,7)})}),(0,at.jsx)("span",{className:"att-sub",children:R("\u0627\u0644\u0634\u0647\u0631 \u0627\u0644\u062D\u0627\u0644\u064A \u0641\u064A \u0627\u0644\u0639\u0631\u0636","Month in view")})]}),(0,at.jsx)(L,{onClick:()=>M($e(A.slice(0,7),1)+"-01"),children:N?"\u2190":"\u2192"})]}),$?(0,at.jsx)(MPViewGuard,{area:"month / "+D,en:!N,children:(0,at.jsx)(Fv,{ym:A.slice(0,7),g:q,tab:D},A.slice(0,7)+"|"+Math.max(8,Math.ceil(t.clinics.length/8)*8))},A.slice(0,7)):(0,at.jsx)(jc,{children:R("\u062C\u0627\u0631\u064A \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u2026","Loading\u2026")}),(0,at.jsx)(Z2,{children:R("\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632 \u0648\u0647\u0630\u0627 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0641\u0642\u0637. \u0627\u0639\u0645\u0644 \u0643\u0648\u062F \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u0645\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0648\u0627\u062D\u062A\u0641\u0638 \u0628\u0647.","Data is saved on this device and browser only. Create a backup code in Settings and keep it safe.")}),(0,at.jsx)(PFHOME53,{ym:A.slice(0,7),ar:N}),(0,at.jsx)(BTT,{tr:R})]})}var g0=ot(Xt());(0,Mm.createRoot)(document.getElementById("root")).render((0,g0.jsx)(w2,{children:(0,g0.jsx)(MPViewGuard,{area:"main view",children:(0,g0.jsx)(Rm,{})})}));})();
+tu.useEffect(function(){try{if(!e.ready)return;var L=t.clinics||[],ch=false,seen={};var L2=L.map(function(c,ix){var o=Object.assign({},c);if(!o.key){o.key="c"+(o.id||(ix+1));ch=true}if(seen[o.key]){o.key=o.key+"-"+(ix+1);ch=true}seen[o.key]=1;return o});if(ch)n(Object.assign({},t,{clinics:L2}))}catch(x){}},[e.ready]);return(0,at.jsxs)(Q2,{lang:N?"ar":"en",dir:N?"rtl":"ltr",children:[(0,at.jsx)("div",{className:"att-banner",children:(0,at.jsxs)("div",{children:[(0,at.jsx)("strong",{children:O}),(0,at.jsx)("br",{}),(0,at.jsxs)("span",{children:[CLnames(t)]})]})}),(0,at.jsx)(J2,{title:O,intro:R("\u0633\u062C\u0651\u0644 \u0627\u0644\u062D\u0636\u0648\u0631\u060C \u0631\u0627\u062C\u0639 \u0627\u0644\u0628\u0646\u0648\u062F \u0627\u0644\u0645\u0627\u0644\u064A\u0629\u060C \u0648\u0627\u0633\u062A\u062E\u0631\u062C \u0631\u0648\u0627\u062A\u0628 \u0627\u0644\u0634\u0647\u0631 \u0648\u0642\u0633\u0627\u0626\u0645\u0647\u0627.","Record attendance, review financial items, and get month payroll and pay slips.")}),(0,at.jsx)("div",{className:"att-tabs8",role:"tablist",children:Mv.map(H=>(0,at.jsx)(rt,{on:D===H[0],onClick:()=>{z(H[0]);if(H[0]==="att"){try{M(Nn(new Date))}catch(x){}}},children:[IC(H[0]),H[0]==="br"?(N?(t.brName||H[1]):(t.brNameEn||H[2])):(N?H[1]:H[2])]},H[0]))}),(0,at.jsxs)("div",{className:"att-datebar",children:[(0,at.jsx)(L,{onClick:()=>M($e(A.slice(0,7),-1)+"-01"),children:N?"\u2192":"\u2190"}),(0,at.jsxs)("div",{className:"att-date",children:[(0,at.jsx)("strong",{children:(0,at.jsx)("bdi",{dir:"ltr",children:A.slice(0,7)})}),(0,at.jsx)("span",{className:"att-sub",children:R("\u0627\u0644\u0634\u0647\u0631 \u0627\u0644\u062D\u0627\u0644\u064A \u0641\u064A \u0627\u0644\u0639\u0631\u0636","Month in view")})]}),(0,at.jsx)(L,{onClick:()=>M($e(A.slice(0,7),1)+"-01"),children:N?"\u2190":"\u2192"})]}),$?(0,at.jsx)(MPViewGuard,{area:"month / "+D,en:!N,children:(0,at.jsx)(Fv,{ym:A.slice(0,7),g:q,tab:D},A.slice(0,7)+"|"+Math.max(8,Math.ceil(t.clinics.length/8)*8))},A.slice(0,7)):(0,at.jsx)(jc,{children:R("\u062C\u0627\u0631\u064A \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u2026","Loading\u2026")}),(0,at.jsx)(Z2,{children:R("\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632 \u0648\u0647\u0630\u0627 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0641\u0642\u0637. \u0627\u0639\u0645\u0644 \u0643\u0648\u062F \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u0645\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0648\u0627\u062D\u062A\u0641\u0638 \u0628\u0647.","Data is saved on this device and browser only. Create a backup code in Settings and keep it safe.")}),D==="dash"?(0,at.jsx)(PFHOME53,{ym:A.slice(0,7),ar:N}):null,(0,at.jsx)(BTT,{tr:R})]})}var g0=ot(Xt());(0,Mm.createRoot)(document.getElementById("root")).render((0,g0.jsx)(w2,{children:(0,g0.jsx)(MPViewGuard,{area:"main view",children:(0,g0.jsx)(Rm,{})})}));})();
 /*! Bundled license information:
 
 scheduler/cjs/scheduler.production.js:
