@@ -937,15 +937,14 @@ function PERFGEN(){
 }
 
 /* v9-0-53: home performance — the app's own gauge block, uncarded: facility first, then one identical block per branch */
+/* v9-0-56: always rendered on the home for every month — with nothing scored or configured the gauge shows the honest «—» and the empty line instead of disappearing */
 function PFHOME53(p){
  try{
  PFGCSS();
  var h=El.createElement,ym=(p&&p.ym)||PFTODAY().slice(0,7),ar=!(p&&p.ar===false);
  function L(a,b){return ar?a:b}
- if(!PFACTIVE06(ym))return null;
  var cfg=PFRD('attapp:cfg.v2',{clinics:[]})||{},list=((PFRD('attapp:emp.v2',{list:[]})||{}).list)||[],crits=(PFCRIT().list||[]);
  var emps=list.filter(function(e){return e&&e.status==='A'});
- if(!emps.length)return null;
  function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)return crits[i]}return null}
  function r1(x){return Math.round(x*10)/10}
  function agg(lst,no){
@@ -977,7 +976,6 @@ function PFHOME53(p){
  var fac={},blocks=[],names=(cfg.clinics||[]).map(function(c,i){return {c:c,no:i+1}});
  names.forEach(function(x){
   var mine=emps.filter(function(e){return PFLINK06(e,x.no,ym+'-01',ym+'-31')});
-  if(!mine.length)return;
   var a=agg(mine,x.no),b=block(a);
   blocks.push({key:'b'+x.no,title:((x.c&&x.c.name)?x.c.name:(L('عيادة ','Clinic ')+x.no))+' \u00b7 '+ym,pct:b.pct,rows:b.rows});
   a.forEach(function(t){
@@ -986,7 +984,6 @@ function PFHOME53(p){
    o.w+=t.w;o.s+=t.s;o.earned+=t.earned;o.mtot+=t.mtot;
   });
  });
- if(!blocks.length)return null;
  var fk=[];for(var k in fac){if(Object.prototype.hasOwnProperty.call(fac,k))fk.push(fac[k])}
  fk.sort(function(a,b){return a.id-b.id});
  var fb=block(fk);
@@ -1023,7 +1020,7 @@ function PERFCRIT(){
  var h=El.createElement;
  var s1=El.useState(0),tk=s1[0],bump=s1[1];
  var s2=El.useState(null),editId=s2[0],setEditId=s2[1];
- var s3=El.useState({name:'',val:'',pay:''}),draft=s3[0],setDraft=s3[1];
+ var s3=El.useState({name:'',val:'',pay:'',mode:'auto'}),draft=s3[0],setDraft=s3[1];
  var s5=El.useState(''),err=s5[0],setErr=s5[1];
  var isEn=false;try{isEn=(JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}').lang==='en')}catch(e){}
  function L(a,b){return isEn?b:a}
@@ -1062,7 +1059,7 @@ function PERFCRIT(){
   o=reW(o);PFWR('attapp:perf.v1',o);setErr('');bump(tk+1)}
  function totNow(){var eid=(editId==null)?null:editId;var inF=false;liveC().forEach(function(c){if(c.id===eid)inF=true});
   if(eid!=null&&!inF)return sumW(liveC(),null,0);
-  return sumW(liveC(),eid,eid==null?0:Math.round((+PFNUM(draft.val)||0)*10))}
+  return sumW(liveC(),(draft.mode==='fixed'?eid:null),eid==null?0:Math.round((+PFNUM(draft.val)||0)*10))}
  var tnW=totNow(),tOkW=Math.abs(tnW-1000)<1,difW=Math.round(Math.abs(1000-tnW))/10;
  var overPins=(pinsSum(liveC())>=1000)&&liveC().some(function(c){return !c.pin});
  var totLine=h('div',{key:'tt',className:'pf-note',style:{color:tOkW?'#2f7d4f':'#9b2c2c',fontWeight:'700',display:'flex',alignItems:'center',gap:'8px',flexWrap:'wrap'}},[
@@ -1072,49 +1069,61 @@ function PERFCRIT(){
  ]);
  function valid(){var n=String(draft.name||'').trim();var v=PFNUM(draft.val);
   if(!n){setErr(L('اكتب اسم المعيار.','Enter the criterion name.'));return null}
-  if(v===''||isNaN(+v)||+v<=0){setErr(L('اكتب الدرجة أو النسبة برقم أكبر من صفر.','Enter the degree or percentage as a number above zero.'));return null}
+  if(draft.mode==='fixed'&&(v===''||isNaN(+v)||+v<=0)){setErr(L('اكتب وزن المعيار المثبت برقم أكبر من صفر.','Enter the fixed weight as a number above zero.'));return null}
   var pay=PFNUM(draft.pay);if(pay!==''&&(isNaN(+pay)||+pay<0)){setErr(L('المقابل المادي لازم يكون رقم أو فاضي.','The monetary value must be a number or empty.'));return null}
   return {name:n,val:+v,pay:pay===''?null:+pay}}
  function addC(){var ok=valid();if(!ok)return;setErr('');
-  var o=PFCRIT();
-  var nw={id:o.next++,name:ok.name,pts:Math.round(ok.val*10),pay:ok.pay,active:1,startAt:PFTODAY(),endedAt:null,at:PFNOW(),by:PFWHO(),src:'manual',pin:0};
+  var o=PFCRIT(),isF=(draft.mode==='fixed');
+  var nw={id:o.next++,name:ok.name,pts:isF?Math.round(ok.val*10):0,pay:ok.pay,active:1,startAt:PFTODAY(),endedAt:null,at:PFNOW(),by:PFWHO(),src:'manual',pin:isF?1:0};
   o.list.push(nw);
   o=reW(o);
-  PFWR('attapp:perf.v1',o);setDraft({name:'',val:'',pay:''});bump(tk+1)}
+  PFWR('attapp:perf.v1',o);setDraft({name:'',val:'',pay:'',mode:'auto'});bump(tk+1)}
  function saveC(id){var ok=valid();if(!ok)return;
-  var o=PFCRIT();var l=o.list.filter(function(c){return c.active&&!c.endedAt});var cur=null;
-  l.forEach(function(c){if(c.id===id)cur=c});
-  if(cur&&l.length>1&&!(ok.val>0&&ok.val<100)){setErr(L('\u0627\u0644\u0648\u0632\u0646 \u0644\u0627\u0632\u0645 \u064a\u0643\u0648\u0646 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0635\u0641\u0631 \u0648\u0623\u0642\u0644 \u0645\u0646 \u0661\u0660\u0660\u066a \u0639\u0634\u0627\u0646 \u0627\u0644\u0628\u0627\u0642\u064a \u064a\u062a\u0648\u0632\u0651\u0639 \u0639\u0644\u0649 \u0628\u0627\u0642\u064a \u0627\u0644\u0645\u0639\u0627\u064a\u064a\u0631.','Weight must be above zero and below 100% so the rest can be split.'));return}
+  var o=PFCRIT(),isF=(draft.mode==='fixed'),lv=liveC();
+  if(isF&&lv.length>1&&!(ok.val>0&&ok.val<100)){setErr(L('الوزن المثبت لازم يكون أكبر من صفر وأقل من ١٠٠٪ عشان الباقي يتوزّع على المعايير التلقائية.','The fixed weight must be above zero and below 100% so the rest can spread over the automatic criteria.'));return}
   setErr('');
-  var pts=Math.round(ok.val*10),changed=!!cur&&PFW(cur)!==pts,m=null;
-  if(changed){var l2=l.map(function(c){return c.id===id?Object.assign({},c,{pts:pts,pin:1}):c});m=spread(l2)}
-  o.list=o.list.map(function(c){
-   if(PFOVER&&m&&m[c.id]!=null)return Object.assign({},c,{name:(c.id===id?ok.name:c.name),pts:m[c.id],pay:(c.id===id?ok.pay:c.pay),at:PFNOW(),by:PFWHO(),pin:0});
-   if(c.id===id)return Object.assign({},c,{name:ok.name,pts:pts,pay:ok.pay,at:PFNOW(),by:PFWHO(),pin:(changed?1:(c.pin||0))});
-   if(m&&m[c.id]!=null)return Object.assign({},c,{pts:m[c.id],at:PFNOW(),by:PFWHO()});
-   return c});
-  PFWR('attapp:perf.v1',o);setEditId(null);setDraft({name:'',val:'',pay:''});bump(tk+1)}
+  var pts=isF?Math.round(ok.val*10):0;
+  o.list=o.list.map(function(c){return c.id===id?Object.assign({},c,{name:ok.name,pay:ok.pay,pts:pts,pin:isF?1:0,at:PFNOW(),by:PFWHO()}):c});
+  o=reW(o);
+  PFWR('attapp:perf.v1',o);setEditId(null);setDraft({name:'',val:'',pay:'',mode:'auto'});bump(tk+1)}
  function stopC(id){var o=PFCRIT();
   o.list=o.list.map(function(c){return c.id===id?Object.assign({},c,{active:0,endedAt:PFTODAY(),at:PFNOW(),by:PFWHO()}):c});
   o=reW(o);PFWR('attapp:perf.v1',o);if(editId===id)setEditId(null);bump(tk+1)}
  function revC(id){var o=PFCRIT();
   o.list=o.list.map(function(c){return c.id===id?Object.assign({},c,{active:1,endedAt:null,startAt:PFTODAY(),at:PFNOW(),by:PFWHO()}):c});
   o=reW(o);PFWR('attapp:perf.v1',o);bump(tk+1)}
- function field(lbl,key,wide){return h('div',{className:wide?'wide':''},[
+ function field(lbl,key,wide,dis){return h('div',{className:wide?'wide':''},[
   h('label',{key:'l'},lbl),
-  h('input',{key:'i',className:'pf-in '+(key==='name'?'pf-crit-name':'pf-crit-number xm-num'),inputMode:key==='name'?'text':'decimal',value:draft[key],onChange:function(ev){var t={};t[key]=ev.target.value;setDraft(Object.assign({},draft,t))}})
+  h('input',{key:'i',className:'pf-in '+(key==='name'?'pf-crit-name':'pf-crit-number xm-num'),inputMode:key==='name'?'text':'decimal',disabled:!!dis,style:dis?{opacity:'.45'}:null,value:draft[key],onChange:function(ev){var t={};t[key]=ev.target.value;setDraft(Object.assign({},draft,t))}})
  ])}
+ function setMode(m){var t=Object.assign({},draft);t.mode=m;setDraft(t);setErr('')}
+ function modeRow(){
+  var isF=draft.mode==='fixed';
+  function mb(m,lbl){var on=(draft.mode===m);return h('button',{key:m,type:'button',className:'pf-btn'+(on?' pr':''),style:{minWidth:'86px',opacity:on?'1':'.7'},onClick:function(){setMode(m)}},lbl)}
+  return h('div',{key:'md',className:'pf-f',style:{flexBasis:'100%'}},[
+   h('label',{key:'l'},L('الوزن','Weight')),
+   h('div',{key:'b',style:{display:'flex',gap:'8px'}},[mb('auto',L('تلقائي','Automatic')),mb('fixed',L('مثبت','Fixed'))]),
+   h('div',{key:'h',className:'pf-note',style:{fontSize:'10.5px'}},isF?L('الرقم اللي كتبته هو وزن المعيار، والباقي بيتوزّع على المعايير التلقائية.','The number you type is this criterion\u2019s weight; the rest spreads over the automatic criteria.'):L('التطبيق بيقسّم الـ100% مع المعايير التلقائية، ومش محتاج تكتب وزن.','The app splits 100% with the automatic criteria. No weight needed.'))
+  ])}
+ function prevText(forId){
+  try{
+   var isF=(draft.mode==='fixed'),vF=+PFNUM(draft.val),pts=isF?Math.round((isNaN(vF)?0:vF)*10):0,id=(forId==null?-1:forId),base=liveC().slice(),exists=false;
+   base=base.map(function(x){if(x.id===id){exists=true;return Object.assign({},x,{pts:pts,pin:isF?1:0})}return x});
+   if(!exists)base.push({id:id,pts:pts,pin:isF?1:0,active:1,endedAt:null});
+   var sp=spread(base),un=base.filter(function(x){return !x.pin});
+   if(!un.length)return L('كل المعايير مثبتة — مفيش حاجة تتوزّع.','All criteria are fixed — nothing left to split.');
+   var share=(sp&&sp[un[0].id]!=null)?String(Math.round(sp[un[0].id])/10):'—';
+   var mine=(!isF&&sp&&sp[id]!=null)?String(Math.round(sp[id])/10):null;
+   return isF?(L('مثبت · الباقي بيتوزّع على ','Fixed · the rest splits over ')+un.length+' '+L('معيار تلقائي = ','automatic criteria = ')+share+'% '+L('لكل واحد','each'))
+    :(L('تلقائي · بيتقسّم مع ','Automatic · splits with ')+un.length+' '+L('معيار تلقائي = ','automatic criteria = ')+share+'% '+L('لكل واحد','each')+(mine?L(' · نصيبه ',' · its share ')+mine+'%':''));
+  }catch(e){return ''}
+ }
  var list=rows.length?rows.map(function(c){
   var isEd=can&&editId===c.id;
-  var pv=null;if(isEd){var lf=liveC(),vF=+PFNUM(draft.val);
-   if(!isNaN(vF)&&vF>0&&vF<100){
-    var lf2=lf.map(function(x){return x.id===c.id?Object.assign({},x,{pts:Math.round(vF*10),pin:1}):x});
-    var sp=spread(lf2),un=lf2.filter(function(x){return !x.pin});
-    if(sp&&un.length){pv=h('div',{key:'p',className:'pf-note'},L('\u0647\u064a\u062a\u0648\u0632\u0651\u0639 ','Splits over ')+String(un.length)+' '+L('\u0645\u0639\u064a\u0627\u0631 \u063a\u064a\u0631 \u0645\u062b\u0628\u0651\u062a = ','unpinned criteria = ')+String(Math.round(sp[un[0].id])/10)+'% '+L('\u0644\u0643\u0644 \u0648\u0627\u062d\u062f','each'));
-}
-    else if(!sp&&un.length){pv=h('div',{key:'p',className:'pf-note'},L('\u0645\u0641\u064a\u0634 \u0645\u0639\u0627\u064a\u064a\u0631 \u063a\u064a\u0631 \u0645\u062b\u0628\u0651\u062a\u0629 \u2014 \u0627\u0644\u0628\u0627\u0642\u064a \u0645\u0627\u064a\u062a\u063a\u064a\u0631\u0634 \u0644\u062d\u062f \u0645\u0627 \u062a\u0641\u0643\u0651 \u0627\u0644\u062a\u062b\u0628\u064a\u062a.','No unpinned criteria \u2014 the rest will not move until you unpin.'))}}}
+  var pv=null;if(isEd){var tx=prevText(c.id);if(tx)pv=h('div',{key:'p',className:'pf-note',style:{color:draft.mode==='fixed'?'#2f7d4f':'#4f6672',fontWeight:'700'}},tx)}
   var body=isEd?h('div',{key:'e',className:'pf-crit-edit'},[
-    h('div',{className:'pf-f',key:'f'},[field(L('اسم المعيار','Criterion'),'name',true),field(L('الوزن %','Weight %'),'val'),field(L('المقابل المادي (اختياري)','Monetary value (optional)'),'pay')]),
+    h('div',{className:'pf-f',key:'f'},[field(L('اسم المعيار','Criterion'),'name',true),field(L('الوزن %','Weight %'),'val',false,draft.mode!=='fixed'),field(L('المقابل المادي (اختياري)','Monetary value (optional)'),'pay')]),
+    modeRow(),
     pv,
     h('div',{key:'hint',className:'pf-note',style:{fontSize:'10.5px'}},L('\u0627\u0644\u0645\u0628\u0644\u063a \u0627\u0644\u0644\u064a \u0627\u0644\u0645\u0648\u0638\u0641 \u0628\u064a\u0627\u062e\u062f\u0647 \u0644\u0648 \u062c\u0627\u0628 \u0627\u0644\u0645\u0639\u064a\u0627\u0631 \u0643\u0627\u0645\u0644.','The amount the employee gets if he achieves the criterion fully.')),
     h('div',{className:'pf-btns',key:'b'},[
@@ -1124,10 +1133,10 @@ function PERFCRIT(){
   ]):h('div',{key:'v'},[
     h('div',{className:'pf-vals',key:'v1'},[
       h('span',{key:'a'},L('الوزن %','Weight %')+': ',h('b',{key:'b'},String(PFP(c)))),
-      h('span',{key:'c'},L('المقابل المادي','Monetary value')+': ',h('b',{key:'d'},c.pay==null?L('بدون','None'):String(c.pay))),c.pin?h('span',{key:'p',style:{color:'#2f7d4f',fontSize:'11px'}},L('\u00b7 \u0648\u0632\u0646 \u0645\u062b\u0628\u0651\u062a','\u00b7 pinned')):null
+      h('span',{key:'c'},L('المقابل المادي','Monetary value')+': ',h('b',{key:'d'},c.pay==null?L('بدون','None'):String(c.pay))),c.pin?h('span',{key:'p',style:{color:'#2f7d4f',fontSize:'11px',fontWeight:'700'}},L('\u00b7 \u0648\u0632\u0646 \u0645\u062b\u0628\u0651\u062a','\u00b7 pinned')):h('span',{key:'p',style:{color:'#4f6672',fontSize:'11px'}},L('\u00b7 \u062a\u0644\u0642\u0627\u0626\u064a','\u00b7 automatic'))
     ]),
     can?h('div',{className:'pf-btns',key:'v2'},[
-      h('button',{key:'e',type:'button',className:'pf-btn',onClick:function(){setEditId(c.id);setDraft({name:c.name,val:String(PFP(c)),pay:c.pay==null?'':String(c.pay)});setErr('')}},L('تعديل','Edit')),
+      h('button',{key:'e',type:'button',className:'pf-btn',onClick:function(){setEditId(c.id);setDraft({name:c.name,val:String(PFP(c)),pay:c.pay==null?'':String(c.pay),mode:(c.pin?'fixed':'auto')});setErr('')}},L('تعديل','Edit')),
       c.active?h('button',{key:'r',type:'button',className:'pf-btn dg',onClick:function(){stopC(c.id)}},L('إزالة','Remove')):h('button',{key:'r',type:'button',className:'pf-btn',onClick:function(){revC(c.id)}},L('إرجاع','Restore'))
     ]):null
   ]);
@@ -1145,7 +1154,9 @@ function PERFCRIT(){
   h('div',{key:'m2',className:'pf-note',style:{fontSize:'10.5px',marginTop:'8px'}},L('اليوم اللي مفيش فيه حفظ بيفتح من غير أي تعليم. علّم اللي عدّى، أو اضغط «تعليم الكل» جنب اسم الموظف، وبعدين «حفظ».','A day with no save opens with nothing ticked. Tick whoever passed, or press “Tick all” next to the employee, then Save.'))
  ]):null;
  var addBox=can?h('div',{key:'a',className:'pf-add'},[
-   h('div',{className:'pf-f',key:'f'},[field(L('اسم المعيار','Criterion name'),'name',true),field(L('الوزن %','Weight %'),'val'),field(L('المقابل المادي (اختياري)','Monetary value (optional)'),'pay')]),
+   h('div',{className:'pf-f',key:'f'},[field(L('اسم المعيار','Criterion name'),'name',true),field(L('الوزن %','Weight %'),'val',false,draft.mode!=='fixed'),field(L('المقابل المادي (اختياري)','Monetary value (optional)'),'pay')]),
+   modeRow(),
+   (function(){var t=prevText(null);return t?h('div',{key:'pv',className:'pf-note',style:{color:draft.mode==='fixed'?'#2f7d4f':'#4f6672',fontWeight:'700'}},t):null})(),
    h('div',{key:'hint',className:'pf-note',style:{fontSize:'10.5px'}},L('\u0627\u0644\u0645\u0628\u0644\u063a \u0627\u0644\u0644\u064a \u0627\u0644\u0645\u0648\u0638\u0641 \u0628\u064a\u0627\u062e\u062f\u0647 \u0644\u0648 \u062c\u0627\u0628 \u0627\u0644\u0645\u0639\u064a\u0627\u0631 \u0643\u0627\u0645\u0644.','The amount the employee gets if he achieves the criterion fully.')),
    h('div',{className:'pf-btns',key:'b'},[h('button',{key:'s',type:'button',className:'pf-btn pr',onClick:addC},L('حفظ','Save'))])
  ]):null;
