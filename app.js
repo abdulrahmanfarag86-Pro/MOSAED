@@ -4716,7 +4716,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-74';
+ var BUILD='v9-0-76';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -6203,7 +6203,7 @@ setInterval(tick,30000);
   function RD(){try{var o=JSON.parse(localStorage.getItem(K)||'null');if(!o||!o.m)o={v:1,m:{},last:1};return o}catch(e){return {v:1,m:{},last:1}}}
   function WR(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
   function clNames(){try{var c=JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}');return (c.clinics||[]).map(function(x,i){return x.name||('عيادة '+(i+1))})}catch(e){return []}}
-  window.XM_TEAMCFG=function(cl){var o=RD(),r=(o.m||{})[String(cl)]||{};return {rule:r.rule||'avg',under:r.under||'in'}};
+  window.XM_TEAMCFG=function(cl){var o=RD(),r=(o.m||{})[String(cl)]||{};return {rule:r.rule||'avg',under:r.under||'out'}};
   window.XM_TEAMSET=function(cl,p){var o=RD();o.m=o.m||{};var k=String(cl);o.m[k]=Object.assign({},o.m[k]||{},p);o.last=+cl||1;WR(o);try{document.dispatchEvent(new CustomEvent('xm-teamic'))}catch(e){}};
   window.XM_TEAMAGG=function(rows,cl,minCov){
     var cfg=window.XM_TEAMCFG(cl),min=+minCov||80,used=[],exc=[];

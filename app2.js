@@ -344,7 +344,8 @@ function PFSTARTMONTH06(){return PFTODAY().slice(0,7)>PFSTART06?PFTODAY().slice(
 function PFLATEST06(rows,ym,f){return (Array.isArray(rows)?rows:[]).filter(function(x){return x&&x.from<=ym&&f(x)}).sort(function(a,b){return b.from.localeCompare(a.from)})[0]||null}
 function PFCHOICES06(id,fac,ym){
  var o=PFRD(PFMODEKEY06,{}),s=PFLATEST06(o.scope,ym,function(x){return x.id===id}),all=PFLATEST06(o.rules,ym,function(x){return x.id===id&&x.fac==='*'}),one=PFLATEST06(o.rules,ym,function(x){return x.id===id&&x.fac===fac});
- return {scope:s?s.scope:'all',all:all?all.mode:'daily',override:one&&one.mode!=='inherit'?one.mode:'',mode:(s&&s.scope==='facility'&&one&&one.mode!=='inherit'?one.mode:(all?all.mode:'daily'))};
+ /* v9-0-75: the monthly criterion is gone - every criterion is scored daily from Attendance */
+ return {scope:s?s.scope:'all',all:all?all.mode:'daily',override:one&&one.mode!=='inherit'?one.mode:'',mode:'daily'};
 }
 function PFCOVER06(fac,ym){var o=PFRD(PFCFGKEY06,{}),r=PFLATEST06(o.policies,ym,function(x){return x.fac===fac});return r?r.policy:'all'}
 /* v9-0-67: the performance bonus is driven by the fixed «مكافأة الأداء» item and the employee's overall % */
@@ -475,8 +476,7 @@ function PFSETTINGS06(){
  function sel(label,key,val,opts,fn){return h('label',{className:'pf06-control',key:key},[h('span',{key:'l'},label),h('select',{key:'s',value:val,disabled:!can,onChange:function(e){fn(e.target.value)}},opts.map(function(x){return h('option',{value:x[0],key:x[0]},x[1])}))])}
  var modes=[['daily',L('يومي','Daily')],['monthly',L('شهري','Monthly')]];function pfModeOk(v){return v==='daily'||v==='monthly'?v:'daily'}function pfOpts(v){return v===''?'':pfModeOk(v)}
  var criteria=PFCRIT().list.filter(function(x){return x&&x.active&&!x.endedAt}).map(function(c){
-  var choice=PFCHOICES06(c.id,'*',ym),items=[sel(L('النطاق','Scope'),'scope',choice.scope,[['all',L('كل المنشآت','All facilities')],['facility',L('لكل منشأة','Per facility')]],function(v){rule(c.id,'*',ym,v,'scope')}),sel(choice.scope==='all'?L('احتساب قيم الأداء','Performance scoring'):L('الاختيار العام','Default for this criterion'),'all',pfModeOk(choice.all),modes,function(v){rule(c.id,'*',ym,v,'mode')})];
-  if(choice.scope==='facility')fac.forEach(function(f){var k=PFFAC06(f),r=PFCHOICES06(c.id,k,ym);var opts=[['',L('زي الاختيار العام','Use general choice')]].concat(modes);items.push(sel(f.name,k,pfOpts(r.override),opts,function(v){rule(c.id,k,ym,v||'inherit','mode')}))});
+  var choice=PFCHOICES06(c.id,'*',ym),items=[sel(L('النطاق','Scope'),'scope',choice.scope,[['all',L('كل المنشآت','All facilities')],['facility',L('لكل منشأة','Per facility')]],function(v){rule(c.id,'*',ym,v,'scope')})];
   var bsel=h('select',{key:'bs',className:'pf-in',id:'pfb10-sel-'+c.id,defaultValue:'all',onChange:function(ev){window.__pfb10=window.__pfb10||{};window.__pfb10[c.id]=ev.target.value}},[h('option',{key:'a',value:'all'},L('كل المنشآت','All facilities'))].concat(fac.map(function(f){return h('option',{key:'f'+PFFAC06(f),value:'fac:'+PFFAC06(f)},f.name)})));
   function bset(st){return function(){var el=document.getElementById('pfb10-sel-'+c.id),sc=(window.__pfb10&&window.__pfb10[c.id])||(el?el.value:'all')||'all';if(!PFBASESET10(c.id,sc,ym,st)){note[1](L('التغيير ما اتحفظش.','The change could not be saved.'));tick[1](function(x){return x+1});return}var nn=PFBASEAPPLY10(c.id,sc,ym,st);note[1]((st==='on'?L('المعيار اتطبق تلقائي على ','Criterion applied automatically to '):L('المعيار اتقفل تلقائي على ','Criterion closed automatically on '))+(sc==='all'?L('كل المنشآت','all facilities'):L('الفرع المحدد','the chosen branch'))+' · '+ym+(nn?' · '+nn+' '+L('سجل اتحدّث','records updated'):''));tick[1](function(x){return x+1})}}
   var cur=PFBASESTAT10(c.id,ym);
@@ -556,13 +556,14 @@ function PFDEN06(cfg,ym,no){
  var set=PFWORKDAYS06(cfg,ym,no,false),full=PFWORKDAYS06(cfg,ym,no,true);
  return {elapsed:set.length,full:full.length,set:set};
 }
-function PFLIVE06(emp,ym,no,cfg){
+function PFLIVE06(emp,ym,no,cfg,disp){
  var f=PFFAC06(cfg.clinics[no-1]);if(!f)return null;
  var days=PFROWS06(PFDAYKEY06,ym,f,emp),m=PFREC06(PFMONTHKEY06,ym,f,emp),crit=PFMONTHCRIT06(ym),den=PFDEN06(cfg,ym,no),dc={},coverage=PFRD(PFCFGKEY06,{}),min=+coverage.minCoverage||80,nd=0,nm=0,md=0,sd=0,sm=0,wd=0,wm=0,dp=0,mp=0,hasD=false,hasM=false,parts=[];
  var oldDays=PFDAYS().days||{},oldBy={};
- PFROWS().list.forEach(function(r){if(r&&r.fac===f&&r.emp===emp&&String(r.date).slice(0,7)===ym)oldBy[r.date]=r});
- var map={};days.forEach(function(r){map[r.period]=r.scores||{}});
- Object.keys(oldDays).forEach(function(d){var x=oldDays[d];if(d.slice(0,7)===ym&&x&&x.fac===f&&Array.isArray(x.emp)&&x.emp.indexOf(emp)>=0&&!map[d]&&!oldBy[d])oldBy[d]={date:d,miss:[]}});
+ var T06=PFTODAY();
+ PFROWS().list.forEach(function(r){if(r&&r.emp===emp&&String(r.date).slice(0,7)===ym&&String(r.date)<=T06&&(r.fac?r.fac===f:!!disp))oldBy[r.date]=r});
+ var map={};days.forEach(function(r){if(String(r.period)<=T06)map[r.period]=r.scores||{}});
+ Object.keys(oldDays).forEach(function(d){var x=oldDays[d];if(d.slice(0,7)===ym&&d<=T06&&x&&(x.fac?x.fac===f:!!disp)&&Array.isArray(x.emp)&&x.emp.indexOf(emp)>=0&&!map[d]&&!oldBy[d])oldBy[d]={date:d,miss:[]}});
  crit.forEach(function(c){
   if(!PFCRITON(emp,c.id))return;
   var isM=PFCHOICES06(c.id,f,ym).mode==='monthly',hits=0,seen=0,w=PFW(c),v;
@@ -570,7 +571,7 @@ function PFLIVE06(emp,ym,no,cfg){
   else{
    nd++;
    Object.keys(map).forEach(function(d){if(!PFON(c,d))return;var v=map[d][c.id];if(v===true||v===false){seen++;if(v)hits++;dc[d]=1}});
-   Object.keys(oldBy).forEach(function(d){if(map[d]||!PFON(c,d))return;var row=oldBy[d],marker=oldDays[d];if((!row.miss||!row.miss.length)&&!(marker&&marker.fac===f&&Array.isArray(marker.emp)&&marker.emp.indexOf(emp)>=0))return;seen++;if(PFSAVEDBOOL07(row,c.id,true)===true)hits++;dc[d]=1});
+   Object.keys(oldBy).forEach(function(d){if(map[d]||!PFON(c,d))return;var row=oldBy[d],marker=oldDays[d];if((!row.miss||!row.miss.length)&&!(marker&&(marker.fac?marker.fac===f:!!disp)&&Array.isArray(marker.emp)&&marker.emp.indexOf(emp)>=0))return;seen++;if(PFSAVEDBOOL07(row,c.id,true)===true)hits++;dc[d]=1});
   }
   var r=seen?hits/seen:null,pay=r!==null&&c.pay!=null?r*(+c.pay||0):null;
   if(isM){wm+=w;if(r!==null)sm+=r*w;if(pay!=null){hasM=true;mp+=pay}}
@@ -641,10 +642,10 @@ function PFCALC(empId,ym){
  var snap=PFRD('attapp:perfsnap.v1',{m:{}});
  if(snap&&snap.m&&snap.m[ym]&&snap.m[ym].emp&&snap.m[ym].emp[empId])return snap.m[ym].emp[empId];
  var dd=PFDAYS().days||{};
- var all=Object.keys(dd).filter(function(d){return String(d).slice(0,7)===ym}).sort();
+ var today0=PFTODAY();var all=Object.keys(dd).filter(function(d){return String(d).slice(0,7)===ym&&String(d)<=today0}).sort();
  /* a day counts for this employee only if he was in the evaluated list of that day */
  var days=all.filter(function(d){var sv=dd[d];if(!sv||!sv.emp||!sv.emp.length)return true;return sv.emp.indexOf(empId)>=0});
- var rows=PFROWS().list.filter(function(r){return r&&r.emp===empId&&String(r.date).slice(0,7)===ym});
+ var rows=PFROWS().list.filter(function(r){return r&&r.emp===empId&&String(r.date).slice(0,7)===ym&&String(r.date)<=today0});
  var byDate={};rows.forEach(function(r){byDate[r.date]=r});
  var crit=PFCRIT().list,ach=0,poss=0,per={};
  days.forEach(function(d){
@@ -804,11 +805,23 @@ function PFGCSS(){try{if(document.getElementById('pfg-css'))return;var st=docume
  '@keyframes pfgBreathe{0%,100%{transform:none;box-shadow:0 5px 12px var(--sc,rgba(49,172,204,.15)),inset 0 2px 0 rgba(255,255,255,.95)}50%{transform:none;box-shadow:0 13px 24px var(--sc2,rgba(49,172,204,.3)),inset 0 2px 0 rgba(255,255,255,.95)}}'+
  '@keyframes pfgIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}'+
  '@media (prefers-reduced-motion:reduce){.pfg,.pfg-stage,.pfg-bar{animation:none}}'+'.pfg-bare{background:transparent;border:0;box-shadow:none;padding:0;border-radius:0}'+'.pfg-bare>.pf-gen-th{font-size:12px;color:#3f6b78}'+'.pf-home{display:flex;flex-direction:column;align-items:center;gap:18px;padding:6px 0 12px}'+
- '.pf-home>.pfg-bare{width:100%;max-width:620px;padding:0 10px;box-sizing:border-box}'+
- '.pf-home-row{display:flex;flex-direction:row;align-items:flex-start;gap:12px;width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0 8px;box-sizing:border-box;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scrollbar-width:none}'+
+ '.pf-home>.pfg-bare{width:100%;max-width:620px;padding:0 10px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px}'+
+ '.pf-home>.pfg-bare>.pfg{flex-direction:column;align-items:center;width:100%}'+
+ '.pf-home>.pfg-bare .pfg-stage,.pf-home>.pfg-bare .pfg-svg{width:200px;height:200px}'+
+ '.pf-home>.pfg-bare .pfg-mid b{font-size:29px}'+
+ '.pf-home>.pfg-bare .pfg-mid{gap:4px}'+
+ '.pf-home-row{display:flex;flex-direction:row;align-items:stretch;gap:12px;width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0 8px;box-sizing:border-box;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scrollbar-width:none}'+
  '.pf-home-row::-webkit-scrollbar{display:none}'+
  '.pf-home-row::before,.pf-home-row::after{content:"";flex:0 0 calc(50% - 166px)}'+
- '.pf-home-row>.pfg-bare{flex:0 0 auto;width:308px;max-width:80vw;scroll-snap-align:center;background:#fff;border:1px solid #e3eff5;border-radius:22px;padding:12px 16px;box-sizing:border-box;box-shadow:0 1px 4px rgba(30,86,104,.06);overflow:hidden}';
+ '.pf-home-row>.pfg-bare{flex:0 0 auto;width:308px;max-width:80vw;scroll-snap-align:center;background:#fff;border:1px solid #e3eff5;border-radius:22px;padding:12px 16px;box-sizing:border-box;box-shadow:0 1px 4px rgba(30,86,104,.06);overflow:hidden}'+
+ /* v9-0-75: inside the home branch cards the gauge always stacks, so the criteria rows keep the full card width
+    and the text never wraps letter-by-letter; cards share one height and one centred column. */
+ '.pf-home-row>.pfg-bare{display:flex;flex-direction:column;justify-content:center;align-items:stretch}'+
+ '.pf-home-row>.pfg-bare .pfg{flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%}'+
+ '.pf-home-row>.pfg-bare .pfg-stage,.pf-home-row>.pfg-bare .pfg-svg{width:190px;height:190px}'+
+ '.pf-home-row>.pfg-bare .pfg-mid b{font-size:27px}'+'.pf-home-row>.pfg-bare .pfg-mid{gap:4px}'+
+ '.pf-home-row>.pfg-bare .pfg-rows{flex:0 0 auto;width:100%}'+
+ '.pf-home-row>.pfg-bare .pfg-sub{text-align:center}';
  (document.head||document.documentElement).appendChild(st)}catch(e){}}
 function PFGCOL(ix){var P=['#5fbdb8','#e0a044','#8a9fe0','#e07f9c','#8cc46a','#b78fd6','#5fb4d6','#d9a45f','#9d8ccb','#6cbfa4'];return P[ix%P.length]}
 /* one shared indicator: team total, employee total — same ring, same rows, same motion */
@@ -893,6 +906,7 @@ function PFGAUGE(p){
    p.compact?null:rowsBox
   ]),
   p.compact?h('div',{key:'n',className:'nm'},String(p.name||'')):null,
+  p.compact?(p.note?h('div',{key:'nt',className:'cv'},String(p.note)):null):null,
   p.compact?(p.cov==null?null:h('div',{key:'cv',className:'cv'},[L('مسجل ','saved '),h('bdi',{key:'n',dir:'ltr',style:{unicodeBidi:'isolate'}},String(p.cov)+' / '+String(p.den)),' '+L('يوم','days')])):null,
   p.compact?null:(p.sub?h('div',{key:'s2',className:'pfg-sub'},String(p.sub)):null),
   p.compact?null:chipsBox
@@ -926,7 +940,7 @@ function PERFGEN(){
    /* a branch always shows a number: no evaluations = 0, with its coverage line beside it so 0 is not read as bad performance */
    /* recorded days can exceed the month divisor (records land on non-work days), coverage never reads above full */
    if(dn1>0&&cv1>dn1)cv1=dn1;
-   branches.push({c:c1,name:names[c1-1]||('عيادة '+c1),pct:(ag1&&ag1.pct!=null)?ag1.pct:0,cov:cv1,den:dn1});
+   branches.push({c:c1,name:names[c1-1]||('عيادة '+c1),pct:(ag1&&ag1.pct!=null)?ag1.pct:null,cov:cv1,den:dn1});
   }
   parts=branches.filter(function(b){return b.pct!=null});
  }
@@ -970,14 +984,14 @@ function PERFGEN(){
  var chipsList=rows.filter(function(x){return !exc[x.e.id]}).map(function(x){return {id:x.e.id,name:x.e.name,pct:(x.r&&x.r.pct!=null)?x.r.pct:null}});
  var gauge=PFGAUGE({
   title:L('الأداء العام للفريق','Team overall')+' \u00b7 '+ym,
-  pct:(team.pct==null?(rows.length?0:null):team.pct),
+  pct:team.pct,
   rows:aggRows,
   sub:(team.used||0)+' '+L('موظف داخل الحساب','staff counted')+((team.excluded||[]).length?(' \u00b7 '+(team.excluded||[]).length+' '+L('مستبعد','excluded')):''),
   chips:chipsList
  });
  /* level 2: one indicator per branch, each readable on its own; wraps instead of shrinking */
  var branchRow=(br===0&&branches.length>1)?h('div',{key:'br',className:'pfg-branches'},branches.map(function(b){
-  return PFGAUGE({key:'b'+b.c,compact:true,name:b.name,pct:b.pct,cov:b.cov,den:b.den});
+  return PFGAUGE({key:'b'+b.c,compact:true,name:b.name,pct:b.pct,cov:b.cov,den:b.den,note:(b.pct==null?L('مفيش تقييم','not scored'):null)});
  })):null;
  var list=rows.length?rows.map(function(x){
   var bad=!!exc[x.e.id],low=x.r&&x.r.low&&!x.r.notEval,nev=x.r&&x.r.notEval;
@@ -1007,7 +1021,8 @@ function legacyParts(emp,no){
  try{
   var f=PFFAC06(cfg.clinics[no-1]);if(!f)return null;
   var rows=(PFROWS().list||[]),by={},i;
-  for(i=0;i<rows.length;i++){var r=rows[i];if(!r||r.emp!==emp||String(r.date||'').slice(0,7)!==ym)continue;if(r.fac&&r.fac!==f)continue;if(!r.scores||typeof r.scores!=='object')continue;if(!by[r.date])by[r.date]=r.scores}
+  var T53=PFTODAY();
+  for(i=0;i<rows.length;i++){var r=rows[i];if(!r||r.emp!==emp||String(r.date||'').slice(0,7)!==ym||String(r.date)>T53)continue;if(r.fac&&r.fac!==f)continue;if(!r.scores||typeof r.scores!=='object')continue;if(!by[r.date])by[r.date]=r.scores}
   var crit=PFMONTHCRIT06(ym),parts=[];
   crit.forEach(function(c){
    if(!PFCRITON(emp,c.id))return;
@@ -1026,6 +1041,8 @@ function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)
  function agg(lst,no){
   var by={},order=[];
   lst.forEach(function(e){
+   /* v9-0-76: same team rule as مؤشرات الفريق — an employee below the minimum coverage is out of the branch and facility figure */
+   try{var cc0=PFCALC(e.id,ym);if(cc0&&!cc0.notEval&&cc0.covPct!=null&&cc0.minC!=null&&(+cc0.covPct)<(+cc0.minC))return}catch(xc0){}
    var r=null;try{r=PFRESULT06(e.id,ym,no,cfg)}catch(x){r=null}
    try{if(!r||r.legacy||!r.parts||!r.parts.some(function(p){return p&&p.rate!=null})){var lg=legacyParts(e.id,no);if(lg)r=lg}}catch(x){}
    if(!r||r.legacy||!r.parts)return;
@@ -1064,7 +1081,7 @@ function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)
  var fk=[];for(var k in fac){if(Object.prototype.hasOwnProperty.call(fac,k))fk.push(fac[k])}
  fk.sort(function(a,b){return a.id-b.id});
  var fb=block(fk);
- var Z=function(v){return v==null?0:v},ZR=function(rs){return (rs||[]).map(function(r){return Object.assign({},r,{pct:Z(r.pct)})})};
+ var Z=function(v){return v},ZR=function(rs){return (rs||[])};
  var EMPTY=L('لسه ما اتسجلش تقييم يومي الشهر ده. التقييم بيتسجّل من تاب «الحضور» — علّم اللي عدّى واضغط حفظ.','No daily scoring saved for this month yet. Scoring is done from the Attendance tab — tick who passed and save.');
  var out=[h(PFGAUGE,{key:'fac',bare:true,empty:EMPTY,title:L('المنشأة','Facility')+' \u00b7 '+ym,pct:Z(fb.pct),rows:ZR(fb.rows)})];
  var centreRow=function(el){try{if(!el)return;var cs=[].slice.call(el.querySelectorAll('.pfg-bare'));if(!cs.length)return;
@@ -1078,7 +1095,7 @@ function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)
  return h('div',{className:'pf-home'},out);
  }catch(e53){return null}
 }
-function PFSCORINGENTRY08(){var h=El.createElement,q=Nt(),L=q.tr;return h('div',null,[h('p',{key:'p'},L('التقييم اليومي بيتسجّل من الحضور وبيتبع نفس يوم الحضور.','Daily performance is scored in Attendance and follows the attendance date.')),h('button',{key:'g',className:'pf-btn',type:'button',onClick:q.goAttendance08},L('افتح الحضور','Open Attendance')),PFACTIVE06(PFTODAY().slice(0,7))?h(PFSCORE06,{key:'m',monthlyOnly:true}):null])}
+function PFSCORINGENTRY08(){var h=El.createElement,q=Nt(),L=q.tr;return h('div',null,[h('p',{key:'p'},L('التقييم اليومي بيتسجّل من الحضور وبيتبع نفس يوم الحضور.','Daily performance is scored in Attendance and follows the attendance date.')),h('button',{key:'g',className:'pf-btn',type:'button',onClick:q.goAttendance08},L('افتح الحضور','Open Attendance')),null])}
 
 /* v9-0-71: overall-performance view with day / month / year and facility scope */
 function PFBLOCKACC06(){
@@ -1107,12 +1124,15 @@ function PFDAYBLOCK06(ds,no,empId){
   emps.forEach(function(e){
    if(!e||(empId&&e.id!==empId)||!PFLINK06(e,fn,ds,ds))return;
    var row=PFREC06(PFDAYKEY06,ds,f,e.id);
+   /* v9-0-75: the daily screen saves into the older per-(employee, day) store, so the day view reads it too */
+   var lrow=null;try{var al=(PFROWS().list||[]);for(var i7=0;i7<al.length;i7++){var r7=al[i7];if(r7&&r7.emp===e.id&&r7.date===ds&&(!r7.fac||r7.fac===f)){lrow=r7;break}}}catch(x7){}
    crit.forEach(function(c){
     if(!PFON(c,ds))return;
     if(!PFCRITON(e.id,c.id))return;
     var isM=false;try{isM=PFCHOICES06(c.id,f,ym).mode==='monthly'}catch(x){}
     if(isM)return;
     var v=row&&row.scores?row.scores[c.id]:undefined;
+    if(v!==true&&v!==false&&lrow)v=PFSAVEDBOOL07(lrow,c.id,true);
     if(v!==true&&v!==false)return;
     var w0=+PFW(c)||0;acc.add(c.id,c.name,w0,v?w0:0);
    });
@@ -1127,7 +1147,7 @@ function PFMONTHBLOCK06(ym,no,empId){
   var f=PFFAC06((cfg.clinics||[])[fn-1]);if(!f)return;
   emps.forEach(function(e){
    if(!e||(empId&&e.id!==empId)||!PFLINK06(e,fn,ym+'-01',ym+'-31'))return;
-   var q=null;try{q=PFLIVE06(e.id,ym,fn,cfg)}catch(x){q=null}
+   var q=null;try{q=PFLIVE06(e.id,ym,fn,cfg,true)}catch(x){q=null}
    if(!q||!q.parts)return;
    q.parts.forEach(function(a){if(!a||a.rate==null)return;acc.add(a.id,a.name,+a.weight||0,(+a.rate)*(+a.weight||0))});
   });
@@ -1181,7 +1201,15 @@ function PFOVERVIEW06(props){
  var s3=El.useState(String(PFTODAY()).slice(0,4)),year=s3[0],setYear=s3[1];
  var s4=El.useState(0),no=s4[0],setNo=s4[1];
  var ym=String(anchor).slice(0,7);
- var b=(mode==='day')?PFDAYBLOCK06(anchor,no,EMPID):(mode==='year')?PFYEARBLOCK06(year,no,EMPID):PFMONTHBLOCK06(ym,no,EMPID);
+ /* v9-0-75: an employee linked to more than one branch gets a branch picker, and the figure follows that branch alone */
+ var linkWin=(mode==='day')?[anchor,anchor]:((mode==='year')?[year+'-01-01',year+'-12-31']:[ym+'-01',ym+'-31']);
+ var linked=[];
+ if(EMPID){
+  var er0=null;try{er0=((PFRD('attapp:emp.v2',{list:[]})||{}).list||[]).filter(function(x){return x&&x.id===EMPID})[0]}catch(e0){}
+  (cfg.clinics||[]).forEach(function(cc0,i0){if(PFLINK06(er0,i0+1,linkWin[0],linkWin[1]))linked.push(i0+1)});
+ }
+ var scopeNo=(EMPID?(linked.length?(linked.indexOf(no)>=0?no:linked[0]):0):no);
+ var b=(mode==='day')?PFDAYBLOCK06(anchor,scopeNo,EMPID):(mode==='year')?PFYEARBLOCK06(year,scopeNo,EMPID):PFMONTHBLOCK06(ym,scopeNo,EMPID);
  var picker;
  if(mode==='year'){
   var ys=PFYEARS06();
@@ -1194,12 +1222,12 @@ function PFOVERVIEW06(props){
  var bar=h('div',{className:'pf06-fields',key:'bar'},[
   h('label',{className:'pf06-control',key:'m'},[h('span',{key:'l'},L('المدة','Period')),h('select',{key:'i',className:'pf-in',value:mode,onChange:function(e){setMode(e.target.value)}},[['day',L('يومي','Daily')],['month',L('شهري','Monthly')],['year',L('سنوي','Yearly')]].map(function(x){return h('option',{key:x[0],value:x[0]},x[1])}))]),
   h('label',{className:'pf06-control',key:'p'},[h('span',{key:'l'},mode==='day'?L('اليوم','Day'):(mode==='year'?L('السنة','Year'):L('الشهر','Month'))),picker]),
-  EMPID?null:h('label',{className:'pf06-control',key:'s'},[h('span',{key:'l'},L('النطاق','Scope')),h('select',{key:'i',className:'pf-in',value:String(no),onChange:function(e){setNo(+e.target.value||0)}},[h('option',{key:'0',value:'0'},L('الكل','All'))].concat(names.map(function(nm,i){return h('option',{key:String(i+1),value:String(i+1)},nm)})))])
+  EMPID?(linked.length>1?h('label',{className:'pf06-control',key:'s'},[h('span',{key:'l'},L('الفرع','Branch')),h('select',{key:'i',className:'pf-in',value:String(scopeNo),onChange:function(e){setNo(+e.target.value||0)}},linked.map(function(nn){return h('option',{key:String(nn),value:String(nn)},names[nn-1]||String(nn))}))]):null):h('label',{className:'pf06-control',key:'s'},[h('span',{key:'l'},L('النطاق','Scope')),h('select',{key:'i',className:'pf-in',value:String(no),onChange:function(e){setNo(+e.target.value||0)}},[h('option',{key:'0',value:'0'},L('الكل','All'))].concat(names.map(function(nm,i){return h('option',{key:String(i+1),value:String(i+1)},nm)})))])
  ]);
- var scopeName=EMPID?((props&&props.name)||''):(no?(names[no-1]||''):L('الكل','All'));
+ var scopeName=EMPID?(((props&&props.name)||'')+((scopeNo&&names[scopeNo-1])?(' \u00b7 '+names[scopeNo-1]):'')):(no?(names[no-1]||''):L('الكل','All'));
  var head=(mode==='day'?anchor:(mode==='year'?year:ym))+' \u00b7 '+scopeName;
  if(mode==='year')head=head+' \u00b7 '+L('متوسط ','average of ')+(b.months||0)+' '+L('شهور','months');
- var rows=(b.rows||[]).map(function(r){return Object.assign({},r,{pct:(r.pct==null?0:r.pct)})});
+ var rows=(b.rows||[]);
  var EMPTY=(mode==='day')?L('مفيش تقييم مسجّل في اليوم ده.','No scoring saved for this day.'):(mode==='year'?L('مفيش شهور متقيّمة في السنة دي.','No evaluated months in this year.'):L('مفيش تقييم مسجّل في الشهر ده.','No scoring saved for this month.'));
  return h('div',{className:'pf-ov'},[bar,h(PFGAUGE,{key:'g',bare:true,empty:EMPTY,title:head,pct:(b.pct==null?null:b.pct),rows:rows})]);
 }
@@ -1219,7 +1247,7 @@ function PERFHOME(){PERFBREATH();
   tab==='ev'
    ? h('div',{key:'ev',className:'pf-ev'},[h(MPViewGuard,{key:'o',area:'overall performance',en:isEn},h(PFOVERVIEW06))])
    : h('div',{key:'g',className:'pf2'},[
-   h('div',{key:'r',className:'pf2-c'},[h('div',{key:'rh',className:'pf2-h'},L('تعريف الأداء','Criteria setup')),h(MPViewGuard,{key:'c',area:'performance criteria',en:isEn},h(PERFCRIT)),h('div',{key:'msh',className:'pf2-h',style:{marginTop:'16px'}},L('تسجيل المحور الشهري','Monthly criterion scoring')),h(MPViewGuard,{key:'msc',area:'performance scoring',en:isEn},h(PFSCORE06,{key:'msc',monthlyOnly:true}))]),
+   h('div',{key:'r',className:'pf2-c'},[h('div',{key:'rh',className:'pf2-h'},L('تعريف الأداء','Criteria setup')),h(MPViewGuard,{key:'c',area:'performance criteria',en:isEn},h(PERFCRIT))]),
    h('div',{key:'l',className:'pf2-c'},[h('div',{key:'lh',className:'pf2-h'},L('الأداء العام','Overall performance')),h(MPViewGuard,{key:'x',area:'overall performance',en:isEn},h(PERFGEN))])
   ])
  ]);
