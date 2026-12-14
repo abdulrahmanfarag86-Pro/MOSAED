@@ -945,30 +945,12 @@ function PFHOME53(p){
  function L(a,b){return ar?a:b}
  var cfg=PFRD('attapp:cfg.v2',{clinics:[]})||{},list=((PFRD('attapp:emp.v2',{list:[]})||{}).list)||[],crits=(PFCRIT().list||[]);
  var emps=list.filter(function(e){return e&&e.status==='A'});
- var TODAY=PFTODAY(),isCur=(ym===TODAY.slice(0,7));
- /* v9-0-58: the month in view that is the current month shows the live figure for today (the daily criteria scored so far);
-    a past month shows that month in full. */
- function dayParts(emp,no){
-  var f=PFFAC06(cfg.clinics[no-1]);if(!f)return null;
-  var rows=PFROWS06(PFDAYKEY06,ym,f,emp),row=null,i;
-  for(i=0;i<rows.length;i++){if(rows[i]&&rows[i].period===TODAY){row=rows[i];break}}
-  var sc=(row&&row.scores)||{},crit=PFMONTHCRIT06(ym),parts=[];
-  crit.forEach(function(c){
-   if(!PFCRITON(emp,c.id))return;
-   if(PFCHOICES06(c.id,f,ym).mode==='monthly')return;
-   if(!PFON(c,TODAY))return;
-   var v=sc[c.id],seen=(v===true||v===false)?1:0;
-   parts.push({id:c.id,name:c.name,weight:PFW(c),seen:seen,hits:(seen&&v)?1:0,rate:seen?(v?1:0):null,pay:null});
-  });
-  return {parts:parts}
- }
-
- function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)return crits[i]}return null}
+function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)return crits[i]}return null}
  function r1(x){return Math.round(x*10)/10}
  function agg(lst,no){
   var by={},order=[];
   lst.forEach(function(e){
-   var r=null;try{r=isCur?dayParts(e.id,no):PFRESULT06(e.id,ym,no,cfg)}catch(x){r=null}
+   var r=null;try{r=PFRESULT06(e.id,ym,no,cfg)}catch(x){r=null}
    if(!r||r.legacy||!r.parts)return;
    r.parts.forEach(function(a){
     if(!a||!(+a.weight>0)||a.rate==null)return;
