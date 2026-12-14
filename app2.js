@@ -528,7 +528,7 @@ function PFWRITE06(p,fac,no,emp,scores,note,monthly){
 }
 function PFDATEROW06(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)}
 function PFSCORE06(p){p=p||{};
- var q=Nt(),h=El.createElement,L=q.tr,initial=PFTODAY(),sd=El.useState(initial),day=p.pageDay||sd[0],ym=day.slice(0,7),sm=El.useState(p.monthlyOnly?'monthly':'daily'),monthly=!p.pageDay&&sm[0]==='monthly',sf=El.useState(''),so=El.useState({}),sn=El.useState(''),sb=El.useState(0),sl=El.useState(false);
+ var q=Nt(),h=El.createElement,L=q.tr,initial=PFTODAY(),sd=El.useState(initial),day=p.pageDay||sd[0],ym=day.slice(0,7),sm=El.useState(p.monthlyOnly?'monthly':'daily'),monthly=!p.pageDay&&sm[0]==='monthly',sf=El.useState(''),so=El.useState({}),sn=El.useState(''),sb=El.useState(0),sl=El.useState(false),sx=El.useState({}),xp=sx[0],setXp=sx[1];
  El.useEffect(function(){sn[1]('')},[day]);
  var can=PFEDIT()&&(!p.pageDay||day<=initial),allow=window.__attClinics&&window.__attClinics(),facilities=(q.cfg.clinics||[]).map(function(c,i){return {c:c,no:i+1,key:PFFAC06(c)}}).filter(function(x){return x.c&&(!allow||allow.indexOf(x.no)>=0)});
  var f=facilities.filter(function(x){return x.key===sf[0]})[0]||facilities[0],period=monthly?ym:day,k=monthly?PFMONTHKEY06:PFDAYKEY06;
@@ -542,20 +542,58 @@ function PFSCORE06(p){p=p||{};
  var from=monthly?ym+'-01':day,to=monthly?ym+'-31':day,closed=CLP((q.closed.m||{})[ym],f.no),all=monthly?PFMONTHCRIT06(ym):PFACT(day),crit=all.filter(function(c){return PFCHOICES06(c.id,f.key,ym).mode===sm[0]});
  var list=(q.emps.list||[]).filter(function(e){return PFLINK06(e,f.no,from,to)}).sort(function(a,b){return a.name.localeCompare(b.name)});
  var oldRows=PFROWS().list.filter(function(x){return x&&String(x.date).slice(0,7)===ym&&(!allow||x.fac===f.key)}),oldDays=allow?{}:PFDAYS().days||{};
- function save(e,draft,note,base){
+ function save(e,draft,note,base,quiet){
   var saved={},ok=true,bases10={};crit.forEach(function(c){var b=PFBASEV10(c.id,f.key,e.id,ym);if(b!==null)bases10[c.id]=b;if(draft[c.id]===true||draft[c.id]===false)saved[c.id]=draft[c.id];else if(monthly)ok=false;else saved[c.id]=(b===true)});
-  if(!ok){sn[1](L('اختار نتيجة لكل محور قبل الحفظ.','Choose an outcome for each criterion before saving.'));return}
-  if(!PFWRITE06(period,f.key,f.no,e.id,saved,note,monthly)){sn[1](L('التقييم ما اتحفظش.','Score could not be saved.'));return}
+  if(!ok){if(!quiet)sn[1](L('اختار نتيجة لكل محور قبل الحفظ.','Choose an outcome for each criterion before saving.'));return false}
+  if(!PFWRITE06(period,f.key,f.no,e.id,saved,note,monthly)){if(!quiet)sn[1](L('التقييم ما اتحفظش.','Score could not be saved.'));return false}
   try{PFBASETAG10(period,f.key,e.id,bases10)}catch(e10){}
+  if(quiet)return true;
   sn[1](L('اتحفظ لـ ','Saved for ')+e.name+' · '+period);pfToast(L('اتحفظ لـ ','Saved for ')+e.name+' · '+period+' · '+pfClockTxt());sb[1](function(x){return x+1});
+  return true;
  }
+ function saveAll(){
+  if(!can||closed)return;
+  var n=0;
+  list.forEach(function(e){
+   var id2=PFENTRY06(period,f.key,e.id),sv2=PFREC06(k,period,f.key,e.id),d2=so[0][id2]||{},ch2=d2.scores||(sv2&&sv2.scores)||{},nt2=d2.note==null?(sv2&&sv2.note)||'':d2.note;
+   if(save(e,ch2,nt2,sv2,true))n++;
+  });
+  sn[1](L('اتحفظ لـ ','Saved for ')+n+' '+L('موظف','employees')+' · '+period);
+  try{pfToast(L('حفظ أداء يوم ','Saved daily performance ')+period+' · '+n+' '+L('موظف','employees'))}catch(x2){}
+  sb[1](function(x){return x+1});
+ }
+ var tm={ach:0,poss:0};
+ list.forEach(function(e){
+  var id4=PFENTRY06(period,f.key,e.id),sv4=PFREC06(k,period,f.key,e.id),d4=so[0][id4]||{},ch4=d4.scores||(sv4&&sv4.scores)||{};
+  crit.forEach(function(c){var b4=PFBASEV10(c.id,f.key,e.id,ym);var eff4=(ch4[c.id]===undefined?b4:ch4[c.id])===true;var w4=PFW(c);tm.poss+=w4;if(eff4)tm.ach+=w4});
+ });
+ var tmPct=tm.poss>0?Math.round(tm.ach/tm.poss*1000)/10:null;
+ var totBox=h('div',{key:'t',className:'pf-sum'},[
+  h('div',{key:'h',className:'pf-sumh'},[L('إجمالي الفريق','Team total'),h('span',{key:'s'},period)]),
+  h('div',{key:'n',className:'pf-sumn'},[h('b',{key:'a'},String(Math.round(tm.ach)/10)),h('span',{key:'b'},L('من','of')),h('em',{key:'c'},String(Math.round(tm.poss)/10)),h('span',{key:'d'},L('درجة · ','points · ')),h('b',{key:'e'},tmPct==null?'—':(tmPct+'%'))]),
+  can&&!closed?h('div',{key:'b',className:'pf-btns'},[h('button',{key:'s',type:'button',className:'pf-btn pr',onClick:saveAll},L('حفظ اليوم لكل الفريق','Save the day for the whole team'))]):null,
+  can&&!closed?h('div',{key:'tb',className:'pf-hist'},L('الزرار ده بيسجّل اليوم لكل الفريق، مش للموظف اللي عدّلته بس.','This button records the day for the whole team, not only the employee you edited.')):null
+ ]);
  var items=list.map(function(e){
   var id=PFENTRY06(period,f.key,e.id),saved=PFREC06(k,period,f.key,e.id),d=so[0][id]||{},choices=d.scores||(saved&&saved.scores)||{},note=d.note==null?(saved&&saved.note)||'':d.note;
   function set(x){so[1](function(prev){var out=Object.assign({},prev);out[id]=Object.assign({},out[id]||{},x);return out})}
-  return h('div',{className:'pf-row pf-team',key:id},[h('strong',{key:'n'},e.name),h('span',{key:'s',className:'pf-sv'+(saved?'':' off')},saved?L('مسجّل','Saved'):L('مش مسجّل','Not saved')),saved&&saved.at?h('div',{key:'stamp',className:'pf-hist'},[L('آخر تعديل: ','Last edit: '),h('bdi',{key:'at',dir:'ltr'},saved.at),saved.by?' · '+saved.by:'']):null,h('div',{key:'c',className:monthly?'pf06-fields':'pf-chips'},crit.map(function(c){var b10=PFBASEV10(c.id,f.key,e.id,ym);var eff=(choices[c.id]===undefined?b10:choices[c.id])===true;if(!monthly)return h('button',{key:c.id,type:'button',disabled:closed||!can,className:'pf-chip'+(eff?' on':''),'aria-pressed':eff,onClick:function(){var m=Object.assign({},choices);var c0=(m[c.id]===undefined?b10:m[c.id])===true;m[c.id]=!c0;set({scores:m})}},c.name+' ('+PFP(c)+'%)');return h('label',{className:'pf06-control',key:c.id},[h('span',{key:'n'},c.name+' ('+PFP(c)+'%)'),h('select',{key:'s',disabled:closed||!can,value:choices[c.id]===true?'yes':choices[c.id]===false?'no':'',onChange:function(ev){var v=ev.target.value,m=Object.assign({},choices);if(v==='')delete m[c.id];else m[c.id]=v==='yes';set({scores:m})}},[h('option',{key:'u',value:''},L('لسه ما اتقيّمش','Not scored')),h('option',{key:'y',value:'yes'},L('اتحقق','Achieved')),h('option',{key:'n',value:'no'},L('ما اتحققش','Not achieved'))])])})),h('textarea',{key:'d',className:'pf-note-in',disabled:closed||!can,value:note,placeholder:L('ملاحظة','Note'),onChange:function(ev){set({note:ev.target.value})}}),!closed&&can&&crit.length?h('div',{className:'pf-btns',key:'buttons'},[!monthly?btn(L('تعليم الكل','Tick all'),function(){var a={};crit.forEach(function(c){a[c.id]=true});set({scores:a})},'all'):null,btn(L('حفظ','Save'),function(){save(e,choices,note,saved)},'save')]):null]);
+  var open=!!xp[id];
+  var hit=0,poss=0,ach=0;
+  crit.forEach(function(c){var b10=PFBASEV10(c.id,f.key,e.id,ym);var eff=(choices[c.id]===undefined?b10:choices[c.id])===true;var w=PFW(c);poss+=w;if(eff){ach+=w;hit++}});
+  var pct=poss>0?Math.round(ach/poss*1000)/10:null;
+  var dirty=!!saved&&JSON.stringify(choices)!==JSON.stringify(saved.scores||{});
+  var head=h('div',{key:'h',className:'pf-dh'},[
+   h('button',{key:'x',type:'button',className:'pf-btn','aria-expanded':open,onClick:function(){var o=Object.assign({},xp);o[id]=!open;setXp(o)}},[e.name+' ',h('span',{key:'c',style:{fontWeight:400,opacity:.8}},String(hit)+'/'+String(crit.length)),' '+(open?'\u25b2':'\u25bc')]),
+   h('bdi',{key:'s',dir:'ltr',className:'pf-sc'},[h('b',{key:'a'},String(Math.round(ach)/10)),' / '+String(Math.round(poss)/10),' \u00b7 '+(pct==null?'\u2014':(pct+'%'))]),
+   saved?h('span',{key:'v',className:'pf-sv'},L('مسجّل','Saved')):h('span',{key:'v',className:'pf-sv off'},L('مش مسجّل','Not saved')),
+   dirty?h('span',{key:'d',className:'pf-tag'},L('اتعدل بعد الحفظ','Changed after save')):null
+  ]);
+  var chips=open?h('div',{key:'c',className:monthly?'pf06-fields':'pf-chips'},
+crit.map(function(c){var b10=PFBASEV10(c.id,f.key,e.id,ym);var eff=(choices[c.id]===undefined?b10:choices[c.id])===true;if(!monthly)return h('button',{key:c.id,type:'button',disabled:closed||!can,className:'pf-chip'+(eff?' on':''),'aria-pressed':eff,onClick:function(){var m=Object.assign({},choices);var c0=(m[c.id]===undefined?b10:m[c.id])===true;m[c.id]=!c0;set({scores:m})}},c.name+' ('+PFP(c)+'%)');return h('label',{className:'pf06-control',key:c.id},[h('span',{key:'n'},c.name+' ('+PFP(c)+'%)'),h('select',{key:'s',disabled:closed||!can,value:choices[c.id]===true?'yes':choices[c.id]===false?'no':'',onChange:function(ev){var v=ev.target.value,m=Object.assign({},choices);if(v==='')delete m[c.id];else m[c.id]=v==='yes';set({scores:m})}},[h('option',{key:'u',value:''},L('لسه ما اتقيّمش','Not scored')),h('option',{key:'y',value:'yes'},L('اتحقق','Achieved')),h('option',{key:'n',value:'no'},L('ما اتحققش','Not achieved'))])])})):null;
+  return h('div',{key:id,className:'pf-row pf-team'},[head,chips,h('div',{key:'nw',className:'pf-notew'},[h('span',{key:'nl',className:'pf-notel'},L('ملاحظة','Note')),h('textarea',{key:'d',className:'pf-note-in',disabled:closed||!can,value:note,placeholder:L('اكتب ملاحظتك تحت الموظف…','Write a note for this employee…'),onChange:function(ev){set({note:ev.target.value})}})]),!closed&&can&&crit.length?h('div',{className:'pf-btns',key:'buttons',style:{marginTop:'7px'}},[!monthly?h('button',{key:'t',type:'button',className:'pf-btn gh',onClick:function(){var a={};crit.forEach(function(c){a[c.id]=true});set({scores:a})}},L('تعليم الكل','Tick all')):null,h('button',{key:'b',type:'button',className:'pf-btn pr',onClick:function(){save(e,choices,note,saved)}},L('حفظ','Save'))]):null,saved&&saved.at?h('div',{key:'r',className:'pf-hist'},[L('آخر تعديل: ','Last edit: '),h('bdi',{key:'at',dir:'ltr'},saved.at),saved.by?' · '+saved.by:'']):null]);
  });
  var history=oldRows.length||Object.keys(oldDays).some(function(x){return x.slice(0,7)===ym});
- return h('div',{id:'xm-perfd'},[head,closed?h('p',{className:'pf-tag',key:'cls'},L('مقفول','Closed')):null,!crit.length?h('p',{key:'z'},L('مفيش محاور بالنظام ده في الفترة دي.','No criteria use this mode in this period.')):null,!monthly&&all.some(function(c){return PFCHOICES06(c.id,f.key,ym).mode==='monthly'})?h('p',{key:'m'},L('المحاور الشهرية بتتقيّم من «الأداء الشهري».','Monthly criteria are scored under Monthly performance.')):null,crit.length?items:null,h('p',{key:'s',role:'status'},sn[0]),history?h('div',{className:'pf06-box',key:'hist'},[btn(L('السجل اليومي قبل فصل المنشآت','Daily history before facility separation'),function(){sl[1](!sl[0])},'o'),sl[0]?h('div',{key:'h'},[h('p',{key:'n'},L('للقراءة فقط. النتائج القديمة من غير منشأة مثبتة مش داخلة في حساب المنشأة. المحور الشهري مش بياخد نتيجته من هنا.','Read only. Legacy results without a recorded facility do not count toward a facility result. Monthly criteria are not scored from this history.'))].concat(oldRows.map(function(r,i){var e=(q.emps.list||[]).find(function(x){return x.id===r.emp});return h('div',{key:i},r.date+' · '+(e?e.name:r.emp)+' · '+(Array.isArray(r.miss)?r.miss:[]).map(function(x){return x&&(x.name||x.id)}).filter(Boolean).join('، '))}))):null]):null]);
+ return h('div',{id:'xm-perfd'},[head,closed?h('p',{className:'pf-tag',key:'cls'},L('مقفول','Closed')):null,!crit.length?h('p',{key:'z'},L('مفيش محاور بالنظام ده في الفترة دي.','No criteria use this mode in this period.')):null,!monthly&&all.some(function(c){return PFCHOICES06(c.id,f.key,ym).mode==='monthly'})?h('p',{key:'m'},L('المحاور الشهرية بتتقيّم من «الأداء الشهري».','Monthly criteria are scored under Monthly performance.')):null,crit.length?items:null,totBox,h('p',{key:'s',role:'status'},sn[0]),history?h('div',{className:'pf06-box',key:'hist'},[btn(L('السجل اليومي قبل فصل المنشآت','Daily history before facility separation'),function(){sl[1](!sl[0])},'o'),sl[0]?h('div',{key:'h'},[h('p',{key:'n'},L('للقراءة فقط. النتائج القديمة من غير منشأة مثبتة مش داخلة في حساب المنشأة. المحور الشهري مش بياخد نتيجته من هنا.','Read only. Legacy results without a recorded facility do not count toward a facility result. Monthly criteria are not scored from this history.'))].concat(oldRows.map(function(r,i){var e=(q.emps.list||[]).find(function(x){return x.id===r.emp});return h('div',{key:i},r.date+' · '+(e?e.name:r.emp)+' · '+(Array.isArray(r.miss)?r.miss:[]).map(function(x){return x&&(x.name||x.id)}).filter(Boolean).join('، '))}))):null]):null]);
 }
 
 var PFCURKEY06='attapp:perffacemp.v1';
@@ -950,7 +988,7 @@ function PERFGEN(){
  var today=PFTODAY().slice(0,7);
  var s1=El.useState(today),ym=s1[0],setYm=s1[1];
  var s2=El.useState(0),br=s2[0],setBr=s2[1];
- if(PFACTIVE06(ym)){var options=[],now0=new Date(+today.slice(0,4),+today.slice(5,7)-1,1);for(var z=-12;z<=0;z++){var d0=new Date(now0.getFullYear(),now0.getMonth()+z,1),k0=d0.getFullYear()+'-'+PFP2(d0.getMonth()+1);options.push(h('option',{value:k0,key:k0},k0))}return h('div',null,[h('select',{key:'m',className:'pf-in',value:ym,onChange:function(e){setYm(e.target.value)}},options),h(PFSUMUI06,{key:ym,ym:ym})])}
+ /* v9-0-89: activation no longer replaces this column with the facility list */
  var cfg=PFRD('attapp:cfg.v2',{});
  var pc=PFRD('attapp:perfcfg.v1',{minCoverage:80}),minC=(+pc.minCoverage||80);
  var names=(cfg.clinics||[]).map(function(x,i){return (x&&x.name)||('عيادة '+(i+1))});
