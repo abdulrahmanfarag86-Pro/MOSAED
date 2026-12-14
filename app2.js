@@ -907,7 +907,7 @@ function PFGAUGE(p){
   ]),
   p.compact?h('div',{key:'n',className:'nm'},String(p.name||'')):null,
   p.compact?(p.note?h('div',{key:'nt',className:'cv'},String(p.note)):null):null,
-  p.compact?(p.cov==null?null:h('div',{key:'cv',className:'cv'},[L('مسجل ','saved '),h('bdi',{key:'n',dir:'ltr',style:{unicodeBidi:'isolate'}},String(p.cov)+' / '+String(p.den)),' '+L('يوم','days')])):null,
+  p.compact?(p.covPct!=null?h('div',{key:'cv',className:'cv'},L('تغطية ','coverage ')+String(p.covPct)+'%'):(p.cov==null?null:h('div',{key:'cv',className:'cv'},[L('مسجل ','saved '),h('bdi',{key:'n',dir:'ltr',style:{unicodeBidi:'isolate'}},String(p.cov)+' / '+String(p.den)),' '+L('يوم','days')]))):null,
   p.compact?null:(p.sub?h('div',{key:'s2',className:'pfg-sub'},String(p.sub)):null),
   p.compact?null:chipsBox
  ]);
@@ -929,18 +929,19 @@ function PERFGEN(){
  rows.sort(function(a,b){return String(a.e.name||'').localeCompare(String(b.e.name||''),'ar')});
  function pack(list){return list.map(function(x){return {pct:x.r.pct,cov:x.r.covPct,ach:x.r.ach,poss:x.r.poss,id:x.e.id,name:x.e.name}})}
  /* one aggregation over the selected scope, under the facility's own team rule (avg / weighted) */
- var team=window.XM_TEAMAGG(pack(rows),br,minC),parts=[],branches=[];
+ var team=window.XM_TEAMAGG(pack(rows),br,0),parts=[],branches=[];
  if(br===0){
   for(var c1=1;c1<=Math.max(names.length,1);c1++){
    var rc1=rows.filter(function(x){return x.cl===c1});
    if(!rc1.length)continue;
-   var ag1=window.XM_TEAMAGG(pack(rc1),c1,minC);
+   var ag1=window.XM_TEAMAGG(pack(rc1),c1,0);
    var cv1=0,dn1=0;
    rc1.forEach(function(x){var rr=x.r||{};cv1+=(+rr.cov||0);dn1+=(+(PFCLOSED(ym)?(rr.denTot==null?rr.covTot:rr.denTot):rr.covTot)||0)});
    /* a branch always shows a number: no evaluations = 0, with its coverage line beside it so 0 is not read as bad performance */
    /* recorded days can exceed the month divisor (records land on non-work days), coverage never reads above full */
    if(dn1>0&&cv1>dn1)cv1=dn1;
-   branches.push({c:c1,name:names[c1-1]||('عيادة '+c1),pct:(ag1&&ag1.pct!=null)?ag1.pct:null,cov:cv1,den:dn1});
+   var covPct1=(dn1>0)?Math.round(Math.min(cv1,dn1)/dn1*1000)/10:0;
+   branches.push({c:c1,name:names[c1-1]||('عيادة '+c1),pct:(ag1&&ag1.pct!=null)?ag1.pct:null,cov:cv1,den:dn1,covPct:covPct1});
   }
   parts=branches.filter(function(b){return b.pct!=null});
  }
@@ -986,12 +987,12 @@ function PERFGEN(){
   title:L('الأداء العام للفريق','Team overall')+' \u00b7 '+ym,
   pct:team.pct,
   rows:aggRows,
-  sub:(team.used||0)+' '+L('موظف داخل الحساب','staff counted')+((team.excluded||[]).length?(' \u00b7 '+(team.excluded||[]).length+' '+L('مستبعد','excluded')):''),
+  sub:null,
   chips:chipsList
  });
  /* level 2: one indicator per branch, each readable on its own; wraps instead of shrinking */
  var branchRow=(br===0&&branches.length>1)?h('div',{key:'br',className:'pfg-branches'},branches.map(function(b){
-  return PFGAUGE({key:'b'+b.c,compact:true,name:b.name,pct:b.pct,cov:b.cov,den:b.den,note:(b.pct==null?L('مفيش تقييم','not scored'):null)});
+  return PFGAUGE({key:'b'+b.c,compact:true,name:b.name,pct:b.pct,cov:b.cov,den:b.den,covPct:b.covPct,note:(b.pct==null?L('مفيش تقييم','not scored'):null)});
  })):null;
  var list=rows.length?rows.map(function(x){
   var bad=!!exc[x.e.id],low=x.r&&x.r.low&&!x.r.notEval,nev=x.r&&x.r.notEval;
@@ -999,7 +1000,7 @@ function PERFGEN(){
    h('div',{key:'n',className:'pf-gen-n'},[h('b',{key:'b'},String(x.e.name||'')),h('small',{key:'s'},(names[x.cl-1]||'')+' · '+((x.r&&x.r.cov)||0)+'/'+((x.r&&x.r.covTot)||0)+' '+L('يوم','days')+' · '+(x.r&&x.r.covPct!=null?x.r.covPct:0)+'%')]),
    h('div',{key:'v',className:'pf-gen-v'},[
     h('b',{key:'p'},(x.r&&x.r.pct!=null)?(x.r.pct+'%'):'—'),
-    bad?h('span',{key:'x',className:'pf-tag'},L('مستبعد','excluded')):(nev?h('span',{key:'e',className:'pf-tag'},L('بدون تقييم','not scored')):(low?h('span',{key:'l',className:'pf-tag'},L('تغطية قليلة','low cover')):null))
+    (nev?h('span',{key:'e',className:'pf-tag'},L('بدون تقييم','not scored')):(low?h('span',{key:'l',className:'pf-tag'},L('تغطية قليلة','low cover')):null))
    ])
   ]);
  }):h('div',{key:'0',className:'pf-empty'},L('مفيش موظفين في الفرع ده.','No employees in this branch.'));
@@ -1041,8 +1042,6 @@ function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)
  function agg(lst,no){
   var by={},order=[];
   lst.forEach(function(e){
-   /* v9-0-76: same team rule as مؤشرات الفريق — an employee below the minimum coverage is out of the branch and facility figure */
-   try{var cc0=PFCALC(e.id,ym);if(cc0&&!cc0.notEval&&cc0.covPct!=null&&cc0.minC!=null&&(+cc0.covPct)<(+cc0.minC))return}catch(xc0){}
    var r=null;try{r=PFRESULT06(e.id,ym,no,cfg)}catch(x){r=null}
    try{if(!r||r.legacy||!r.parts||!r.parts.some(function(p){return p&&p.rate!=null})){var lg=legacyParts(e.id,no);if(lg)r=lg}}catch(x){}
    if(!r||r.legacy||!r.parts)return;
@@ -1062,7 +1061,7 @@ function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)
   var W=0,S=0;a.forEach(function(x){W+=x.w;S+=x.s});
   var rows=a.map(function(x){var cd=cdef(x.id);return {id:x.id,name:x.name,
    pct:x.w>0?r1(x.s/x.w*100):null,
-   wp:cd?Math.round(PFW(cd))/10:null,
+   wp:(W>0&&x.w>0)?Math.round(x.w/W*1000)/10:(cd?Math.round(PFW(cd))/10:null),
    money:x.mtot>0?Math.round(x.earned*100)/100:null,
    mtot:x.mtot>0?Math.round(x.mtot*100)/100:null}});
   return {pct:W>0?r1(S/W*100):null,rows:rows};
@@ -1106,8 +1105,9 @@ function PFBLOCKACC06(){
    order.sort(function(a,b){return a.id-b.id});
    var W=0,S=0;order.forEach(function(t){W+=t.w;S+=t.s});
    var rows=order.map(function(t){
-    var wp=null;
-    try{var cd=(PFCRIT().list||[]).filter(function(c){return c&&c.id===t.id})[0];if(cd)wp=Math.round(PFW(cd))/10}catch(e){}
+    /* v9-0-78: the weight chip shows the share of weight the figure actually used */
+    var wp=(W>0&&t.w>0)?Math.round(t.w/W*1000)/10:null;
+    if(wp==null){try{var cd0=(PFCRIT().list||[]).filter(function(c){return c&&c.id===t.id})[0];if(cd0)wp=Math.round(PFW(cd0))/10}catch(e){}}
     return {id:t.id,name:t.name,pct:t.w>0?Math.round(t.s/t.w*1000)/10:null,wp:wp};
    });
    return {pct:W>0?Math.round(S/W*1000)/10:null,rows:rows};
