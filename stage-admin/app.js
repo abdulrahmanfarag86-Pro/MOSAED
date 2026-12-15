@@ -650,7 +650,7 @@ function vError(text){
  if(hasLocalData()){if(gate.querySelector('#ad-b,.xt-tabs,#rc-adm'))return;try{gate.hidden=true;release()}catch(e){}offBar();return}
  frame(msg('er',text)+'<button class="gt-big" id="gt-off">'+esc(t('offline'))+'</button>');$('#gt-off',gate).onclick=function(){gate.hidden=true;release()}
 }
-setTimeout(function(){try{if(!gate.hidden&&hasLocalData()&&!admCtx()&&!gate.querySelector('#ad-b,.xt-tabs,#rc-adm')){var tx=document.getElementById('mp-loading-tx');var sp=document.querySelector('.mp-spin');if(tx)tx.textContent='بنتحمّل من البيانات المحفوظة…';if(sp)sp.style.display='none';setTimeout(function(){try{gate.hidden=true;release();offBar()}catch(e){}},900)}}catch(e){}},12000);
+setTimeout(function(){try{if(!gate.hidden&&hasLocalData()&&!admCtx()&&!gate.querySelector('#ad-b,.xt-tabs,#rc-adm')&&String(localStorage.getItem('mp.needrole')||'')!=='1'){var tx=document.getElementById('mp-loading-tx');var sp=document.querySelector('.mp-spin');if(tx)tx.textContent='بنتحمّل من البيانات المحفوظة…';if(sp)sp.style.display='none';setTimeout(function(){try{gate.hidden=true;release();offBar()}catch(e){}},900)}}catch(e){}},12000);
 function roleReset(){try{localStorage.setItem('mp.needrole','1')}catch(e){}try{document.documentElement.classList.remove('mp-adm')}catch(e){}try{sessionStorage.removeItem('mp.role');sessionStorage.removeItem('mp.noadmin')}catch(e){}try{clearRoleIntent()}catch(e){}try{clearRoleDay()}catch(e){}}
 function fullOut(){try{roleReset()}catch(e){}try{if(typeof window.__attLogout==='function')window.__attLogout()}catch(e){}try{Promise.resolve(sb.auth.signOut()).then(function(){location.reload()},function(){location.reload()})}catch(e){try{location.reload()}catch(e2){}}}
 function vRoleErr(err){
@@ -659,7 +659,7 @@ function vRoleErr(err){
 function vChoose(){
  frame('<div class="gt-hero"><h1>'+esc(x('role_h'))+'</h1></div><div class="gt-c"><button type="button" class="gt-big" id="rc-adm">'+esc(x('role_adm'))+'</button><button type="button" class="gt-big alt" id="rc-org">'+esc(x('role_org'))+'</button></div>');
  var a=$('#rc-adm',gate),o=$('#rc-org',gate);
- if(a)a.onclick=function(){a.disabled=true;try{sessionStorage.removeItem('mp.noadmin');setRoleDay('adm');setRoleIntent()}catch(e){}route()};
+ if(a)a.onclick=function(){a.disabled=true;try{document.documentElement.classList.add('mp-adm')}catch(e){}try{sessionStorage.removeItem('mp.noadmin');setRoleDay('adm');setRoleIntent()}catch(e){}route()};
  if(o)o.onclick=function(){o.disabled=true;try{clearRoleIntent();setRoleDay('org');sessionStorage.setItem('mp.noadmin','1')}catch(e){}route()}}
 window.__mpCloudDoor=function(){try{roleReset()}catch(e){}try{if(sb&&sb.auth){try{sb.auth.signOut()}catch(e){}}}catch(e){}
  try{gate.hidden=false;release();vLogin2();return true}catch(e){return false}};
@@ -2455,7 +2455,7 @@ var DDI={leave:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 function barCloud(nm,lbl){try{var b=document.getElementById('mp-bar');if(!b){b=document.createElement('div');b.id='mp-bar';document.body.insertBefore(b,document.getElementById('root'))}b.style.display='';while(b.firstChild)b.removeChild(b.firstChild);var who=document.createElement('span');who.className='mp-who';var bb=document.createElement('b');bb.textContent=nm||'';who.appendChild(bb);var sm=document.createElement('small');sm.textContent=lbl||'';who.appendChild(sm);b.appendChild(who);var r=document.createElement('span');r.className='mp-bar-r';b.appendChild(r)}catch(e){}}
 setInterval(function(){try{var _b=document.getElementById('mp-bar');if(_b&&_b.children&&_b.children.length&&_b.style.display!=='none')return;if(typeof gate==='undefined'||!gate||!gate.hidden)return;if(typeof USER==='undefined'||!USER)return;var nm=((typeof ME!=='undefined'&&ME&&ME.profile&&ME.profile.full_name)||USER.email||'');var o=(typeof ORG!=='undefined')?ORG:null;var lbl=(o&&o.role==='owner')?'مالك':(o&&o.role==='viewer')?'زائر (عرض فقط)':'مساعد';barCloud(nm,lbl)}catch(e){}},500);
 (function(){try{var _s=document.createElement('style');_s.id='mp-bar-sticky';_s.textContent='#mp-bar{position:sticky!important;top:0!important;z-index:2147482990!important}';document.head.appendChild(_s)}catch(e){}})();
-(function(){try{var _s=document.createElement('style');_s.id='mp-adm-scroll';_s.textContent='html.mp-adm,html.mp-adm body{overflow:hidden!important;height:100%!important}html.mp-adm #mp-gate{overflow-y:auto!important;direction:ltr!important;overscroll-behavior:contain}html.mp-adm #mp-gate>*{direction:rtl}';document.head.appendChild(_s)}catch(e){}})();
+(function(){try{var _s=document.createElement('style');_s.id='mp-adm-scroll';_s.textContent='html.mp-adm,html.mp-adm body{overflow:hidden!important;height:100%!important}html.mp-adm #mp-gate{overflow-y:auto!important;direction:ltr!important;overscroll-behavior:contain}html.mp-adm #mp-gate>*{direction:rtl}html.mp-adm #root{display:none!important}';document.head.appendChild(_s)}catch(e){}})();
 function amBoot(){setInterval(amTick,600);setInterval(amDd,120);setInterval(function(){try{if(typeof ORG!=='undefined'&&ORG)return;var bn=document.querySelector('.att-banner');if(bn&&!bn.querySelector('.xt-bl')&&typeof LOGO_A!=='undefined'){var _i=document.createElement('img');_i.className='xt-bl';_i.src=LOGO_A;_i.alt='Mosaed';_i.width=46;_i.height=46;bn.insertBefore(_i,bn.firstChild)}}catch(e){}},600)}
 
 async function amSub(th){
@@ -4782,7 +4782,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-l';
+ var BUILD='v9-0-91-m';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
