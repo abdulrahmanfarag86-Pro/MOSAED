@@ -239,7 +239,7 @@ function backupMatches(raw){
 /* ---------- session ---------- */
 function lkDay(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function start(user){me=user;try{sessionStorage.setItem(SKEY,JSON.stringify({id:user.id}))}catch(e){}try{localStorage.setItem('attauth:last',JSON.stringify({id:user.id,u:user.u||''}))}catch(e){}try{localStorage.setItem('attauth:day',lkDay()+'|'+user.id)}catch(e){}
- if(lock){lock.remove();lock=null}document.documentElement.classList.remove('att-locked');bar();apply();touch();try{window.dispatchEvent(new Event('att-auth'))}catch(e){}}
+ if(lock){lock.remove();lock=null}document.documentElement.classList.remove('att-locked');bar();apply();touch();try{window.dispatchEvent(new Event('att-auth'))}catch(e){}try{if(typeof navigator!=='undefined'&&navigator.onLine===false){var _go=document.getElementById('mp-gate');if(_go)_go.hidden=true}}catch(e){}}
 function logout(msg){me=null;try{sessionStorage.removeItem(SKEY)}catch(e){}try{localStorage.removeItem('attauth:day')}catch(e){}clearIdle();closePanel();document.documentElement.classList.add('att-locked');var b=document.getElementById('mp-bar');if(b)b.style.display='none';clearMarks();if(navigator.onLine!==false&&typeof window.__mpCloudDoor==='function'){try{window.__mpCloudDoor()}catch(e){}}else{showLogin(msg)}try{window.dispatchEvent(new Event('att-auth'))}catch(e){}}
 window.__attLogout=function(m){logout(m)};
 function touch(){if(!me)return;try{sessionStorage.setItem(SKEY,JSON.stringify({id:me.id}))}catch(e){}}
@@ -302,18 +302,13 @@ function renderPanel(){var s=document.getElementById('mp-psheet');if(!s)return;c
 /* ---------- init ---------- */
 function init(){
  watch();var a=load();
+ var _on=(typeof navigator==='undefined')||navigator.onLine!==false;
+ function _noLock(){try{document.documentElement.classList.remove('att-locked')}catch(e){}try{if(lock){lock.remove();lock=null}}catch(e){}try{var _b=document.getElementById('mp-bar');if(_b)_b.style.display='none'}catch(e){}try{var _g=document.getElementById('mp-gate');if(_g)_g.hidden=false}catch(e){}}
+ if(_on){_noLock();return}
  if(!a.users.length){
   var cr=false;try{cr=sessionStorage.getItem('attauth:cloud')==='1'}catch(e){}
   if(cr){cloudRescue();return}
-  var done=false,rescued=false;
-  function later(){if(done||rescued)return;done=true;showSetup()}
-  try{
-   if(window.sb&&window.sb.auth&&window.sb.auth.getSession){
-    window.sb.auth.getSession().then(function(r){var s2=r&&r.data&&r.data.session;if(s2){rescued=true;cloudRescue()}else later()},later);
-    setTimeout(later,2500);return;
-   }
-  }catch(e){}
-  later();return}
+  showSetup();return}
  var ss=null;try{ss=JSON.parse(sessionStorage.getItem(SKEY))}catch(e){}
  if(ss&&ss.id){var us=a.users.filter(function(x){return x.id===ss.id&&x.active})[0];if(us){start(us);return}}
  var _dy='';try{_dy=localStorage.getItem('attauth:day')||''}catch(e){}
@@ -696,6 +691,7 @@ async function route(){
  if(roleIntent()&&!IS_ADMIN){return show(function(){vNoAdmin('')})}
  if(IS_ADMIN){
   var rl=null;try{rl=sessionStorage.getItem('mp.role')}catch(e){}
+  if(!rl){try{var _rd=(typeof roleDay==='function')?roleDay():null;if(_rd){rl=_rd;sessionStorage.setItem('mp.role',_rd)}}catch(e){}}
   if(rl==='adm'){return showAdminSafe()}
   if(roleIntent()){return showAdminSafe()}
   if(rl!=='org'){return show(vChoose)}
@@ -4741,7 +4737,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-d';
+ var BUILD='v9-0-91-e';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
