@@ -202,7 +202,7 @@ function showLogin(info){
    if(!us){m.textContent='مش لاقي الحساب ده على الجهاز. جرّب الإيميل المسجَّل، أو استخدم استرداد كلمة مرور المدير.';return}
    if(!us.active){m.textContent='هذا الحساب موقوف. تواصل مع المدير.';return}
    try{okFail(a)}catch(e3){}
-   if(us.role==='admin'&&!_roleDayToday()){return vChooseLocal(us)}
+   if(!_roleDayToday()){return vChooseLocal(us)}
    start(us)
   }catch(er){
    try{setBusy(go,false);busyLbl(go,false)}catch(e4){}
@@ -217,15 +217,16 @@ function showLogin(info){
  var fg=btn('نسيت كلمة مرور المدير؟','link',function(){showRecover()});b.appendChild(fg);
  b.appendChild(noteBox());u.input.focus()}
 function _roleDayToday(){try{var v=String(localStorage.getItem('mp.roleDay')||''),q=v.split('|');return q[0]===lkDay()&&(q[1]==='adm'||q[1]==='org')}catch(e){return false}}
-function _setRoleLocal(r){try{sessionStorage.setItem('mp.role',r)}catch(e){}try{localStorage.setItem('mp.roleDay',lkDay()+'|'+r)}catch(e){}try{if(r==='org')sessionStorage.setItem('mp.noadmin','1');else sessionStorage.removeItem('mp.noadmin')}catch(e){}}
+function _setRoleLocal(r){try{localStorage.removeItem('mp.needrole')}catch(e){}try{sessionStorage.setItem('mp.role',r)}catch(e){}try{localStorage.setItem('mp.roleDay',lkDay()+'|'+r)}catch(e){}try{if(r==='org')sessionStorage.setItem('mp.noadmin','1');else sessionStorage.removeItem('mp.noadmin')}catch(e){}}
 function vChooseLocal(us){
  try{document.documentElement.classList.add('att-locked')}catch(e){}
  var b=lockShell('رايح فين؟');
  b.appendChild(h('p','mp-p','اختار مرة واحدة. الاختيار بيفضل باقي اليوم، وبيتصفّر عند تسجيل الخروج.'));
- b.appendChild(btn('لوحة تحكم مدير النظام','primary',function(){_setRoleLocal('adm');try{start(us)}catch(e){}vAdmOfflineLocal(us)}));
+ b.appendChild(btn('لوحة تحكم مدير النظام','primary',function(){_setRoleLocal('adm');try{sessionStorage.setItem('attauth:sess',JSON.stringify({id:us.id}))}catch(e){}try{localStorage.setItem('attauth:day',lkDay()+'|'+us.id)}catch(e){}try{document.documentElement.classList.remove('att-locked')}catch(e){}vAdmOfflineLocal(us)}));
  b.appendChild(btn('تطبيق المنشأة','',function(){_setRoleLocal('org');try{start(us)}catch(e){}}));
 }
 function vAdmOfflineLocal(us){
+ try{document.documentElement.classList.remove('mpg-pending')}catch(e){}
  try{window.__mpAdmOff=1}catch(e){}
  try{document.documentElement.classList.add('att-locked')}catch(e){}
  var b=lockShell('لوحة تحكم مدير النظام');
@@ -233,7 +234,7 @@ function vAdmOfflineLocal(us){
  b.appendChild(btn('تطبيق المنشأة','primary',function(){try{window.__mpAdmOff=0}catch(e){}_setRoleLocal('org');try{location.reload()}catch(e){}}));
  b.appendChild(btn('إعادة المحاولة','link',function(){try{window.__mpAdmOff=0}catch(e){}try{location.reload()}catch(e){}}));
 }
-function _resumeLocal(us){try{start(us)}catch(e){}try{if(sessionStorage.getItem('mp.role')==='adm')vAdmOfflineLocal(us)}catch(e){}}
+function _resumeLocal(us){var _r='';try{_r=sessionStorage.getItem('mp.role')||''}catch(e){}if(_r==='adm'){try{sessionStorage.setItem('attauth:sess',JSON.stringify({id:us.id}))}catch(e){}try{localStorage.setItem('attauth:day',lkDay()+'|'+us.id)}catch(e){}try{vAdmOfflineLocal(us)}catch(e){}return}try{start(us)}catch(e){}}
 function showRecover(){
  var b=lockShell('استرداد حساب المدير');
  b.appendChild(h('p','mp-p','للمدير فقط. الصق كود الاسترداد الذي حفظته، أو كود النسخة الاحتياطية من الإعدادات. بياناتك لن تتأثر.'));
@@ -326,7 +327,7 @@ function init(){
  if(_on){_noLock();try{var _ss2=null;try{_ss2=JSON.parse(sessionStorage.getItem(SKEY)||'null')}catch(e){}
  var _u2=_ss2&&_ss2.id?a.users.filter(function(x){return x.id===_ss2.id&&x.active})[0]:null;
  if(!_u2){var _d2='';try{_d2=localStorage.getItem('attauth:day')||''}catch(e){}var _q2=_d2.split('|');if(_q2[0]===lkDay())_u2=a.users.filter(function(x){return x.id===_q2[1]&&x.active})[0]}
- if(_u2)start(_u2)}catch(e){}return}
+ if(_u2){var _r9='';try{_r9=sessionStorage.getItem('mp.role')||''}catch(e){}if(!_r9){try{var _d9=String(localStorage.getItem('mp.roleDay')||''),q9=_d9.split('|');if(q9[0]===lkDay())_r9=q9[1]||''}catch(e){}}if(_r9!=='adm')start(_u2)}}catch(e){}return}
  if(!a.users.length){
   var cr=false;try{cr=sessionStorage.getItem('attauth:cloud')==='1'}catch(e){}
   if(cr){cloudRescue();return}
@@ -644,12 +645,13 @@ function offBar(){
 }
 function admCtx(){try{return sessionStorage.getItem('mp.role')==='adm'}catch(e){return false}}
 function vError(text){
+ try{text=errText(String(text||''))}catch(e0){}
  if(admCtx()){try{show(function(){admRender(String(text||''))});gate.hidden=false;return}catch(e){}}
  if(hasLocalData()){if(gate.querySelector('#ad-b,.xt-tabs,#rc-adm'))return;try{gate.hidden=true;release()}catch(e){}offBar();return}
  frame(msg('er',text)+'<button class="gt-big" id="gt-off">'+esc(t('offline'))+'</button>');$('#gt-off',gate).onclick=function(){gate.hidden=true;release()}
 }
 setTimeout(function(){try{if(!gate.hidden&&hasLocalData()&&!admCtx()&&!gate.querySelector('#ad-b,.xt-tabs,#rc-adm')){var tx=document.getElementById('mp-loading-tx');var sp=document.querySelector('.mp-spin');if(tx)tx.textContent='بنتحمّل من البيانات المحفوظة…';if(sp)sp.style.display='none';setTimeout(function(){try{gate.hidden=true;release();offBar()}catch(e){}},900)}}catch(e){}},12000);
-function roleReset(){try{document.documentElement.classList.remove('mp-adm')}catch(e){}try{sessionStorage.removeItem('mp.role');sessionStorage.removeItem('mp.noadmin')}catch(e){}try{clearRoleIntent()}catch(e){}try{clearRoleDay()}catch(e){}}
+function roleReset(){try{localStorage.setItem('mp.needrole','1')}catch(e){}try{document.documentElement.classList.remove('mp-adm')}catch(e){}try{sessionStorage.removeItem('mp.role');sessionStorage.removeItem('mp.noadmin')}catch(e){}try{clearRoleIntent()}catch(e){}try{clearRoleDay()}catch(e){}}
 function fullOut(){try{roleReset()}catch(e){}try{if(typeof window.__attLogout==='function')window.__attLogout()}catch(e){}try{Promise.resolve(sb.auth.signOut()).then(function(){location.reload()},function(){location.reload()})}catch(e){try{location.reload()}catch(e2){}}}
 function vRoleErr(err){
  frame('<div class="gt-c"><h2 style="margin:0 0 8px">'+esc(x('role_err'))+'</h2>'+msg('er',errText(err))+'<button type="button" class="gt-big" id="re-try">'+esc(x('retry'))+'</button></div>',true);
@@ -659,7 +661,7 @@ function vChoose(){
  var a=$('#rc-adm',gate),o=$('#rc-org',gate);
  if(a)a.onclick=function(){a.disabled=true;try{sessionStorage.removeItem('mp.noadmin');setRoleDay('adm');setRoleIntent()}catch(e){}route()};
  if(o)o.onclick=function(){o.disabled=true;try{clearRoleIntent();setRoleDay('org');sessionStorage.setItem('mp.noadmin','1')}catch(e){}route()}}
-window.__mpCloudDoor=function(){try{if(sb&&sb.auth){try{sb.auth.signOut()}catch(e){}}}catch(e){}
+window.__mpCloudDoor=function(){try{roleReset()}catch(e){}try{if(sb&&sb.auth){try{sb.auth.signOut()}catch(e){}}}catch(e){}
  try{gate.hidden=false;release();vLogin2();return true}catch(e){return false}};
 function vLogin_old(note){frame('<div class="gt-hero"><div class="gt-ic"><img src="'+LOGO_B+'" alt="Mosaed" width="92" height="65"></div><h1>'+esc(t('title'))+'</h1><p>'+esc(t('sub'))+'</p></div><div class="gt-c"><div class="gt-tabs"><button type="button" class="on" id="tl">'+esc(t('login'))+'</button><button type="button" id="ts">'+esc(t('signup'))+'</button></div>'+
  '<label>'+esc(t('email'))+'</label><input id="em" type="email" autocomplete="email" dir="ltr"><label>'+esc(t('pass'))+'</label><input id="pw" type="password" autocomplete="current-password" dir="ltr"><div id="lm">'+(note||'')+'</div><button class="gt-big" id="go">'+esc(t('login'))+'</button></div>');
@@ -691,7 +693,7 @@ function intentKey(){try{return 'adm:'+((USER&&USER.id)||'')}catch(e){return 'ad
 function setRoleIntent(){try{sessionStorage.setItem('mp.roleIntent',intentKey())}catch(e){}}
 function clearRoleIntent(){try{sessionStorage.removeItem('mp.roleIntent')}catch(e){}}
 function dayKey(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-function setRoleDay(r){try{sessionStorage.setItem('mp.role',r);localStorage.setItem('mp.roleDay',dayKey()+'|'+r)}catch(e){}}
+function setRoleDay(r){try{localStorage.removeItem('mp.needrole')}catch(e){}try{sessionStorage.setItem('mp.role',r);localStorage.setItem('mp.roleDay',dayKey()+'|'+r)}catch(e){}}
 function roleDay(){try{var v=String(localStorage.getItem('mp.roleDay')||''),q=v.split('|');if(q[0]!==dayKey())return '';return (q[1]==='adm'||q[1]==='org')?q[1]:''}catch(e){return ''}}
 function clearRoleDay(){try{localStorage.removeItem('mp.roleDay')}catch(e){}}
 function roleIntent(){try{return !!sessionStorage.getItem('mp.roleIntent')&&sessionStorage.getItem('mp.roleIntent')===intentKey()&&!!(USER&&USER.id)}catch(e){return false}}
@@ -701,7 +703,15 @@ function vNoAdmin(detail){
   '<button type="button" class="gt-big alt" id="na-org">'+esc(x('role_org'))+'</button></div>',true);
  var b=$('#na-org',gate);if(b)b.onclick=function(){clearRoleIntent();try{setRoleDay('org')}catch(e){}route()}}
 function showAdminSafe(detail){try{show(vAdmin);return true}catch(e){show(function(){vNoAdmin(detail||(e&&e.message))});return false}}
+function vAdmOfflineGate(){
+ try{document.documentElement.classList.add('mp-adm')}catch(e){}
+ frame('<div class="xt-adh"><span>'+IC2.shield+'</span><div><h1>'+esc(x('ad_t'))+'</h1></div></div><div class="gt-c">'+msg('nt',LL('مفيش اتصال بالإنترنت. لوحة مدير النظام بتقرأ من السحابة، فأول ما النت يرجع هترجع لك زي ما هي.','No internet connection. The system admin dashboard reads from the cloud; it will be back as soon as the connection is.'))+'<button type="button" class="gt-big" id="ao-retry">'+esc(x('retry'))+'</button><button type="button" class="gt-big alt" id="ao-org">'+esc(x('role_org'))+'</button></div>',true);
+ gate.hidden=false;
+ var _ar2=$('#ao-retry',gate);if(_ar2)_ar2.onclick=function(){_ar2.disabled=true;try{location.reload()}catch(e){}};
+ var _ao2=$('#ao-org',gate);if(_ao2)_ao2.onclick=function(){try{setRoleDay('org')}catch(e){}try{sessionStorage.setItem('mp.noadmin','1')}catch(e){}try{location.reload()}catch(e){}};
+}
 async function route(){
+ if(typeof navigator!=='undefined'&&navigator.onLine===false){var _or2='';try{_or2=sessionStorage.getItem('mp.role')||''}catch(e){}if(_or2==='adm'){try{vAdmOfflineGate();return}catch(e){}}try{if(gate)gate.hidden=true}catch(e){}return}
  show(vLoading);gate.hidden=false;
  var s;try{s=(await sb.auth.getSession()).data.session}catch(e){return show(function(){vError(t('nolib'))})}
  if(!s){USER=null;return show(function(){vLogin()})}
@@ -710,6 +720,8 @@ async function route(){
  var adm;try{adm=await sb.rpc('is_platform_admin')}catch(e2){adm={error:e2}}
  if(adm&&adm.error)return show(function(){vRoleErr(adm.error)});
  IS_ADMIN=!!(adm&&adm.data===true);
+ var _needrole=false;try{_needrole=localStorage.getItem('mp.needrole')==='1'}catch(e){}
+ if(_needrole){return show(vChoose)}
  if(roleIntent()&&!IS_ADMIN){return show(function(){vNoAdmin('')})}
  if(IS_ADMIN){
   var rl=null;try{rl=sessionStorage.getItem('mp.role')}catch(e){}
@@ -1115,6 +1127,7 @@ function start(){
  var lib=window.__SB_MOCK||window.supabase;
  if(!lib||!lib.createClient){gate.hidden=false;vError(t('nolib'));return}
  try{sb=lib.createClient(SB_URL,SB_KEY)}catch(e){gate.hidden=false;vError(t('nolib'));return}
+ if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
  gate.hidden=false;if(typeof recInit==='function'&&recInit())return;route()}
 var L3D_M="icons/l3d-mark-92.png";
 var LOGO_A="icons/logo-a.png",LOGO_B="icons/logo-b.png",LOGO_SS_Y="icons/ss-y.png",LOGO_SS_W="icons/ss-w.png",LOGO_SS_T="icons/ss-t.png";
@@ -1240,6 +1253,7 @@ function errText(e){var m=String((e&&e.message)||e||'');
  if(/already_pending|payment_one_pending/.test(m))return x('pf_pend');if(/plan_unavailable|option_unavailable/.test(m))return x('e_unavail');if(/bad_number/.test(m))return x('e_badnum');
  if(/plan expired/.test(m))return x('expd');
  if(/function|schema cache|could not find|does not exist/i.test(m))return x('e_sql');
+ if(/failed to fetch|networkerror|network error|load failed|network request failed|fetch failed|__timeout__|timed out|timeout/i.test(m)){var _off=false;try{_off=(typeof navigator!=='undefined'&&navigator.onLine===false)}catch(e2){}return _off?LL('مفيش اتصال بالإنترنت. أول ما النت يرجع جرّب تاني.','No internet connection. Try again when the connection is back.'):LL('السيرفر مش بيرد دلوقتي. جرّب تاني بعد لحظة.','The server is not responding right now. Try again in a moment.')}
  return m||x('e_net')}
 function prepFile(file,maxPx,q){return new Promise(function(res,rej){
  if(!file)return rej(new Error(x('pf_pick')));
@@ -1602,15 +1616,16 @@ function aSS(){var b=$('#ad-b',gate);if(!b)return;
  var g=document.getElementById('xm-ss-g');ssGWire(g);ssGlobFetch();ssGPaint();requestAnimationFrame(function(){ssScrFit(g)})}
 function admTabs(){var T=[['ov','ad_ov','chart'],['cl','ad_cl','building'],['pl','ad_pl','crown'],['py','ad_py','wallet'],['rq','ad_rq','file'],['an','ad_an','mega'],['nt','ad_nt','bell'],['ss','ad_ss','clock']];
  return '<div class="xt-tabs" role="tablist">'+T.map(function(a){var n=a[0]==='rq'?(ADM.st&&ADM.st.pending_payments)||0:0;return '<button type="button" role="tab" data-t="'+a[0]+'" class="'+(ADM.tab===a[0]?'on':'')+'"'+(ADM.tab===a[0]?' aria-selected="true"':'')+'><span>'+IC2[a[2]]+'</span>'+esc(x(a[1]))+(n?'<i>'+n+'</i>':'')+'</button>'}).join('')+'</div>'}
+function admErrText(e){var m=String((e&&(e.message||e.error_description))||e||'');var _off2=false;try{_off2=(typeof navigator!=='undefined'&&navigator.onLine===false)}catch(x2){}if(_off2)return LL('مفيش اتصال بالإنترنت. لوحة مدير النظام بتقرأ من السحابة، فأول ما النت يرجع اضغط «إعادة المحاولة».','No internet connection. The system admin dashboard reads from the cloud, so press Retry when the connection is back.');if(/failed to fetch|networkerror|load failed|network request failed|__timeout__|timeout|timed out/i.test(m))return LL('السيرفر مش بيرد دلوقتي. جرّب «إعادة المحاولة» بعد لحظة.','The server is not responding right now. Press Retry in a moment.');return errText(e)}
 function admRender(errTxt){
  try{document.documentElement.classList.add('mp-adm')}catch(e){}
  frame('<div class="xt-adh"><span>'+IC2.shield+'</span><div><h1>'+esc(x('ad_t'))+'</h1></div>'+'<button type="button" class="alt" id="ad-app">'+esc(x('role_switch'))+'</button>'+'</div>'+admTabs()+'<div id="ad-b">'+skel(3)+'</div>',true);
  $('.gt-w',gate).classList.add('xt-wide');
  [].forEach.call(gate.querySelectorAll('.xt-tabs button'),function(b){b.onclick=function(){ADM.cf='';ADM.tab=b.getAttribute('data-t');admRender()}});
  var oa=$('#ad-app',gate);if(oa)oa.onclick=function(){try{setRoleDay('org');sessionStorage.setItem('mp.noadmin','1')}catch(e){}route()};
- if(errTxt){var _eb=$('#ad-b',gate);if(_eb){_eb.innerHTML=msg('er',errTxt)+'<button type="button" class="gt-big" id="ad-retry">'+esc(x('retry'))+'</button>';var _rb=$('#ad-retry',gate);if(_rb)_rb.onclick=function(){_rb.disabled=true;vAdmin()}}return}
+ if(errTxt){errTxt=admErrText(errTxt);var _eb=$('#ad-b',gate);if(_eb){_eb.innerHTML=msg('er',errTxt)+'<button type="button" class="gt-big" id="ad-retry">'+esc(x('retry'))+'</button>';var _rb=$('#ad-retry',gate);if(_rb)_rb.onclick=function(){_rb.disabled=true;vAdmin()}}return}
  var f={ov:aOv,cl:aCl,pl:aPl,py:aPy,rq:aRq,an:aAn,nt:aNt,ss:aSS}[ADM.tab];
- var _h=function(e){var b=$('#ad-b',gate);if(b)b.innerHTML=msg('er',errText(e))};
+ var _h=function(e){var b=$('#ad-b',gate);if(b){b.innerHTML=msg('er',admErrText(e))+'<button type="button" class="gt-big" id="ad-retry2">'+esc(x('retry'))+'</button>';var _r2=$('#ad-retry2',gate);if(_r2)_r2.onclick=function(){_r2.disabled=true;vAdmin()}}};
  try{Promise.resolve(f()).catch(_h)}catch(e){_h(e)}}
 async function aRefreshStats(){var r=await sb.rpc('admin_stats');if(!r.error)ADM.st=r.data||{}}
 function tag(c,tx){return '<span class="xt-st '+c+'">'+esc(tx)+'</span>'}
@@ -2652,7 +2667,8 @@ admRender=function(errTxt){
  $('.gt-w',gate).classList.add('xt-wide');
  [].forEach.call(gate.querySelectorAll('.xt-tabs button'),function(b){b.onclick=function(){ADM.tab=b.getAttribute('data-t');admRender()}});
  var oa=$('#ad-app',gate);if(oa)oa.onclick=function(){try{setRoleDay('org');sessionStorage.setItem('mp.noadmin','1')}catch(e){}route()};
- aPa().catch(function(e){var b=$('#ad-b',gate);if(b)b.innerHTML=msg('er',errText(e))})};
+ aPa().catch(function(e){var b=$('#ad-b',gate);if(b){b.innerHTML=msg('er',admErrText(e))+'<button type="button" class="gt-big" id="ad-retry3">'+esc(x('retry'))+'</button>';var _r3=$('#ad-retry3',gate);if(_r3)_r3.onclick=function(){_r3.disabled=true;vAdmin()}}})};
+
 async function aPa(){
  var b=$('#ad-b',gate),r=await sb.rpc('pa_list');
  if(r.error){var e0=String(r.error.message||'');b.innerHTML=msg('er',/could not find|schema cache|does not exist/i.test(e0)?LL('الميزة تحتاج تشغيل ملف supabase-v7-4.sql مرة واحدة في Supabase.','This needs supabase-v7-4.sql run once in Supabase.'):errText(r.error));return}
@@ -4766,7 +4782,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-j';
+ var BUILD='v9-0-91-l';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
