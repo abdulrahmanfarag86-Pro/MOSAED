@@ -561,7 +561,7 @@ function topbar(withOut){return '<div class="gt-top"><div class="gt-brand"><span
 function setLang(l){if(LS.getItem('attapp:cfg.v2')===null)LS.setItem('mpcloud:lang',l);else if(window.__langSwitch)window.__langSwitch(l);
  H.setAttribute('lang',l);H.setAttribute('dir',l==='en'?'ltr':'rtl');setTimeout(function(){if(!gate.hidden)view()},120)}
 function wireTop(){var a=$('#gt-lng',gate);if(a)a.onclick=function(){setLang(lang()==='en'?'ar':'en')};var o=$('#gt-out',gate);if(o)o.onclick=function(){sb.auth.signOut().then(function(){location.reload()})}}
-function frame(inner,withOut){gate.dir=dirOf();gate.innerHTML=topbar(withOut)+'<div class="gt-w">'+inner+'</div>';wireTop()}
+function frame(inner,withOut){gate.hidden=false;gate.dir=dirOf();gate.innerHTML=topbar(withOut)+'<div class="gt-w">'+inner+'</div>';wireTop()}
 var CUR=null;function view(){if(CUR)CUR()}
 function show(f){CUR=f;f()}
 /* ---------- screens ---------- */
@@ -681,7 +681,7 @@ function diag(m){try{
   d.style.cssText='position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:2147483000!important;background:rgba(8,18,24,.94)!important;color:#7fffd4!important;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace!important;direction:ltr!important;text-align:left!important;padding:5px 7px!important;max-height:32vh!important;overflow:auto!important;white-space:pre-wrap!important;pointer-events:none!important;border-top:2px solid #31accc!important';
   (document.body||document.documentElement).appendChild(d)}
  __DL.push(String(m));if(__DL.length>6)__DL.shift();
- d.textContent='DIAG v9-0-90-stage3\n'+__DL.join('\n');
+ d.textContent='DIAG v9-0-90-stage4\n'+__DL.join('\n');
 }catch(e){}}
 function vNoAdmin(detail){
  frame('<div class="gt-c"><h2 style="margin:0 0 8px">'+esc('\u062a\u0639\u0630\u0631 \u0641\u062a\u062d \u0644\u0648\u062d\u0629 \u062a\u062d\u0643\u0645 \u0645\u062f\u064a\u0631 \u0627\u0644\u0646\u0638\u0627\u0645')+'</h2>'+
@@ -4749,7 +4749,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-90-stage3';
+ var BUILD='v9-0-90-stage4';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
