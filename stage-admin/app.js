@@ -626,7 +626,10 @@ function vError(text){
  if(hasLocalData()){try{gate.hidden=true;release()}catch(e){}offBar();return}
  frame(msg('er',text)+'<button class="gt-big" id="gt-off">'+esc(t('offline'))+'</button>');$('#gt-off',gate).onclick=function(){gate.hidden=true;release()}
 }
-setTimeout(function(){try{if(!gate.hidden&&hasLocalData()&&!admCtx()){var tx=document.getElementById('mp-loading-tx');var sp=document.querySelector('.mp-spin');if(tx)tx.textContent='بنتحمّل من البيانات المحفوظة…';if(sp)sp.style.display='none';setTimeout(function(){try{gate.hidden=true;release();offBar()}catch(e){}},900)}}catch(e){}},12000);
+setTimeout(function(){try{
+ var _wd=!gate.hidden&&hasLocalData()&&!admCtx()&&!roleIntent()&&!gate.querySelector('#rc-adm')&&!gate.querySelector('#ad-b');
+ diag('wd '+(_wd?'HIDE':'skip'));
+ if(_wd){var tx=document.getElementById('mp-loading-tx');var sp=document.querySelector('.mp-spin');if(tx)tx.textContent='بنتحمّل من البيانات المحفوظة…';if(sp)sp.style.display='none';setTimeout(function(){try{gate.hidden=true;release();offBar()}catch(e){}},900)}}catch(e){}},12000);
 function roleReset(){try{sessionStorage.removeItem('mp.role');sessionStorage.removeItem('mp.noadmin')}catch(e){}}
 function vRoleErr(err){
  frame('<div class="gt-c"><h2 style="margin:0 0 8px">'+esc(x('role_err'))+'</h2>'+msg('er',errText(err))+'<button type="button" class="gt-big" id="re-try">'+esc(x('retry'))+'</button></div>',true);
@@ -634,7 +637,7 @@ function vRoleErr(err){
 function vChoose(){
  frame('<div class="gt-hero"><h1>'+esc(x('role_h'))+'</h1></div><div class="gt-c"><button type="button" class="gt-big" id="rc-adm">'+esc(x('role_adm'))+'</button><button type="button" class="gt-big alt" id="rc-org">'+esc(x('role_org'))+'</button></div>');
  var a=$('#rc-adm',gate),o=$('#rc-org',gate);
- if(a)a.onclick=function(){a.disabled=true;try{sessionStorage.removeItem('mp.noadmin');sessionStorage.setItem('mp.role','adm');setRoleIntent()}catch(e){}route()};
+ if(a)a.onclick=function(){a.disabled=true;try{sessionStorage.removeItem('mp.noadmin');sessionStorage.setItem('mp.role','adm');setRoleIntent()}catch(e){diag('tap ERR '+sh(e))}diag('tap r='+ss('mp.role')+' ri='+sh(ss('mp.roleIntent')));route()};
  if(o)o.onclick=function(){o.disabled=true;try{clearRoleIntent();sessionStorage.setItem('mp.role','org');sessionStorage.setItem('mp.noadmin','1')}catch(e){}route()}}
 window.__mpCloudDoor=function(){try{if(sb&&sb.auth){try{sb.auth.signOut()}catch(e){}}}catch(e){}
  try{gate.hidden=false;release();vLogin2();return true}catch(e){return false}};
@@ -669,6 +672,17 @@ function setRoleIntent(){try{sessionStorage.setItem('mp.roleIntent',intentKey())
 function clearRoleIntent(){try{sessionStorage.removeItem('mp.roleIntent')}catch(e){}}
 function roleIntent(){try{return !!sessionStorage.getItem('mp.roleIntent')&&sessionStorage.getItem('mp.roleIntent')===intentKey()&&!!(USER&&USER.id)}catch(e){return false}}
 
+function ss(k){try{var v=sessionStorage.getItem(k);return v==null?'-':String(v)}catch(e){return 'ERR'}}
+function sh(v){try{return String(v==null?'':v).slice(0,8)}catch(e){return ''}}
+var __DL=[];
+function diag(m){try{
+ var d=document.getElementById('mpdiag');
+ if(!d){d=document.createElement('div');d.id='mpdiag';
+  d.style.cssText='position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:2147483000!important;background:rgba(8,18,24,.94)!important;color:#7fffd4!important;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace!important;direction:ltr!important;text-align:left!important;padding:5px 7px!important;max-height:32vh!important;overflow:auto!important;white-space:pre-wrap!important;pointer-events:none!important;border-top:2px solid #31accc!important';
+  (document.body||document.documentElement).appendChild(d)}
+ __DL.push(String(m));if(__DL.length>6)__DL.shift();
+ d.textContent='DIAG v9-0-90-stage3\n'+__DL.join('\n');
+}catch(e){}}
 function vNoAdmin(detail){
  frame('<div class="gt-c"><h2 style="margin:0 0 8px">'+esc('\u062a\u0639\u0630\u0631 \u0641\u062a\u062d \u0644\u0648\u062d\u0629 \u062a\u062d\u0643\u0645 \u0645\u062f\u064a\u0631 \u0627\u0644\u0646\u0638\u0627\u0645')+'</h2>'+
   msg('er','\u0627\u062e\u062a\u064a\u0627\u0631\u0643 \u0645\u062d\u0641\u0648\u0638\u060c \u0644\u0643\u0646 \u0627\u0644\u0633\u064a\u0631\u0641\u0631 \u0645\u0627\u0628\u064a\u0631\u062c\u0651\u0639\u0634 \u0635\u0644\u0627\u062d\u064a\u0629 \u0645\u062f\u064a\u0631 \u0646\u0638\u0627\u0645 \u0644\u0644\u062d\u0633\u0627\u0628 \u062f\u0647. \u0627\u0644\u0627\u062e\u062a\u064a\u0627\u0631 \u0644\u0648\u062d\u062f\u0647 \u0645\u0634 \u0635\u0644\u0627\u062d\u064a\u0629.')+
@@ -685,12 +699,13 @@ async function route(){
  var adm;try{adm=await sb.rpc('is_platform_admin')}catch(e2){adm={error:e2}}
  if(adm&&adm.error)return show(function(){vRoleErr(adm.error)});
  IS_ADMIN=!!(adm&&adm.data===true);
- if(roleIntent()&&!IS_ADMIN){return show(function(){vNoAdmin('')})}
+ diag('rt adm='+(IS_ADMIN?1:0)+' raw='+String(adm&&adm.data)+' rl='+ss('mp.role')+' ri='+sh(ss('mp.roleIntent'))+' int='+(roleIntent()?1:0));
+ if(roleIntent()&&!IS_ADMIN){diag('-> DENIAL');return show(function(){vNoAdmin('')})}
  if(IS_ADMIN){
   var rl=null;try{rl=sessionStorage.getItem('mp.role')}catch(e){}
-  if(rl==='adm')return showAdminSafe();
-  if(roleIntent()){return showAdminSafe()}
-  if(rl!=='org')return show(vChoose);
+  if(rl==='adm'){diag('-> ADMIN rl');return showAdminSafe()}
+  if(roleIntent()){diag('-> ADMIN int');return showAdminSafe()}
+  if(rl!=='org'){diag('-> CHOOSER');return show(vChoose)}
   try{sessionStorage.setItem('mp.noadmin','1')}catch(e){}
  }
  var uid=USER.id,m=await sb.from('org_members').select('org_id,role,perms,suspended').eq('user_id',uid).limit(1);
@@ -702,11 +717,13 @@ async function route(){
   try{sb.rpc('touch_member',{p_org:ORG.id});setInterval(function(){try{sb.rpc('touch_member',{p_org:ORG.id})}catch(e){}},300000)}catch(e){}
   var o=await sb.from('orgs').select('name').eq('id',ORG.id).limit(1);if(o.data&&o.data[0])ORG.name=o.data[0].name;
   await loadPlan();
+  diag('-> FACILITY');
   return managerEnter()}
  await sb.rpc('claim_employee');
  show(vEmployee)}
 async function managerEnter(){
- if(IS_ADMIN&&roleIntent()){return showAdminSafe()}
+ diag('mgr adm='+(IS_ADMIN?1:0)+' int='+(roleIntent()?1:0));
+ if(IS_ADMIN&&roleIntent()){diag('-> ADMIN mgr');return showAdminSafe()}
  var meta=getMeta();
  /* fresh device and the cloud has data: pull before the app opens */
  if(!LS.getItem('attapp:emp.v2')&&!LS.getItem('mpcloud:pulled')){
@@ -4732,7 +4749,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-90-stage1';
+ var BUILD='v9-0-90-stage3';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
