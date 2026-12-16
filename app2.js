@@ -2601,7 +2601,9 @@ function PPTABCSS(){
  try{
   if(document.getElementById('pp-tab-css'))return;
   var st=document.createElement('style');st.id='pp-tab-css';
-  st.textContent='.att-tabs8.pt-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;margin:2px 0 12px}';
+  st.textContent='.att-tabs8.pt-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;margin:2px 0 12px;display:grid!important}'+
+   'html.att-page #root .att-tabs8.pt-tabs{display:grid!important}'+
+   '#root .att-tabs8.pt-tabs .att-seg{display:flex!important}';
   document.head.appendChild(st);
  }catch(e){}
 }
