@@ -1716,8 +1716,8 @@ function PFDONUT(p){
   ])})));
  kids.push(h('circle',{key:'gloss',cx:CX,cy:CY,r:R,fill:'none',stroke:'url(#pfdgloss)',strokeWidth:SW-9,strokeDasharray:C+' 0',opacity:0.5}));
  kids.push(h('g',{key:'labels'},txts));
- kids.push(h('text',{key:'t1',x:CX,y:(p&&p.mini)?CY+13:CY+5,textAnchor:'middle',fontSize:(p&&p.mini)?'38':'26',fontWeight:'800',fill:'#173d47'},(p&&p.pct!=null)?(p.pct+'%'):'—'));
- if(!(p&&p.mini))kids.push(h('text',{key:'t2',x:CX,y:CY+21,textAnchor:'middle',fontSize:'9',fill:'#5b7480'},L('إجمالي الأداء','Overall')));
+ kids.push(h('text',{key:'t1',x:CX,y:CY+5,textAnchor:'middle',fontSize:'26',fontWeight:'800',fill:'#173d47'},(p&&p.pct!=null)?(p.pct+'%'):'—'));
+ kids.push(h('text',{key:'t2',x:CX,y:CY+21,textAnchor:'middle',fontSize:'9',fill:'#5b7480'},L('إجمالي الأداء','Overall')));
  var legend=det.length?h('div',{key:'lg',className:'pfd-legend'},det.map(function(d,ix){
   var pc=(+d.w>0)?Math.round((+d.s||0)/(+d.w)*1000)/10:null;
   return h('div',{key:d.id,className:'pfd-lg'},[
@@ -1727,9 +1727,9 @@ function PFDONUT(p){
    h('span',{key:'w',className:'pfd-lw'},L('وزن ','weight ')+String(Math.round(+d.w||0)/10)+'%'),
    h('span',{key:'m',className:'pfd-lm'},d.money==null?'':(L('الفلوس ','money ')+String(d.money)))
   ])})):h('div',{key:'lg',className:'pfd-empty'},L('مفيش معايير متقيّمة الشهر ده.','No scored criteria this month.'));
- return h('div',{key:'pfd',className:'pfd-wrap'+((p&&p.mini)?' pfd-mini':'')},[
+ return h('div',{key:'pfd',className:'pfd-wrap'},[
   h('svg',{key:'svg',className:'pfd-svg',viewBox:'0 0 160 160',role:'img','aria-label':L('دايرة الأداء','Performance ring')},kids),
-  (p&&p.mini)?null:legend
+  legend
  ]);
 }
 try{window.__mpDonut=PFDONUT}catch(e){}
@@ -2576,11 +2576,17 @@ function PPDONCSS(){
   var st=document.createElement('style');st.id='pp-don-css';
   st.textContent=
    '.gc-card{position:relative}'+
-   '.gc-card:has(.emp-donut){padding-inline-end:52px}'+
-   '.emp-donut{position:absolute;top:6px;inset-inline-end:6px;width:42px;height:42px;pointer-events:none;z-index:2;display:block}'+
-   '.emp-donut .pfd-wrap{padding:0!important;background:none!important;box-shadow:none!important;border:0!important;'+
-    'display:block!important;gap:0!important;width:100%!important;height:100%!important;flex-direction:row!important;align-items:center!important;justify-content:center!important}'+
-   '.emp-donut .pfd-svg{width:100%!important;height:100%!important;animation:none!important}';
+   '.gc-card:has(.emp-donut){padding-inline-end:76px}'+
+   '.emp-donut{position:absolute;top:4px;inset-inline-end:4px;width:68px;height:68px;pointer-events:none;z-index:2;overflow:visible}'+
+   '.emp-donut .emp-donut-s{position:absolute;top:0;right:0;width:186px;height:186px;transform:scale(0.365);transform-origin:top right}'+
+   '.emp-donut .pfg-wrap{background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important}'+
+   '.emp-donut .pfg{gap:0!important}'+
+   '.emp-donut .pfg-stage{animation:none!important;box-shadow:none!important}'+
+   '.emp-donut .pfg-stage,.emp-donut .pfg-svg{width:186px!important;height:186px!important}'+
+   '.emp-donut .pfg-rows{display:none!important}'+
+   '.gc-card .gc-job{order:-1;align-self:flex-start;width:100%;text-align:start;margin:0 0 2px}'+
+   '.gc-card:has(.emp-donut)>.att-chip{position:absolute;top:82px;inset-inline-end:6px;margin:0;z-index:3}'+
+   '.gc-card .gc-av{margin-top:10px}';
   document.head.appendChild(st);
  }catch(e){}
 }
@@ -2591,7 +2597,8 @@ function PPCARDDONUT(empId){
   var r=PFCALC(empId,ym);
   if(!r||r.pct==null||!r.det||!r.det.length)return null;
   return El.createElement('div',{className:'emp-donut','aria-hidden':'true'},
-   El.createElement(PFDONUT,{det:r.det,pct:r.pct,mini:true}));
+   El.createElement('div',{className:'emp-donut-s'},
+    El.createElement(PFGAUGE,{pct:r.pct,rows:[]})));
  }catch(e){return null}
 }
 try{window.__mpCardDonut=PPCARDDONUT}catch(e){}
@@ -2617,7 +2624,7 @@ function PPBAR(cur,setCur,tr){
    onClick:function(){try{setCur(k)}catch(e){}}},[ic?IC(ic):null,lbl]);
  }
  return h('div',{key:'ptbar',className:'att-tabs8 pt-tabs',role:'tablist'},[
-  seg('pay',L('رواتب','Payslips'),'pay'),
+  seg('pay',L('الرواتب','Payslips'),'pay'),
   seg('bonus',L('مكافأة الأداء','Performance bonus'),'perf')
  ]);
 }
@@ -7990,7 +7997,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 })();
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x15';
+ var BUILD='v9-0-91-x17';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
