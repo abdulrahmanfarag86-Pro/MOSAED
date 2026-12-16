@@ -7792,7 +7792,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 })();
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x4';
+ var BUILD='v9-0-91-x5';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -9758,65 +9758,6 @@ setInterval(tick,30000);
 
   setInterval(tick,900);
   try{new MutationObserver(function(){try{tick()}catch(e){}}).observe(document.getElementById('root')||document.body,{childList:true,subtree:true})}catch(e){}
-})();
-
-/* v9-0-91-x4: centre the title-plus-chips group on the bar (logo and bell keep the edges) */
-(function(){
-  try{
-    var st=document.createElement('style');st.id='mp-hgrp-css';
-    st.textContent='.att-banner>.mp-hgrp{flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:6px!important}'+
-      '.mp-hgrp>.mp-cls{flex:0 1 auto!important;justify-content:center!important;margin-top:0!important;max-width:100%!important}'+
-      '.mp-hgrp>div:not(.mp-cls){flex:0 1 auto!important;min-width:0!important}';
-    document.head.appendChild(st);
-  }catch(e){}
-  var busy=false,lastSig='';
-  function build(){
-    try{
-      var bn=document.querySelector('.att-banner');if(!bn)return;
-      var cls=bn.querySelector('.mp-cls');if(!cls)return;
-      var grp=bn.querySelector('.mp-hgrp');
-      var title=null;
-      if(!grp){
-        var kids=[].slice.call(bn.children);
-        for(var i=0;i<kids.length;i++){
-          var k=kids[i];
-          if(k===cls)continue;
-          if(k.id==='mp-tk3d')continue;
-          if(k.tagName==='IMG')continue;
-          if(k.tagName==='BUTTON')continue;
-          if(k.classList&&(k.classList.contains('mp-bellh')||k.classList.contains('xt-bell')))continue;
-          title=k;break;
-        }
-        if(!title)return;
-        grp=document.createElement('div');grp.className='mp-hgrp';
-        bn.insertBefore(grp,title);grp.appendChild(title);grp.appendChild(cls);
-      }
-      var tk=document.getElementById('mp-tk3d');
-      if(tk&&tk.parentNode===bn&&grp.nextSibling!==tk&&tk.previousSibling!==grp){try{bn.insertBefore(tk,grp.nextSibling)}catch(e){}}
-      centre(bn,grp);
-    }catch(e){}
-  }
-  function centre(bn,grp){
-    try{
-      var br=bn.getBoundingClientRect();if(!br.width)return;
-      grp.style.paddingLeft='0px';grp.style.paddingRight='0px';
-      var gr=grp.getBoundingClientRect();if(!gr.width)return;
-      var barMid=(br.left+br.right)/2, grpMid=(gr.left+gr.right)/2;
-      var d=Math.round((barMid-grpMid)*10)/10;
-      if(Math.abs(d)<0.5)return;
-      if(d>0)grp.style.paddingLeft=(d*2)+'px'; else grp.style.paddingRight=(-d*2)+'px';
-      lastSig=d+'|'+Math.round(br.width);
-    }catch(e){}
-  }
-  function tick(){
-    if(busy)return;busy=true;
-    try{build()}catch(e){}finally{setTimeout(function(){busy=false},60)}
-  }
-  tick();
-  window.addEventListener('resize',function(){setTimeout(tick,80)},{passive:true});
-  window.addEventListener('orientationchange',function(){setTimeout(tick,200)},{passive:true});
-  try{new MutationObserver(function(){tick()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
-  setInterval(tick,900);
 })();
 
 /* v9-0-91-x4: back-to-top works whatever scrolls (overlay, document, or any container) */
