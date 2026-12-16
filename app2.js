@@ -2656,6 +2656,21 @@ function PPSHEETS(props){
 }
 try{window.__ptSheets=PPSHEETS}catch(e){}
 
+/* the top bar: the brand tile must never sit on the admin-dashboard pill */
+function PPHDRCSS(){
+ try{
+  if(document.getElementById('pp-hdr-css'))return;
+  var st=document.createElement('style');st.id='pp-hdr-css';
+  st.textContent=
+   '#mp-adm-sw{position:relative;z-index:3;margin-inline-start:6px;margin-inline-end:6px}'+
+   '#mp-bar .xt-lg{margin-inline-start:6px}'+
+   '#mp-bar .mp-who{flex:0 0 auto}'+
+   '#mp-bar .mp-bar-r{flex:0 0 auto}';
+  document.head.appendChild(st);
+ }catch(e){}
+}
+try{PPHDRCSS()}catch(e){}
+
 /* build any missing sheet on open, without waiting for a screen to be visited */
 setTimeout(function(){try{PPSYNC()}catch(e){}},1500);
 
