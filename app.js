@@ -92,6 +92,7 @@ function FIBRANCH(x,emp,ym,cfg,links){
  return[]
 }
 function FIBCHOSEN(x,emp,ym,cfg,links){var br=FIBMATCH(x,links,ym),o=FIBRD(),v=o.by[FIVKEY(x.id,emp)];if(Array.isArray(v)&&v.length)return v.map(Number).filter(function(c){return br.indexOf(c)>=0});var d=FIBRANCH(x,emp,ym,cfg,links);return d.length?d:(br.length?[br[0]]:[])}
+function FIROWLOCK(x,ym){try{var b=SC(x);if(!b.length)b=((PFRD('attapp:cfg.v2',{}).clinics)||[]).map(function(_,i){return i+1});for(var i=0;i<b.length;i++){var g=window.__mpBranchLock(ym,b[i]);if(!g.ok)return g.why}return ''}catch(e){return ''}}
 function FIBTOG(x,emp,cn,ym,cfg,links){try{var cur=FIBCHOSEN(x,emp,ym,cfg,links),i=cur.indexOf(+cn);if(i>=0){if(cur.length<2)return false;cur.splice(i,1)}else{cur.push(+cn)}var o=FIBRD();o.by[FIVKEY(x.id,emp)]=cur.slice();FIBWR(o);return true}catch(e){return false}}
 function FIDUPCH(){var o=PFRD(FIDK,{v:1,by:{}});if(!o||typeof o!=='object')o={v:1,by:{}};if(!o.by||typeof o.by!=='object')o.by={};return o}
 function FIDUPSET(k,v){try{var o=FIDUPCH();o.by[k]=v;PFWR(FIDK,o);return true}catch(e){return false}}
@@ -230,7 +231,7 @@ function FIEMP(p){var q=Nt(),c=q.tr,emp=p.emp,IT=q.items||{next:1,list:[]},cfg=q
     x.mode==="pct"?" \u00b7 "+c("\u0646\u0633\u0628\u0629","percent"):"",work?null:" \u00b7 "+c("\u0627\u0644\u0641\u0631\u0639 \u0645\u0634 \u0634\u063a\u0627\u0644 \u0627\u0644\u0634\u0647\u0631 \u062f\u0647","branch has no working day this month")]}),
    (0,X.jsx)("div",{className:"att-chips",children:brs.map(function(cn){
      var sel=chosen.indexOf(cn)>=0;
-     return (0,X.jsx)(rt,{on:sel,onClick:function(){if(!can)return;if(FIBTOG(x.id,emp.id,cn,ym,cfg,links))bumpf()},children:dt(cfg,cn)},"b"+cn)})}),
+     return (0,X.jsx)(rt,{on:sel,onClick:function(){if(!can)return;var _w=FIROWLOCK(x,ym);if(_w){window.__mpLockToast(_w);return}if(FIBTOG(x.id,emp.id,cn,ym,cfg,links))bumpf()},children:dt(cfg,cn)},"b"+cn)})}),
    (function(){try{var F=HTrd("f."+ym)||{list:[]},dup=[];
     (F.list||[]).forEach(function(r){if(r&&r.emp===emp.id&&G(r.amt)>0&&String(r.name||r.sub||"").trim()===String(x.sub||"").trim())dup.push(r)});
     if(!dup.length)return null;var dk=String(emp.id)+"|"+ym+"|"+String(x.sub||""),cur=FIDUPGET(dk);
@@ -241,8 +242,8 @@ function FIEMP(p){var q=Nt(),c=q.tr,emp=p.emp,IT=q.items||{next:1,list:[]},cfg=q
     ]},"dup")}catch(e){return null}})(),
    can?(0,X.jsxs)("div",{className:"att-actions",children:[
      (0,X.jsx)("input",{type:"number",min:"0",step:"any",className:"att-in",style:{width:"120px",padding:"8px 10px",borderRadius:"10px",border:"1px solid #cfe3e9"},defaultValue:String(val),
-      onBlur:function(ev){var nv=+String(ev.target.value||"0").replace(/[^0-9.]/g,"");if(!isFinite(nv)||nv<0)nv=0;if(nv!==val){FISET(x.id,emp.id,ym,nv);bumpf()}}}),
-     (0,X.jsx)(L,{onClick:function(){FISET(x.id,emp.id,ym,on?0:base);bumpf()},children:on?c("\u062a\u0635\u0641\u064a\u0631 \u0627\u0644\u0634\u0647\u0631 \u062f\u0647","Zero this month"):c("\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0634\u0647\u0631 \u062f\u0647","Restore this month")})
+      onBlur:function(ev){var nv=+String(ev.target.value||"0").replace(/[^0-9.]/g,"");if(!isFinite(nv)||nv<0)nv=0;if(nv!==val){var _w=FIROWLOCK(x,ym);if(_w){window.__mpLockToast(_w);bumpf();return}FISET(x.id,emp.id,ym,nv);bumpf()}}}),
+     (0,X.jsx)(L,{onClick:function(){var _w=FIROWLOCK(x,ym);if(_w){window.__mpLockToast(_w);return}FISET(x.id,emp.id,ym,on?0:base);bumpf()},children:on?c("\u062a\u0635\u0641\u064a\u0631 \u0627\u0644\u0634\u0647\u0631 \u062f\u0647","Zero this month"):c("\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0634\u0647\u0631 \u062f\u0647","Restore this month")})
    ]}):(0,X.jsx)("div",{className:"att-sub",children:closed?c("\u0627\u0644\u0634\u0647\u0631 \u0645\u062d\u0641\u0648\u0638 \u0648\u0645\u0642\u0641\u0648\u0644: \u0635\u0627\u062d\u0628 \u0627\u0644\u0645\u0646\u0634\u0623\u0629 \u0628\u0633 \u064a\u0639\u062f\u0651\u0644.","Saved month: only the facility owner can change it."):""})
   ]},String(x.id)+'.'+String(emp.id));
  };
@@ -432,6 +433,14 @@ function PFCOVER06(fac,ym){var o=PFRD(PFCFGKEY06,{}),r=PFLATEST06(o.policies,ym,
 function PFBASIS06(){try{var o=PFRD('attapp:perfcfg.v1',{});return (o&&o.bonusBasis==='day')?'day':'month'}catch(e){return 'month'}}
 function PFMINPCT06(){try{var o=PFRD('attapp:perfcfg.v1',{});var v=o?o.minPct:null;if(v==null||v===''||isNaN(+v))return 75;return Math.max(0,Math.min(100,+v))}catch(e){return 75}}
 function PFEMPREC06(emp){try{var el=PFRD('attapp:emp.v2',{list:[]}).list||[];for(var i=0;i<el.length;i++){if(el[i]&&el[i].id===emp)return el[i]}}catch(e){}return null}
+function PFEMPMDAYS06(emp,no,mdays){
+ var rec=PFEMPREC06(emp),s0=rec&&rec.start?String(rec.start).slice(0,10):'',e0=rec&&rec.end?String(rec.end).slice(0,10):'';
+ var ls=(rec&&rec.links)||[];
+ for(var i=0;i<ls.length;i++){var l=ls[i];if(l&&+l.c===+no){if(l.start&&String(l.start).slice(0,10)>s0)s0=String(l.start).slice(0,10);if(l.end&&(!e0||String(l.end).slice(0,10)<e0))e0=String(l.end).slice(0,10);break}}
+ var out=[];
+ for(var j=0;j<mdays.length;j++){var d=mdays[j];if(s0&&d<s0)continue;if(e0&&d>e0)continue;out.push(d)}
+ return out;
+}
 function PFPRIMC06(x,rec,ym){var b=0,L=(rec&&rec.links)||[];for(var i=0;i<L.length;i++){var l=L[i];if(!l)continue;if(l.start&&String(ym)<String(l.start).slice(0,7))continue;if(l.end&&String(ym)>String(l.end).slice(0,7))continue;try{if(SCT(x,l.c)&&(!b||l.c<b))b=l.c}catch(e){}}return b}
 function PFPERFITEMS06(emp,ym,no){
  var out={amt:0,n:0};
@@ -683,7 +692,7 @@ function PFDEN06(cfg,ym,no){
 function PFLIVE06(emp,ym,no,cfg,disp){
  var D06=(disp!==false);
  var f=PFFAC06(cfg.clinics[no-1]);if(!f)return null;
- var days=PFROWS06(PFDAYKEY06,ym,f,emp),m=PFREC06(PFMONTHKEY06,ym,f,emp),crit=PFMONTHCRIT06(ym),den=PFDEN06(cfg,ym,no),dc={},coverage=PFRD(PFCFGKEY06,{}),min=+coverage.minCoverage||80,nd=0,nm=0,md=0,sd=0,sm=0,wd=0,wm=0,dp=0,mp=0,hasD=false,hasM=false,parts=[],wdR=0;
+ var days=PFROWS06(PFDAYKEY06,ym,f,emp),m=PFREC06(PFMONTHKEY06,ym,f,emp),crit=PFMONTHCRIT06(ym),den=PFDEN06(cfg,ym,no),dc={},coverage=PFRD(PFCFGKEY06,{}),min=+coverage.minCoverage||80,nd=0,nm=0,md=0,sd=0,sdM=0,sm=0,wd=0,wm=0,dp=0,mp=0,hasD=false,hasM=false,parts=[],wdR=0;
  var oldDays=PFDAYS().days||{},oldBy={};
  var T06=PFTODAY();
  PFROWS().list.forEach(function(r){if(r&&r.emp===emp&&String(r.date).slice(0,7)===ym&&String(r.date)<=T06&&(r.fac?r.fac===f:D06))oldBy[r.date]=r});
@@ -698,11 +707,16 @@ function PFLIVE06(emp,ym,no,cfg,disp){
    Object.keys(map).forEach(function(d){if(!PFON(c,d))return;var v=map[d][c.id];if(v===true||v===false){seen++;if(v)hits++;dc[d]=1}});
    Object.keys(oldBy).forEach(function(d){if(map[d]||!PFON(c,d))return;var row=oldBy[d],marker=oldDays[d];if((!row.miss||!row.miss.length)&&!(marker&&(marker.fac?marker.fac===f:D06)&&Array.isArray(marker.emp)&&marker.emp.indexOf(emp)>=0))return;var vv=PFSAVEDBOOL07(row,c.id,true);if(vv!==true&&vv!==false)return;seen++;if(vv===true)hits++;dc[d]=1});
   }
-  var r=seen?hits/seen:null,pay=r!==null&&c.pay!=null?r*(+c.pay||0):null;
+  var r=seen?hits/seen:null,mdays=PFEMPMDAYS06(emp,no,den.set||[]),mden=0;
+  if(!isM){for(var mi=0;mi<mdays.length;mi++){if(mdays[mi]<=T06&&PFON(c,mdays[mi]))mden++}}
+  /* the month figure is measured against the month's working days: an unscored day counts as zero,
+     so a partly scored month cannot reach the minimum on the strength of a few days. */
+  var rM=isM?r:(seen>0&&mden>0?hits/mden:null);
+  var pay=rM!==null&&c.pay!=null?rM*(+c.pay||0):null;
   if(r!==null)wdR+=w;
-  if(isM){wm+=w;if(r!==null)sm+=r*w;if(pay!=null){hasM=true;mp+=pay}}
-  else{wd+=w;if(r!==null)sd+=r*w;if(pay!=null){hasD=true;dp+=pay}}
-  parts.push({id:c.id,name:c.name,mode:isM?'monthly':'daily',weight:w,seen:seen,hits:hits,rate:r,pay:pay});
+  if(isM){wm+=w;if(rM!==null)sm+=rM*w;if(pay!=null){hasM=true;mp+=pay}}
+  else{wd+=w;if(rM!==null)sdM+=rM*w;if(r!==null)sd+=r*w;if(pay!=null){hasD=true;dp+=pay}}
+  parts.push({id:c.id,name:c.name,mode:isM?'monthly':'daily',weight:w,seen:seen,hits:hits,days:mden,rate:rM,rateSeen:r,pay:pay});
  });
  var covered=0,ds=den.set||[];
  if(ds.length){Object.keys(dc).forEach(function(d){if(ds.indexOf(d)>=0)covered++})}else{covered=Object.keys(dc).length}
@@ -712,14 +726,15 @@ function PFLIVE06(emp,ym,no,cfg,disp){
  var zero=PFRD(PFCURKEY06,{}).by||{},ov=zero[PFENTRY06(ym,f,emp)]||{};
  var em=(PFRD('attapp:emp.v2',{list:[]}).list||[]).find(function(x){return x&&x.id===emp}),on=typeof ov.on==='boolean'?ov.on:!PFOFFM(em,ym),isZero=typeof ov.zero==='boolean'?ov.zero:!!(em&&em.perfZero&&em.perfZero[ym]);
  var basis=PFBASIS06(),dayPct=(wdR>0)?V(sd/wdR*100):null;
- var pctV=(basis==='day')?dayPct:(ready&&weight?V((sd+sm)/weight*100):null),pfit=PFPERFITEMS06(emp,ym,no),minPct=PFMINPCT06(),pbase=pfit.amt,bsrc='',bpay=null;
+ var anySeen=parts.some(function(p){return p.seen>0}),pctM=(anySeen&&weight)?V((sdM+sm)/weight*100):null;
+ var pctV=(basis==='day')?dayPct:pctM,pfit=PFPERFITEMS06(emp,ym,no),minPct=PFMINPCT06(),pbase=pfit.amt,bsrc='',bpay=null;
  if(!on)bsrc='off';
  else if(isZero){bpay=0;bsrc='zero'}
  else if(pctV==null)bsrc='pct-missing';
  else if(!(pbase>0))bsrc='no-item';
  else if(!(pctV>=minPct))bsrc='pct-low';
  else {bpay=V(pbase*pctV/100);bsrc='pct'}
- return {fac:f,emp:emp,ym:ym,pct:ready&&weight?V((sd+sm)/weight*100):null,dailyPct:dailyReady&&wd?V(sd/wd*100):null,monthlyPct:monthlyReady&&wm?V(sm/wm*100):null,ready:ready,nd:nd,nm:nm,md:md,covered:covered,den:den,coverage:cp,min:min,policy:policy,low:low,parts:parts,on:on,zero:isZero,pay:bpay,paySrc:bsrc,payBase:pbase,payPct:pctV,minPct:minPct,payBasis:basis,payDayPct:dayPct,payLow:low,payItems:pfit.n,legacyPay:on?(isZero?0:total):null,dayPay:dailyPay==null?null:V(dailyPay),monthPay:monthPay==null?null:V(monthPay)};
+ return {fac:f,emp:emp,ym:ym,pct:pctM,dailyPct:anySeen&&wd?V(sdM/wd*100):null,monthlyPct:monthlyReady&&wm?V(sm/wm*100):null,seenAny:anySeen,ready:ready,nd:nd,nm:nm,md:md,covered:covered,den:den,coverage:cp,min:min,policy:policy,low:low,parts:parts,on:on,zero:isZero,pay:bpay,paySrc:bsrc,payBase:pbase,payPct:pctV,minPct:minPct,payBasis:basis,payDayPct:dayPct,payLow:low,payItems:pfit.n,legacyPay:on?(isZero?0:total):null,dayPay:dailyPay==null?null:V(dailyPay),monthPay:monthPay==null?null:V(monthPay)};
 }
 function PFRESULT06(emp,ym,no,cfg){
  var cl=(PFRD('attapp:cl.v2',{m:{}}).m||{})[ym],cut=cl&&cl.cc&&cl.cc[no]&&cl.cc[no].performance,closed=CLP(cl,no);
@@ -2477,6 +2492,7 @@ function FINC(pr){
   var val=calc();
   var say=function(msg){try{APRtoast(msg)}catch(e){try{alert(msg)}catch(x){}}};
   var save=function(){try{var v=calc();if(!(v>0)||!String(o||"").trim()){say(c("اكتب اسم البند ومبلغ أكبر من صفر.","Enter an item name and an amount above zero."));return}
+    if(!(function(){try{var _b=(sc==='all')?((t.clinics||[]).map(function(_,i2){return i2+1})):(scl||[]);for(var _i=0;_i<_b.length;_i++){var _g=window.__mpBranchLock(u,_b[_i]);if(!_g.ok){say(_g.why);return false}}return true}catch(e){return true}})())return;
     if(f&&!closedWrite(u,String(o||"").trim(),"item",edOn?JSON.stringify({kind:ed.kind,sub:ed.sub,amt:ed.amt,mode:ed.mode,from:ed.from||"",on:ed.on!==!1,scope:ed.scope||"all"}):null,JSON.stringify({kind:k,sub:String(o||"").trim(),amt:String(v),mode:md,from:String(fr||"").trim(),on:edOn?(ed.on!==!1):!0,scope:sc}),"")){say(y?"الشهر مغلق: صاحب المنشأة بس اللي يعدّل بند في شهر مقفول.":"Month closed: only the facility owner may edit an item in a closed month.");return}
     var ob={kind:k,sub:String(o).trim(),mode:md,amt:String(v),pctBase:md==="pct"?pb:"",scope:sc,sc:sc==="all"?[]:scl,c:sc==="all"?0:(scl[0]||0),why:String(D||"").trim(),on:edOn?(ed.on!==!1):!0,created:edOn&&ed.created?ed.created:Date.now(),emps:pkOn?pk.slice():[]};
     ob.from=String(fr||"").trim()||(edOn?(ed.from||""):(ym||""));if(edOn){SIT({next:IT.next,list:IT.list.map(function(z){return z.id===ed.id?{...z,...ob}:z})});s(c("تعديل بند مالي","Financial item edited")+": "+ob.sub,ob.why);edS(null)}
@@ -2585,6 +2601,50 @@ function closedWrite(ym,item,field,from,to,why,extra){/* صاحب المنشأة
   window.__mpAudit&&window.__mpAudit(_e)}catch(e){}
   return true}
  return false}
+/* x39: one branch-level lock that every edit path consults.
+   A branch whose month is closed: the owner edits, everyone else only views, prints and exports. */
+window.__mpBranchLocked=function(ym,no){
+ try{
+  var m=(JSON.parse(localStorage.getItem('attapp:cl.v2')||'{}').m)||{},c=m[String(ym).slice(0,7)];
+  if(!c)return false;
+  if(c.cc)return !!c.cc[String(+no)];
+  return c.st==='closed';
+ }catch(e){return false}
+};
+window.__mpBranchName=function(no){
+ try{var cl=(JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}').clinics||[])[+no-1];return (cl&&cl.name)||('#'+no)}catch(e){return '#'+no}
+};
+window.__mpBranchLock=function(ym,no){
+ var locked=window.__mpBranchLocked(ym,no);
+ if(!locked)return {ok:true};
+ if(isOwner())return {ok:true,owner:true};
+ return {ok:false,why:'شهر '+window.__mpBranchName(no)+' مقفول. صاحب المنشأة بس اللي يعدّل فيه — تقدر تشوف وتطبع وتصدّر.'};
+};
+window.__mpLockToast=function(msg){
+ try{if(typeof pfToast==='function')return pfToast(msg,true)}catch(e){}
+ try{if(typeof APRtoast==='function')return APRtoast(msg)}catch(e){}
+ try{alert(msg)}catch(e){}
+};
+/* attendance is written only through attapp:a.<ym>.<branch>, so this one wrap covers every
+   attendance edit path (grid, quick cards, import) without touching them one by one. */
+(function(){
+ try{
+  if(Storage.prototype.setItem.__x39)return;
+  var raw=Storage.prototype.setItem;
+  var wrap=function(k,v){
+   try{
+    var m=/^attapp:a\.(\d{4}-\d{2})\.(\d+)$/.exec(String(k));
+    if(m){
+     var g=window.__mpBranchLock(m[1],+m[2]);
+     if(!g.ok){window.__mpLockToast(g.why);return}
+    }
+   }catch(e){}
+   return raw.call(this,k,v);
+  };
+  wrap.__x39=1;
+  Storage.prototype.setItem=wrap;
+ }catch(e){}
+})();
 function CLP(m,c){return !!m&&(m.cc?!!m.cc[c]:m.st==="closed")}
 function CLEXP(m,ids){var cc={};if(!m)return cc;if(m.cc){Object.keys(m.cc).forEach(function(k){cc[k]=m.cc[k]});return cc}if(m.st==="closed"){ids.forEach(function(c){cc[c]={at:m.at,lines:(m.lines||[]).filter(function(r){return r.c===c})}})}return cc}
 function CLBUILD(cc,ids,rv){var ks=Object.keys(cc);if(!ks.length)return void 0;var all=ids.every(function(c){return!!cc[c]});var at=ks.map(function(k){return cc[k].at}).sort().slice(-1)[0];var o={st:all?"closed":"partial",at:at,rv:rv||0,cc:cc};if(all){o.lines=[];ids.forEach(function(c){o.lines=o.lines.concat(cc[c].lines)})}return o}
@@ -8179,7 +8239,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x35';
+ var BUILD='v9-0-91-x41';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -9907,6 +9967,62 @@ setInterval(tick,30000);
   function nows(){var d=new Date();return ds(d)+' '+p2(d.getHours())+':'+p2(d.getMinutes())}
   function who(){try{return (window.__attUser&&window.__attUser())||''}catch(e){return ''}}
   function canEdit(){try{return !!(window.__attCan&&window.__attCan('empEdit'))}catch(e){return false}}
+  function isOwner(){try{return String(window.__mpRole||'')==='owner'}catch(e){return false}}
+  function facKeyOf(no){
+    try{
+      var c=((rd('attapp:cfg.v2',{})||{}).clinics||[])[+no-1];
+      return c?String(c.key||('c'+c.id)):'';
+    }catch(e){return ''}
+  }
+  function branchClosed(day,no){
+    try{return !!window.__mpBranchLocked(day,no)}catch(e){return false}
+  }
+  function branchName(no){
+    try{var c=((rd('attapp:cfg.v2',{})||{}).clinics||[])[+no-1];return c?(c.name||('#'+no)):('#'+no)}catch(e){return '#'+no}
+  }
+  function branchList(){
+    try{
+      return ((rd('attapp:cfg.v2',{})||{}).clinics||[]).map(function(c,i){
+        return {no:i+1,name:(c&&c.name)||('#'+(i+1)),active:!(c&&c.active===false)};
+      }).filter(function(b){return b.active});
+    }catch(e){return []}
+  }
+  function linkedTo(emp,no,day){
+    if(!no)return true;
+    var d=String(day).slice(0,10),ls=(emp&&emp.links)||[];
+    for(var i=0;i<ls.length;i++){
+      var l=ls[i];
+      if(!l||+l.c!==+no)continue;
+      if(l.start&&String(l.start).slice(0,10)>d)continue;
+      if(l.end&&String(l.end).slice(0,10)<d)continue;
+      return true;
+    }
+    return false;
+  }
+  function scopeStart(day){
+    try{var s0=(typeof window.__attClin!=='undefined')?window.__attClin:null;
+      if(s0!=null&&s0!=='all'&&+s0>0)return +s0;
+    }catch(e){}
+    var L2=branchList();
+    for(var i=0;i<L2.length;i++){if(!branchClosed(day,L2[i].no))return L2[i].no}
+    return L2.length?L2[0].no:0;
+  }
+  function empClosed(emp,day){
+    var d=String(day).slice(0,10);
+    var ls=((emp&&emp.links)||[]).filter(function(l){
+      if(!l||!l.c)return false;
+      if(l.start&&String(l.start).slice(0,10)>d)return false;
+      if(l.end&&String(l.end).slice(0,10)<d)return false;
+      return true;
+    });
+    if(!ls.length)return false;
+    return ls.every(function(l){return branchClosed(day,+l.c)});
+  }
+  function savedEmp(id,day,row){
+    if(row)return true;
+    var d=daysOf().days[day];
+    return !!(d&&d.emp&&d.emp.indexOf(id)>=0);
+  }
   function isEn(){try{return JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}').lang==='en'}catch(e){return false}}
   function L(a,b){return isEn()?b:a}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -9931,7 +10047,7 @@ setInterval(tick,30000);
     return true;
   }
 
-  var panel=null, host=null, btns=null, curDay=ds(new Date()), state={}, busy=0;
+  var panel=null, host=null, btns=null, curDay=ds(new Date()), state={}, edit={}, curBranch=null, busy=0;
 
   function css(){
     if(document.getElementById('mp-pfd-css'))return;
@@ -9965,16 +10081,31 @@ setInterval(tick,30000);
     css();
     if(!panel)return;
     panel.textContent='';
-    var day=curDay, cs=crits(day), es=emps();
+    var day=curDay, cs=crits(day), esAll=emps();
+    var today=ds(new Date()), own=isOwner();
+    var bno=curBranch||scopeStart(day);
+    var blocked=(!own&&branchClosed(day,bno));
+    var es=esAll.filter(function(e){return linkedTo(e,bno,day)});
     var top=el('div','mp-pfd-top');
     var dayWrap=el('label','mp-pfd-day');
     dayWrap.appendChild(el('span',null,L('اليوم','Day')));
-    var inp=el('input');inp.type='date';inp.value=day;
-    inp.onchange=function(){curDay=inp.value||ds(new Date());state={};draw()};
+    var inp=el('input');inp.type='date';inp.value=day;inp.max=today;
+    inp.onchange=function(){var v=inp.value||today;if(v>today)v=today;curDay=v;state={};edit={};draw()};
     dayWrap.appendChild(inp);
     top.appendChild(dayWrap);
-    top.appendChild(el('div','mp-pfd-note',L(cs.length+' معيار · '+es.length+' موظف',cs.length+' criteria · '+es.length+' staff')));
+    top.appendChild(el('div','mp-pfd-note',L(cs.length+' معيار · '+es.length+' موظف · '+branchName(bno),cs.length+' criteria · '+es.length+' staff · '+branchName(bno))));
     panel.appendChild(top);
+    var bchips=el('div','mp-pfd-br');
+    bchips.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px';
+    branchList().forEach(function(b){
+      var bb=el('button','mp-pfd-all'+(b.no===bno?' on':''),b.name);bb.type='button';
+      if(b.no===bno)bb.style.cssText='background:#2892af;color:#fff';
+      bb.onclick=function(){curBranch=b.no;state={};edit={};draw()};
+      bchips.appendChild(bb);
+    });
+    panel.appendChild(bchips);
+    if(blocked)panel.appendChild(el('div','mp-pfd-msg',L('شهر '+branchName(bno)+' مقفول. صاحب المنشأة بس اللي يعدّل فيه.','This month is closed for '+branchName(bno)+'. Only the facility owner can edit it.')));
+    if(day>today)panel.appendChild(el('div','mp-pfd-msg',L('ما ينفعش تسجّل تقييم ليوم في المستقبل.','You cannot score a future day.')));
 
     if(!cs.length){panel.appendChild(el('div','mp-pfd-empty',L('مفيش معايير نشطة في اليوم ده. أضفها من «معايير الأداء».','No active criteria on this day. Add them in “Performance criteria”.')));return}
     if(!es.length){panel.appendChild(el('div','mp-pfd-empty',L('مفيش موظفين.','No staff.')));return}
@@ -9983,17 +10114,35 @@ setInterval(tick,30000);
     es.forEach(function(emp){
       var row=rowFor(rows,emp.id,day);
       if(!state[emp.id])state[emp.id]=missOf(row);
+      var has=savedEmp(emp.id,day,row), locked=has&&!edit[emp.id];
+      var changed=has&&JSON.stringify(state[emp.id])!==JSON.stringify(missOf(row));
       var card=el('div','mp-pfd-emp');
       var hd=el('div','mp-pfd-hd');
       hd.appendChild(el('div','mp-pfd-nm',emp.name||String(emp.id)));
       var all=el('button','mp-pfd-all',L('تعليم الكل','Tick all'));all.type='button';
+      all.disabled=blocked||locked;
       all.onclick=function(){state[emp.id]={};draw()};
       hd.appendChild(all);
+      if(!blocked){
+        var eb;
+        if(!has){
+          eb=el('button','mp-pfd-all',L('حفظ','Save'));eb.type='button';
+          eb.onclick=function(){saveEmp(emp)};
+        }else if(locked){
+          eb=el('button','mp-pfd-all',L('تعديل','Edit'));eb.type='button';
+          eb.onclick=function(){edit[emp.id]=true;draw()};
+        }else{
+          eb=el('button','mp-pfd-all',L('حفظ','Save'));eb.type='button';eb.disabled=!changed;
+          eb.onclick=function(){saveEmp(emp)};
+        }
+        hd.appendChild(eb);
+      }
       card.appendChild(hd);
       var wrap=el('div','mp-pfd-chips');
       cs.forEach(function(c){
         var on=!state[emp.id][c.id];
         var b=el('button','mp-pfd-chip'+(on?' on':''));b.type='button';
+        b.disabled=blocked||locked;
         b.appendChild(el('i'));
         b.appendChild(el('span',null,c.name||String(c.id)));
         b.onclick=function(){
@@ -10008,28 +10157,62 @@ setInterval(tick,30000);
 
     var msg=el('div','mp-pfd-msg',saved?L('اليوم ده متسجّل — الحفظ هيحدّثه.','This day is already recorded — saving updates it.'):L('اليوم ده لسه ما اتسجلش.','This day is not recorded yet.'));
     panel.appendChild(msg);
-    var sv=el('button','mp-pfd-save',L('حفظ الفريق كله','Save the whole team'));sv.type='button';
-    if(false){}
-    sv.onclick=function(){save(sv,msg)};
-    panel.appendChild(sv);
+    if(!blocked&&day<=today){
+      var sv=el('button','mp-pfd-save',L('حفظ الفريق كله','Save the whole team'));sv.type='button';
+      sv.onclick=function(){save(sv,msg)};
+      panel.appendChild(sv);
+    }
   }
 
-  function save(btn,msg){
-    btn.disabled=true;
-    var day=curDay, cs=crits(day), es=emps(), o=rowsOf(), list=o.list, at=nows(), by=who();
-    es.forEach(function(emp){
-      var miss=[];
-      cs.forEach(function(c){if(state[emp.id]&&state[emp.id][c.id])miss.push({id:c.id})});
-      var row=rowFor(list,emp.id,day);
-      if(row){row.miss=miss;row.at=at;row.by=by}
-      else{list.push({id:'pe_'+emp.id+'_'+day,emp:emp.id,date:day,miss:miss,at:at,by:by})}
-    });
-    wr(ROWS,{list:list});
-    var d=daysOf();
-    d.days[day]={emp:es.map(function(e){return e.id})};
+  function canWrite(day,no){
+    if(String(day)>ds(new Date()))return {ok:false,msg:L('ما ينفعش تسجّل تقييم ليوم في المستقبل.','You cannot score a future day.')};
+    if(no){var g=window.__mpBranchLock(day,no);if(!g.ok)return {ok:false,msg:g.why}}
+    return {ok:true};
+  }
+  function flashMsg(txt){
+    try{var m=panel&&panel.querySelector('.mp-pfd-msg');if(m)m.textContent=txt}catch(e){}
+  }
+  function writeRow(list,emp,day,cs,at,by){
+    var miss=[];
+    cs.forEach(function(c){if(state[emp.id]&&state[emp.id][c.id])miss.push({id:c.id})});
+    var row=rowFor(list,emp.id,day);
+    if(row){row.miss=miss;row.at=at;row.by=by}
+    else{list.push({id:'pe_'+emp.id+'_'+day,emp:emp.id,date:day,miss:miss,at:at,by:by})}
+  }
+  function markSaved(day,ids,at,by){
+    var d=daysOf(),ent=d.days[day]||{},cur=(ent.emp||[]).slice();
+    ids.forEach(function(id){if(cur.indexOf(id)<0)cur.push(id)});
+    var sb=Object.assign({},(ent.savedBy||{}));
+    ids.forEach(function(id){sb[id]={at:at,by:by}});
+    d.days[day]=Object.assign({},ent,{emp:cur,savedBy:sb});
     wr(DAYS,d);
+  }
+  function save(btn,msg){
+    var g=canWrite(curDay,curBranch||scopeStart(curDay));
+    if(!g.ok){if(msg)msg.textContent=g.msg;if(btn)btn.disabled=false;return}
+    btn.disabled=true;
+    var day=curDay, cs=crits(day), bno2=curBranch||scopeStart(day);
+    var es=emps().filter(function(e){return linkedTo(e,bno2,day)});
+    var o=rowsOf(), list=o.list, at=nows(), by=who();
+    es.forEach(function(emp){writeRow(list,emp,day,cs,at,by)});
+    wr(ROWS,{list:list});
+    markSaved(day,es.map(function(e){return e.id}),at,by);
+    edit={};
     btn.disabled=false;
-    if(msg){msg.textContent=L('اتحفظ · '+es.length+' موظف · '+cs.length+' معيار','Saved · '+es.length+' staff · '+cs.length+' criteria')}
+    draw();
+    flashMsg(L('اتحفظ · '+es.length+' موظف · '+cs.length+' معيار','Saved · '+es.length+' staff · '+cs.length+' criteria'));
+    try{window.dispatchEvent(new Event('mp:perfd'))}catch(e){}
+  }
+  function saveEmp(emp){
+    var g=canWrite(curDay,curBranch||scopeStart(curDay));
+    if(!g.ok){flashMsg(g.msg);return}
+    var day=curDay, cs=crits(day), o=rowsOf(), list=o.list, at=nows(), by=who();
+    writeRow(list,emp,day,cs,at,by);
+    wr(ROWS,{list:list});
+    markSaved(day,[emp.id],at,by);
+    delete edit[emp.id];
+    draw();
+    flashMsg(L('اتحفظ لـ '+(emp.name||''),'Saved for '+(emp.name||'')));
     try{window.dispatchEvent(new Event('mp:perfd'))}catch(e){}
   }
 
@@ -10174,6 +10357,7 @@ function FIBRANCH(x,emp,ym,cfg,links){
  return[]
 }
 function FIBCHOSEN(x,emp,ym,cfg,links){var br=FIBMATCH(x,links,ym),o=FIBRD(),v=o.by[FIVKEY(x.id,emp)];if(Array.isArray(v)&&v.length)return v.map(Number).filter(function(c){return br.indexOf(c)>=0});var d=FIBRANCH(x,emp,ym,cfg,links);return d.length?d:(br.length?[br[0]]:[])}
+function FIROWLOCK(x,ym){try{var b=SC(x);if(!b.length)b=((PFRD('attapp:cfg.v2',{}).clinics)||[]).map(function(_,i){return i+1});for(var i=0;i<b.length;i++){var g=window.__mpBranchLock(ym,b[i]);if(!g.ok)return g.why}return ''}catch(e){return ''}}
 function FIBTOG(x,emp,cn,ym,cfg,links){try{var cur=FIBCHOSEN(x,emp,ym,cfg,links),i=cur.indexOf(+cn);if(i>=0){if(cur.length<2)return false;cur.splice(i,1)}else{cur.push(+cn)}var o=FIBRD();o.by[FIVKEY(x.id,emp)]=cur.slice();FIBWR(o);return true}catch(e){return false}}
 function FIDUPCH(){var o=PFRD(FIDK,{v:1,by:{}});if(!o||typeof o!=='object')o={v:1,by:{}};if(!o.by||typeof o.by!=='object')o.by={};return o}
 function FIDUPSET(k,v){try{var o=FIDUPCH();o.by[k]=v;PFWR(FIDK,o);return true}catch(e){return false}}
@@ -10312,7 +10496,7 @@ function FIEMP(p){var q=Nt(),c=q.tr,emp=p.emp,IT=q.items||{next:1,list:[]},cfg=q
     x.mode==="pct"?" \u00b7 "+c("\u0646\u0633\u0628\u0629","percent"):"",work?null:" \u00b7 "+c("\u0627\u0644\u0641\u0631\u0639 \u0645\u0634 \u0634\u063a\u0627\u0644 \u0627\u0644\u0634\u0647\u0631 \u062f\u0647","branch has no working day this month")]}),
    (0,X.jsx)("div",{className:"att-chips",children:brs.map(function(cn){
      var sel=chosen.indexOf(cn)>=0;
-     return (0,X.jsx)(rt,{on:sel,onClick:function(){if(!can)return;if(FIBTOG(x.id,emp.id,cn,ym,cfg,links))bumpf()},children:dt(cfg,cn)},"b"+cn)})}),
+     return (0,X.jsx)(rt,{on:sel,onClick:function(){if(!can)return;var _w=FIROWLOCK(x,ym);if(_w){window.__mpLockToast(_w);return}if(FIBTOG(x.id,emp.id,cn,ym,cfg,links))bumpf()},children:dt(cfg,cn)},"b"+cn)})}),
    (function(){try{var F=HTrd("f."+ym)||{list:[]},dup=[];
     (F.list||[]).forEach(function(r){if(r&&r.emp===emp.id&&G(r.amt)>0&&String(r.name||r.sub||"").trim()===String(x.sub||"").trim())dup.push(r)});
     if(!dup.length)return null;var dk=String(emp.id)+"|"+ym+"|"+String(x.sub||""),cur=FIDUPGET(dk);
@@ -10323,8 +10507,8 @@ function FIEMP(p){var q=Nt(),c=q.tr,emp=p.emp,IT=q.items||{next:1,list:[]},cfg=q
     ]},"dup")}catch(e){return null}})(),
    can?(0,X.jsxs)("div",{className:"att-actions",children:[
      (0,X.jsx)("input",{type:"number",min:"0",step:"any",className:"att-in",style:{width:"120px",padding:"8px 10px",borderRadius:"10px",border:"1px solid #cfe3e9"},defaultValue:String(val),
-      onBlur:function(ev){var nv=+String(ev.target.value||"0").replace(/[^0-9.]/g,"");if(!isFinite(nv)||nv<0)nv=0;if(nv!==val){FISET(x.id,emp.id,ym,nv);bumpf()}}}),
-     (0,X.jsx)(L,{onClick:function(){FISET(x.id,emp.id,ym,on?0:base);bumpf()},children:on?c("\u062a\u0635\u0641\u064a\u0631 \u0627\u0644\u0634\u0647\u0631 \u062f\u0647","Zero this month"):c("\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0634\u0647\u0631 \u062f\u0647","Restore this month")})
+      onBlur:function(ev){var nv=+String(ev.target.value||"0").replace(/[^0-9.]/g,"");if(!isFinite(nv)||nv<0)nv=0;if(nv!==val){var _w=FIROWLOCK(x,ym);if(_w){window.__mpLockToast(_w);bumpf();return}FISET(x.id,emp.id,ym,nv);bumpf()}}}),
+     (0,X.jsx)(L,{onClick:function(){var _w=FIROWLOCK(x,ym);if(_w){window.__mpLockToast(_w);return}FISET(x.id,emp.id,ym,on?0:base);bumpf()},children:on?c("\u062a\u0635\u0641\u064a\u0631 \u0627\u0644\u0634\u0647\u0631 \u062f\u0647","Zero this month"):c("\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0634\u0647\u0631 \u062f\u0647","Restore this month")})
    ]}):(0,X.jsx)("div",{className:"att-sub",children:closed?c("\u0627\u0644\u0634\u0647\u0631 \u0645\u062d\u0641\u0648\u0638 \u0648\u0645\u0642\u0641\u0648\u0644: \u0635\u0627\u062d\u0628 \u0627\u0644\u0645\u0646\u0634\u0623\u0629 \u0628\u0633 \u064a\u0639\u062f\u0651\u0644.","Saved month: only the facility owner can change it."):""})
   ]},String(x.id)+'.'+String(emp.id));
  };
@@ -10514,6 +10698,14 @@ function PFCOVER06(fac,ym){var o=PFRD(PFCFGKEY06,{}),r=PFLATEST06(o.policies,ym,
 function PFBASIS06(){try{var o=PFRD('attapp:perfcfg.v1',{});return (o&&o.bonusBasis==='day')?'day':'month'}catch(e){return 'month'}}
 function PFMINPCT06(){try{var o=PFRD('attapp:perfcfg.v1',{});var v=o?o.minPct:null;if(v==null||v===''||isNaN(+v))return 75;return Math.max(0,Math.min(100,+v))}catch(e){return 75}}
 function PFEMPREC06(emp){try{var el=PFRD('attapp:emp.v2',{list:[]}).list||[];for(var i=0;i<el.length;i++){if(el[i]&&el[i].id===emp)return el[i]}}catch(e){}return null}
+function PFEMPMDAYS06(emp,no,mdays){
+ var rec=PFEMPREC06(emp),s0=rec&&rec.start?String(rec.start).slice(0,10):'',e0=rec&&rec.end?String(rec.end).slice(0,10):'';
+ var ls=(rec&&rec.links)||[];
+ for(var i=0;i<ls.length;i++){var l=ls[i];if(l&&+l.c===+no){if(l.start&&String(l.start).slice(0,10)>s0)s0=String(l.start).slice(0,10);if(l.end&&(!e0||String(l.end).slice(0,10)<e0))e0=String(l.end).slice(0,10);break}}
+ var out=[];
+ for(var j=0;j<mdays.length;j++){var d=mdays[j];if(s0&&d<s0)continue;if(e0&&d>e0)continue;out.push(d)}
+ return out;
+}
 function PFPRIMC06(x,rec,ym){var b=0,L=(rec&&rec.links)||[];for(var i=0;i<L.length;i++){var l=L[i];if(!l)continue;if(l.start&&String(ym)<String(l.start).slice(0,7))continue;if(l.end&&String(ym)>String(l.end).slice(0,7))continue;try{if(SCT(x,l.c)&&(!b||l.c<b))b=l.c}catch(e){}}return b}
 function PFPERFITEMS06(emp,ym,no){
  var out={amt:0,n:0};
@@ -10765,7 +10957,7 @@ function PFDEN06(cfg,ym,no){
 function PFLIVE06(emp,ym,no,cfg,disp){
  var D06=(disp!==false);
  var f=PFFAC06(cfg.clinics[no-1]);if(!f)return null;
- var days=PFROWS06(PFDAYKEY06,ym,f,emp),m=PFREC06(PFMONTHKEY06,ym,f,emp),crit=PFMONTHCRIT06(ym),den=PFDEN06(cfg,ym,no),dc={},coverage=PFRD(PFCFGKEY06,{}),min=+coverage.minCoverage||80,nd=0,nm=0,md=0,sd=0,sm=0,wd=0,wm=0,dp=0,mp=0,hasD=false,hasM=false,parts=[],wdR=0;
+ var days=PFROWS06(PFDAYKEY06,ym,f,emp),m=PFREC06(PFMONTHKEY06,ym,f,emp),crit=PFMONTHCRIT06(ym),den=PFDEN06(cfg,ym,no),dc={},coverage=PFRD(PFCFGKEY06,{}),min=+coverage.minCoverage||80,nd=0,nm=0,md=0,sd=0,sdM=0,sm=0,wd=0,wm=0,dp=0,mp=0,hasD=false,hasM=false,parts=[],wdR=0;
  var oldDays=PFDAYS().days||{},oldBy={};
  var T06=PFTODAY();
  PFROWS().list.forEach(function(r){if(r&&r.emp===emp&&String(r.date).slice(0,7)===ym&&String(r.date)<=T06&&(r.fac?r.fac===f:D06))oldBy[r.date]=r});
@@ -10780,11 +10972,16 @@ function PFLIVE06(emp,ym,no,cfg,disp){
    Object.keys(map).forEach(function(d){if(!PFON(c,d))return;var v=map[d][c.id];if(v===true||v===false){seen++;if(v)hits++;dc[d]=1}});
    Object.keys(oldBy).forEach(function(d){if(map[d]||!PFON(c,d))return;var row=oldBy[d],marker=oldDays[d];if((!row.miss||!row.miss.length)&&!(marker&&(marker.fac?marker.fac===f:D06)&&Array.isArray(marker.emp)&&marker.emp.indexOf(emp)>=0))return;var vv=PFSAVEDBOOL07(row,c.id,true);if(vv!==true&&vv!==false)return;seen++;if(vv===true)hits++;dc[d]=1});
   }
-  var r=seen?hits/seen:null,pay=r!==null&&c.pay!=null?r*(+c.pay||0):null;
+  var r=seen?hits/seen:null,mdays=PFEMPMDAYS06(emp,no,den.set||[]),mden=0;
+  if(!isM){for(var mi=0;mi<mdays.length;mi++){if(mdays[mi]<=T06&&PFON(c,mdays[mi]))mden++}}
+  /* the month figure is measured against the month's working days: an unscored day counts as zero,
+     so a partly scored month cannot reach the minimum on the strength of a few days. */
+  var rM=isM?r:(seen>0&&mden>0?hits/mden:null);
+  var pay=rM!==null&&c.pay!=null?rM*(+c.pay||0):null;
   if(r!==null)wdR+=w;
-  if(isM){wm+=w;if(r!==null)sm+=r*w;if(pay!=null){hasM=true;mp+=pay}}
-  else{wd+=w;if(r!==null)sd+=r*w;if(pay!=null){hasD=true;dp+=pay}}
-  parts.push({id:c.id,name:c.name,mode:isM?'monthly':'daily',weight:w,seen:seen,hits:hits,rate:r,pay:pay});
+  if(isM){wm+=w;if(rM!==null)sm+=rM*w;if(pay!=null){hasM=true;mp+=pay}}
+  else{wd+=w;if(rM!==null)sdM+=rM*w;if(r!==null)sd+=r*w;if(pay!=null){hasD=true;dp+=pay}}
+  parts.push({id:c.id,name:c.name,mode:isM?'monthly':'daily',weight:w,seen:seen,hits:hits,days:mden,rate:rM,rateSeen:r,pay:pay});
  });
  var covered=0,ds=den.set||[];
  if(ds.length){Object.keys(dc).forEach(function(d){if(ds.indexOf(d)>=0)covered++})}else{covered=Object.keys(dc).length}
@@ -10794,14 +10991,15 @@ function PFLIVE06(emp,ym,no,cfg,disp){
  var zero=PFRD(PFCURKEY06,{}).by||{},ov=zero[PFENTRY06(ym,f,emp)]||{};
  var em=(PFRD('attapp:emp.v2',{list:[]}).list||[]).find(function(x){return x&&x.id===emp}),on=typeof ov.on==='boolean'?ov.on:!PFOFFM(em,ym),isZero=typeof ov.zero==='boolean'?ov.zero:!!(em&&em.perfZero&&em.perfZero[ym]);
  var basis=PFBASIS06(),dayPct=(wdR>0)?V(sd/wdR*100):null;
- var pctV=(basis==='day')?dayPct:(ready&&weight?V((sd+sm)/weight*100):null),pfit=PFPERFITEMS06(emp,ym,no),minPct=PFMINPCT06(),pbase=pfit.amt,bsrc='',bpay=null;
+ var anySeen=parts.some(function(p){return p.seen>0}),pctM=(anySeen&&weight)?V((sdM+sm)/weight*100):null;
+ var pctV=(basis==='day')?dayPct:pctM,pfit=PFPERFITEMS06(emp,ym,no),minPct=PFMINPCT06(),pbase=pfit.amt,bsrc='',bpay=null;
  if(!on)bsrc='off';
  else if(isZero){bpay=0;bsrc='zero'}
  else if(pctV==null)bsrc='pct-missing';
  else if(!(pbase>0))bsrc='no-item';
  else if(!(pctV>=minPct))bsrc='pct-low';
  else {bpay=V(pbase*pctV/100);bsrc='pct'}
- return {fac:f,emp:emp,ym:ym,pct:ready&&weight?V((sd+sm)/weight*100):null,dailyPct:dailyReady&&wd?V(sd/wd*100):null,monthlyPct:monthlyReady&&wm?V(sm/wm*100):null,ready:ready,nd:nd,nm:nm,md:md,covered:covered,den:den,coverage:cp,min:min,policy:policy,low:low,parts:parts,on:on,zero:isZero,pay:bpay,paySrc:bsrc,payBase:pbase,payPct:pctV,minPct:minPct,payBasis:basis,payDayPct:dayPct,payLow:low,payItems:pfit.n,legacyPay:on?(isZero?0:total):null,dayPay:dailyPay==null?null:V(dailyPay),monthPay:monthPay==null?null:V(monthPay)};
+ return {fac:f,emp:emp,ym:ym,pct:pctM,dailyPct:anySeen&&wd?V(sdM/wd*100):null,monthlyPct:monthlyReady&&wm?V(sm/wm*100):null,seenAny:anySeen,ready:ready,nd:nd,nm:nm,md:md,covered:covered,den:den,coverage:cp,min:min,policy:policy,low:low,parts:parts,on:on,zero:isZero,pay:bpay,paySrc:bsrc,payBase:pbase,payPct:pctV,minPct:minPct,payBasis:basis,payDayPct:dayPct,payLow:low,payItems:pfit.n,legacyPay:on?(isZero?0:total):null,dayPay:dailyPay==null?null:V(dailyPay),monthPay:monthPay==null?null:V(monthPay)};
 }
 function PFRESULT06(emp,ym,no,cfg){
  var cl=(PFRD('attapp:cl.v2',{m:{}}).m||{})[ym],cut=cl&&cl.cc&&cl.cc[no]&&cl.cc[no].performance,closed=CLP(cl,no);
@@ -12559,6 +12757,7 @@ function FINC(pr){
   var val=calc();
   var say=function(msg){try{APRtoast(msg)}catch(e){try{alert(msg)}catch(x){}}};
   var save=function(){try{var v=calc();if(!(v>0)||!String(o||"").trim()){say(c("اكتب اسم البند ومبلغ أكبر من صفر.","Enter an item name and an amount above zero."));return}
+    if(!(function(){try{var _b=(sc==='all')?((t.clinics||[]).map(function(_,i2){return i2+1})):(scl||[]);for(var _i=0;_i<_b.length;_i++){var _g=window.__mpBranchLock(u,_b[_i]);if(!_g.ok){say(_g.why);return false}}return true}catch(e){return true}})())return;
     if(f&&!closedWrite(u,String(o||"").trim(),"item",edOn?JSON.stringify({kind:ed.kind,sub:ed.sub,amt:ed.amt,mode:ed.mode,from:ed.from||"",on:ed.on!==!1,scope:ed.scope||"all"}):null,JSON.stringify({kind:k,sub:String(o||"").trim(),amt:String(v),mode:md,from:String(fr||"").trim(),on:edOn?(ed.on!==!1):!0,scope:sc}),"")){say(y?"الشهر مغلق: صاحب المنشأة بس اللي يعدّل بند في شهر مقفول.":"Month closed: only the facility owner may edit an item in a closed month.");return}
     var ob={kind:k,sub:String(o).trim(),mode:md,amt:String(v),pctBase:md==="pct"?pb:"",scope:sc,sc:sc==="all"?[]:scl,c:sc==="all"?0:(scl[0]||0),why:String(D||"").trim(),on:edOn?(ed.on!==!1):!0,created:edOn&&ed.created?ed.created:Date.now(),emps:pkOn?pk.slice():[]};
     ob.from=String(fr||"").trim()||(edOn?(ed.from||""):(ym||""));if(edOn){SIT({next:IT.next,list:IT.list.map(function(z){return z.id===ed.id?{...z,...ob}:z})});s(c("تعديل بند مالي","Financial item edited")+": "+ob.sub,ob.why);edS(null)}
