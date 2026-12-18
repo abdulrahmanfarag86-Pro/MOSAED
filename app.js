@@ -2694,8 +2694,11 @@ window.__mpBranchAllowed=function(no){
 };
 window.__mpAsst=function(){
  try{
-  if(!ORG||ORG.role!=='assistant')return null;
-  return (typeof XMPDEF==='function')?XMPDEF({perms:ORG.perms||{}}):(ORG.perms||{});
+  if(!ORG)return null;
+  if(ORG.role==='owner')return null;
+  var r=rpMyRole();
+  if(!r||r==='owner')return null;
+  return rpOf(r);
  }catch(e){return null}
 };
 window.__mpLockToast=function(msg){
@@ -4300,7 +4303,7 @@ function syncChip(){try{
 }catch(e){}}
 try{addEventListener('online',function(){try{if(window.__mpAdmOff){window.__mpAdmOff=0;try{location.reload()}catch(e){}return}}catch(e){}try{var m=getMeta();if(!ORG||m.auto===false||!m.synced||!canWrite()){syncChip();return}try{autoPush(true)}catch(e){}}catch(e){}});
  addEventListener('offline',function(){try{syncChip()}catch(e){}})}catch(e){}
-function NOPAY(){return !!(ORG&&ORG.role==='assistant'&&!(ORG.perms&&(ORG.perms.pay||ORG.perms.payroll)))}
+function NOPAY(){try{if(ORG&&ORG.role!=='owner'&&(typeof aprStage==='function')&&aprStage()<2)return true}catch(e){}return !!(ORG&&ORG.role==='assistant'&&!(ORG.perms&&(ORG.perms.pay||ORG.perms.payroll)))}
 async function teamSplit(rows){if(!NOPAY())return rows;var out=[];for(var i=0;i<rows.length;i++){var x=rows[i];if(x.k==='attapp:emp.v2'){var q=await sb.rpc('team_save_emp',{p_org:ORG.id,p_v:x.v});if(q.error)throw q.error}else out.push(x)}return out}
 async function reconcile(){var m=getMeta();if(!m.synced)return{landed:0};var kb=getKB(),kt=getKT(),base=m.last||'';
  var r=await sb.from('app_data').select('k,updated_at').eq('org_id',ORG.id);if(r.error)throw r.error;
@@ -4741,7 +4744,7 @@ function ovClose(){ov.hidden=true;ov.innerHTML='';try{document.body.style.remove
 /* ---------------- sign in / sign up (employee or facility owner) ---------------- */
 function vLogin2(note){
  var fix=!!vLogin2.fix;
- var mode=(fix?'up':(vLogin2.mode||'in')),kind=(vLogin2.kind||'employee'),S=vLogin2.S||(vLogin2.S={});
+ var mode=(fix?'up':(vLogin2.mode||'in')),kind='owner',S=vLogin2.S||(vLogin2.S={});
  function F(id,label,o){o=o||{};var v=S[id]==null?'':S[id];
   return '<label for="'+id+'">'+esc(label)+'</label>'+(o.sel?'<select id="'+id+'">'+govOpts(v)+'</select>':'<input id="'+id+'" type="'+(o.type||'text')+'" value="'+esc(v)+'"'+(o.dir?' dir="'+o.dir+'"':'')+(o.ac?' autocomplete="'+o.ac+'"':'')+'>')+(o.hint?'<div class="gt-hint">'+esc(o.hint)+'</div>':'')}
  function AF(id,gid,label){var v=S[id]==null?'':S[id];
@@ -4781,7 +4784,7 @@ function vLogin2(note){
  function TMO(pr,ms){return Promise.race([Promise.resolve(pr),new Promise(function(_,rj){setTimeout(function(){rj(new Error('__timeout__'))},ms)})])}
  var body='';
  if(mode==='in'){
-  body=F('em',t('email'),{type:'email',dir:'ltr',ac:'email'})+F('pw',t('pass'),{type:'password',dir:'ltr',ac:'current-password'});
+  body=F('em','الاسم الرباعي أو رقم الموبايل',{type:'text',dir:'auto',ac:'username'})+F('pw',t('pass'),{type:'password',dir:'ltr',ac:'current-password'});
  }else{
   body='<div class="xt-kind"><button type="button" data-k="employee" class="'+(kind==='employee'?'on':'')+'"><span>'+IC2.user+'</span><b>'+esc(x('t_emp'))+'</b><i>'+esc(x('t_emp_d'))+'</i></button><button type="button" data-k="owner" class="'+(kind==='owner'?'on':'')+'"><span>'+IC2.building+'</span><b>'+esc(x('t_own'))+'</b><i>'+esc(x('t_own_d'))+'</i></button></div>'+
    F('s_name',x('f_name'),{hint:x('f_name_h'),ac:'name'})+F('s_wa',x('f_wa'),{type:'tel',dir:'ltr',ac:'tel'})+F('s_em',x('f_em'),{type:'email',dir:'ltr',ac:'email'})+F('s_pw',x('f_pw'),{type:'password',dir:'ltr',ac:'new-password'})+
@@ -4807,9 +4810,15 @@ function vLogin2(note){
   var errs=[],firstBad=null;
   var bad=function(id,tx,link){var el=$('#'+id,gate);if(el){el.classList.add('xt-err');var d=document.createElement('div');d.className='xt-errm';d.textContent=tx;var host=el.parentElement&&el.parentElement.classList.contains('xt-pw')?el.parentElement:el;host.parentNode.insertBefore(d,host.nextSibling);if(!firstBad)firstBad=el;if(link){var a=document.createElement('button');a.type='button';a.className='xt-errl';a.textContent=link.t;a.onclick=link.fn;d.appendChild(a)}}errs.push(id)};
   var scrollBad=function(){if(firstBad){try{firstBad.scrollIntoView({block:'center'})}catch(e0){}if(firstBad.focus)try{firstBad.focus({preventScroll:true})}catch(e1){}}};
-  if(mode==='in'){var e=($('#em',gate).value||'').trim(),p=$('#pw',gate).value;
-   if(!e)bad('em',ve('r'));if(!p)bad('pw',ve('r'));if(errs.length){scrollBad();return}
+  if(mode==='in'){var ident=($('#em',gate).value||'').trim(),p=$('#pw',gate).value;
+   if(!ident)bad('em',ve('r'));if(!p)bad('pw',ve('r'));if(errs.length){scrollBad();return}
    b.disabled=true;
+   var e=ident;
+   if(ident.indexOf('@')<0){
+    var lk=null;try{lk=await TMO(sb.rpc('login_lookup',{p_ident:ident}),20000)}catch(e0){}
+    if(!lk||lk.error||!lk.data){b.disabled=false;lm('er','مفيش حساب بالاسم أو رقم الموبايل ده. اتأكد من الاسم الرباعي زي ما صاحب المنشأة كتبه، أو اكتب رقم الموبايل.');return}
+    e=String(lk.data);
+   }
    try{var r=await TMO(sb.auth.signInWithPassword({email:e,password:p}),25000);b.disabled=false;
     if(r.error){var me=mapAuthErr(r.error.message);if(me&&me.f){bad(me.f,me.t);scrollBad()}else lm('er',me?me.t:r.error.message);return}
     try{await (window.__mpBootFromCloud&&window.__mpBootFromCloud(e,p))}catch(eb){}
@@ -5890,6 +5899,22 @@ var XMPG=[
   {k:'teamAdmin',l:['إدارة الفريق والصلاحيات','Manage the team and permissions'],def:false,note:['بيتحكم في مين يشوف إيه','Controls who sees what']}
  ]}
 ];
+
+/* ---------- x52: الصلاحيات بقت على الدور مش على الشخص ---------- */
+var RPKEY='attapp:roleperms.v1';
+var ROLES=[{k:'manager',l:'مدير فرع'},{k:'manager_br',l:'مدير فروع'},{k:'assistant',l:'شؤون عاملين'},{k:'employee',l:'موظف'}];
+function rpAll(){try{return JSON.parse(localStorage.getItem(RPKEY)||'{}')||{}}catch(e){return{}}}
+function rpOf(role){var a=rpAll(),r=a[role]||{};return XMPDEF({perms:r})}
+function rpSave(role,p){var a=rpAll();a[role]=p;try{localStorage.setItem(RPKEY,JSON.stringify(a))}catch(e){}}
+function rpMyRole(){
+ var r=String(window.__mpRole||'');
+ if(r==='owner')return 'owner';
+ if(r==='manager'){var p=(ORG&&ORG.perms)||{};return p.br?'manager_br':'manager'}
+ if(r==='assistant')return 'assistant';
+ if(r==='employee')return 'employee';
+ return null;
+}
+window.__rpOf=function(role){return rpOf(role||rpMyRole()||'employee')};
 function XMPDEF(m){
  var p=Object.assign({},(m&&m.perms)||{});
  XMPG.forEach(function(g){g.items.forEach(function(it){if(p[it.k]===undefined)p[it.k]=it.def})});
@@ -5901,47 +5926,112 @@ function XMPDEF(m){
  return p;
 }
 window.__xmTeamPerms=function(m){return XMPDEF(m)};
+
+/* ---------- x52: سلّم الموافقات — pending → مدير → مدير فروع → صاحب المنشأة ---------- */
+var APRKEY='attapp:appr.v1';
+var APRST={pending:'مستني موافقة',active:'مفعّل',rejected:'مرفوض',hold:'معلّق'};
+function aprAll(){try{return JSON.parse(localStorage.getItem(APRKEY)||'{}')||{}}catch(e){return{}}}
+function aprSave(m){try{localStorage.setItem(APRKEY,JSON.stringify(m))}catch(e){}}
+function aprIdent(){
+ try{var u=window.__attUser&&window.__attUser();if(u)return String(u).toLowerCase()}catch(e){}
+ return '';
+}
+function aprMe(){var a=aprAll(),k=aprIdent();return (k&&a[k])||null}
+function aprStage(){var m=aprMe();return m?(m.stage||0):3}
+window.__aprSet=function(ident,stage,status,by){
+ var a=aprAll();a[String(ident).toLowerCase()]={stage:stage,status:status,by:by||'',at:Date.now()};aprSave(a);
+};
+window.__aprList=function(){return aprAll()};
+/* البوابة: الحساب المستني موافقة بيشوف شاشة واحدة بس فيها تسجيل الحضور بالموقع */
+window.__aprGate=function(){
+ try{
+  var m=aprMe();if(!m)return false;
+  if(m.status==='rejected'||m.status==='hold'||m.status==='frozen'||m.status==='review'||(m.stage||0)<1){
+   var msgTxt=m.status==='frozen'?'حسابك موقوف. كلّم صاحب المنشأة.':(m.status==='review'?'حسابك تحت المراجعة. لحد ما تخلص، مسموح لك تسجّل حضورك بالموقع بس.':(m.status==='rejected'?'حسابك مرفوض. كلّم صاحب المنشأة.':(m.status==='hold'?'حسابك معلّق لحد ما حد يراجعه.':'حسابك مستني موافقة. لحد ما يتم، مسموح لك تسجّل حضورك بالموقع بس.')));
+   var box=document.createElement('div');box.id='apr-gate';
+   box.style.cssText='position:fixed;inset:0;z-index:2147483200;background:#f2f9fb;display:flex;align-items:center;justify-content:center;padding:22px;direction:rtl;font-family:Alexandria,system-ui,sans-serif';
+   box.innerHTML='<div style="background:#fff;border-radius:20px;padding:22px;max-width:420px;width:100%;box-shadow:0 10px 30px rgba(30,86,104,.12);text-align:center"><div style="font-size:38px">⏳</div><h2 style="margin:8px 0;font-size:18px;color:#1e5668">'+esc(msgTxt)+'</h2><div id="apr-st" style="font-size:13px;color:#5a7380;margin:10px 0"></div><button type="button" id="apr-in" style="width:100%;min-height:50px;border:0;border-radius:14px;background:#31accc;color:#fff;font:700 15px Alexandria,sans-serif">تسجيل حضوري بالموقع</button><button type="button" id="apr-out" style="width:100%;min-height:44px;margin-top:8px;border:1.5px solid #b9dbe6;border-radius:14px;background:#fff;color:#1e5668;font:700 14px Alexandria,sans-serif">تسجيل الانصراف</button></div>';
+   document.body.appendChild(box);
+   var st=box.querySelector('#apr-st');
+   var act=function(kind){return function(){
+    st.textContent='بحدد موقعك…';
+    try{getPos().then(function(p){return sb.rpc('check_in',{p_kind:kind,p_lat:p.latitude,p_lon:p.longitude,p_acc:p.accuracy})}).then(function(r){
+      st.textContent=r&&r.error?('مش عرفت أسجّل: '+r.error.message):'اتسجل ✓';
+    },function(e){st.textContent='محتاج إذن الموقع عشان تسجّل.'})}catch(e){st.textContent='مش عرفت أسجّل.'}
+   }};
+   box.querySelector('#apr-in').onclick=act('in');
+   box.querySelector('#apr-out').onclick=act('out');
+   return true;
+  }
+ }catch(e){}
+ return false;
+};
+/* شاشة الموافقات: للمدير (1) ومدير الفروع (2) وصاحب المنشأة (3) */
+window.__aprOpen=function(){
+ var isOwner=!!(window.__mpIsOwner&&window.__mpIsOwner());
+ var brMgr=(window.__mpRole==='manager');
+ var multi=!!(brMgr&&ORG&&ORG.perms&&ORG.perms.br);
+ if(!isOwner&&!brMgr){try{toast('الموافقات للمدير ومدير الفروع وصاحب المنشأة.')}catch(e){}return}
+ var a=aprAll(),ks=Object.keys(a);
+ function cls(m){var st=m.status||'pending';return st==='frozen'?'opacity:.45;filter:grayscale(.6)':''}
+ var h='<style>.apr-r{background:#fff;border-radius:14px;padding:12px;margin:8px 0;box-shadow:0 4px 14px rgba(30,86,104,.08)}.apr-r b{font-size:14px}.apr-r small{display:block;font-size:11.5px;color:#5a7380;margin-top:2px;line-height:1.6}.apr-b{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.apr-b button{min-height:36px;border-radius:10px;border:1.5px solid #b9dbe6;background:#fff;color:#1e5668;font:700 12px Alexandria,sans-serif;padding:0 12px}.apr-b button.ok{background:#1b8a4b;border-color:#1b8a4b;color:#fff}.apr-b button.no{background:#a4262c;border-color:#a4262c;color:#fff}.apr-b button.rev{background:#c98a00;border-color:#c98a00;color:#fff}.apr-t{font-size:12px;color:#1e5668;font-weight:700;margin:14px 0 4px}</style>';
+ h+='<p class="gt-hint">الحساب الجديد مستني موافقة. مدير الفرع بيفتح الحساب (والراتب لسه مقفول)، ومدير الفروع بيفتح كل حاجة. صاحب المنشأة يقدر يوافق أو يرفض (تجميد) أو يبعت للمراجعة.</p>';
+ var pend=ks.filter(function(k){return (a[k].status||'pending')==='pending'||a[k].status==='active'&&(a[k].stage||0)<2});
+ var rev=ks.filter(function(k){return a[k].status==='review'});
+ var froz=ks.filter(function(k){return a[k].status==='frozen'});
+ if(!ks.length)h+='<div class="apr-r">مفيش حسابات مسجّلة في السلّم.</div>';
+ if(pend.length)h+='<div class="apr-t">مستنية موافقة</div>';
+ pend.forEach(function(k){var m=a[k],st=m.stage||0;
+  h+='<div class="apr-r" style="'+cls(m)+'"><b>'+esc(k)+'</b><small>المستوى '+st+' من 2 · '+(st>=2?'كل حاجة مفتوحة':'الراتب مقفول')+'</small><div class="apr-b">'
+   +'<button type="button" class="ok" data-ap="ok" data-u="'+esc(k)+'">موافقة</button>'
+   +'<button type="button" class="no" data-ap="no" data-u="'+esc(k)+'">رفض</button>'
+   +'<button type="button" class="rev" data-ap="rev" data-u="'+esc(k)+'">مراجعة</button></div></div>'});
+ if(rev.length)h+='<div class="apr-t">تحت المراجعة</div>';
+ rev.forEach(function(k){var m=a[k],r=m.resp||{};
+  h+='<div class="apr-r"><b>'+esc(k)+'</b><small>الملاحظة: '+esc(m.note||'—')+'</small><small>مدير الفرع: '+(r.manager?(r.manager.ok?'وافق':'رفض')+' · '+esc(r.manager.by||''):'لسه ما ردّش')+' · مدير الفروع: '+(r.manager_br?(r.manager_br.ok?'وافق':'رفض')+' · '+esc(r.manager_br.by||''):'لسه ما ردّش')+'</small>';
+  if(!isOwner&&brMgr&&!r[(multi?'manager_br':'manager')])h+='<div class="apr-b"><button type="button" class="ok" data-ap="resp-ok" data-u="'+esc(k)+'">موافق</button><button type="button" class="no" data-ap="resp-no" data-u="'+esc(k)+'">مش موافق</button></div>';
+  if(isOwner&&r.manager&&r.manager_br)h+='<div class="apr-b"><button type="button" class="ok" data-ap="ok" data-u="'+esc(k)+'">موافقة نهائية</button><button type="button" class="no" data-ap="no" data-u="'+esc(k)+'">رفض نهائي</button></div>';
+  h+='</div>'});
+ if(froz.length)h+='<div class="apr-t">مجمّدة</div>';
+ froz.forEach(function(k){var m=a[k];
+  h+='<div class="apr-r" style="'+cls(m)+'"><b>'+esc(k)+'</b><small>مجمّد'+(m.note?(' · '+esc(m.note)):'')+'</small>'+(isOwner?'<div class="apr-b"><button type="button" class="ok" data-ap="on" data-u="'+esc(k)+'">تنشيط</button></div>':'')+'</div>'});
+ ovOpen('موافقات الحسابات',h);
+ var host=tmHost()||$('#ov-b',ov);
+ host.addEventListener('click',function(ev){
+  var b=ev.target.closest?ev.target.closest('[data-ap]'):null;if(!b)return;
+  var u=b.getAttribute('data-u'),act=b.getAttribute('data-ap'),a2=aprAll(),m=a2[u]||{stage:0,status:'pending'},who=(window.__attUser&&window.__attUser())||'';
+  var lvlName=multi?'manager_br':'manager';
+  if(act==='ok'){m.stage=Math.min(2,(m.stage||0)+1);m.status=(m.stage>=2?'active':'active')}
+  else if(act==='no'){m.status='frozen';m.stage=0}
+  else if(act==='rev'){var note=prompt('اكتب ملاحظة المراجعة:','');if(note==null)return;m.status='review';m.note=note;m.resp={}}
+  else if(act==='on'){m.status='active'}
+  else if(act==='resp-ok'||act==='resp-no'){m.resp=m.resp||{};m.resp[lvlName]={ok:act==='resp-ok',by:who,at:Date.now()}}
+  m.by=who;m.at=Date.now();a2[u]=m;aprSave(a2);
+  try{if(typeof sb!=='undefined'&&ORG&&sb.rpc)sb.rpc('apr_set',{p_user:u,p_stage:m.stage,p_status:m.status}).then(function(){},function(){})}catch(e){}
+  try{window.__oplog&&window.__oplog({area:'employees',action:({ok:'موافقة على حساب',no:'رفض/تجميد حساب',rev:'إرسال للمراجعة',on:'تنشيط حساب','resp-ok':'رد مدير: موافق','resp-no':'رد مدير: غير موافق'})[act]||'إجراء على حساب',empName:u,note:(m.note||('المستوى '+m.stage)),after:APRST[m.status]||m.status})}catch(e){}
+  try{toast('اتسجل ✓')}catch(e){}
+  window.__aprOpen();
+ });
+};
 window.__xmTeamOpen=function(){
- var TM=null;try{TM=JSON.parse(localStorage.getItem('attapp:team.v1')||'null')}catch(e){}
- var all=((TM&&TM.members)||[]).filter(function(m){return m&&(m.role==='assistant'||m.role==='manager')});
  var cfg=null;try{cfg=JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}')}catch(e){cfg={}}
  var cl=(cfg&&cfg.clinics)||[];
- var emps=[];try{emps=(JSON.parse(localStorage.getItem('attapp:emp.v2')||'{}').list)||[]}catch(e){}
  var own=!!(window.__mpIsOwner&&window.__mpIsOwner());
  var en=false;try{en=(JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}').lang==='en')}catch(e){}
  function T(a,b){return en?b:a}
- function nm(m){
-  var n=String(m.name||m.email||'').trim().toLowerCase();if(!n)return null;
-  var hit=null;
-  emps.forEach(function(e){if(hit||!e)return;var a=String(e.name||'').trim().toLowerCase(),b=String(e.nameEn||'').trim().toLowerCase();if(a===n||(b&&b===n))hit=e});
-  if(hit)return hit;
-  var nn=n.replace(/\s+/g,'');
-  emps.forEach(function(e){if(hit||!e)return;var a=String(e.name||'').trim().toLowerCase().replace(/\s+/g,'');if(a&&a===nn)hit=e});
-  return hit;
- }
- function brs(m){var p=XMPDEF(m),ks=(p.clinics||[]).map(String),o=[];cl.forEach(function(c,i){var k=String(c.key||('c'+(c.id||(i+1))));if(ks.indexOf(k)>=0)o.push(c.name||('#'+(i+1)))});return o.length?o.join(' · '):T('مفيش فرع','No branch')}
- var h='<style>.xmp-c{background:#fff;border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 6px 18px rgba(30,86,104,.08)}.xmp-s{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}.xmp-s::-webkit-details-marker{display:none}.xmp-av{width:40px;height:40px;border-radius:50%;background:#e3f4f9;display:grid;place-items:center;font-weight:700;color:#1e5668;flex:none;font-size:16px;overflow:hidden}.xmp-av img{width:100%;height:100%;object-fit:cover;display:block}.xmp-tx{flex:1 1 auto;min-width:0}.xmp-tx b{display:block;font-size:14.5px}.xmp-tx small{display:block;font-size:11.5px;color:#5a7380}.xmp-g h4{margin:12px 0 4px;font-size:12.5px;color:#1e5668}.xmp-r{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #eef4f6;flex-wrap:wrap}.xmp-lw{flex:1 1 auto;min-width:0}.xmp-l{font-size:13px}.xmp-n{display:block;font-size:11px;color:#8a6d3b;line-height:1.5}.xmp-sw{min-width:64px;min-height:32px;border-radius:10px;border:1.5px solid #b9dbe6;background:#fff;color:#1e5668;font:700 12px Alexandria,sans-serif}.xmp-sw.on{background:#1b8a4b;border-color:#1b8a4b;color:#fff}.xmp-sw[disabled]{opacity:.55}.xmp-cap{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#5a7380}.xmp-cap input{width:82px;min-height:32px;border:1.5px solid #b9dbe6;border-radius:9px;padding:4px 6px;font:inherit}.xmp-br{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 4px}.xmp-br b{font-size:12px;color:#1e5668}.xmp-chip{min-height:32px;border-radius:10px;border:1.5px solid #b9dbe6;background:#fff;color:#1e5668;font:600 12px Alexandria,sans-serif;padding:0 10px}.xmp-chip.on{background:#2892af;border-color:#2892af;color:#fff}</style>';
- h+='<p class="gt-hint">'+esc(own?T('اضغط على أي عضو تفتح كل صلاحياته. كل بند مفتاح شغّال، والخطير مقفول افتراضيًا وتحته سطر بيقول بيكشف إيه. أي تغيير بيتحفظ فورًا.','Tap a member to open every permission. Each one is a working switch, the risky ones are off by default with a line saying what they expose. Every change saves at once.'):T('الشاشة دي لصاحب المنشأة — للعرض بس.','This screen belongs to the owner — read only.'))+'</p>';
- if(!all.length)h+='<div class="xmp-c">'+esc(T('مفيش أعضاء في الفريق لحد الآن. عيّنهم من «فريق الإدارة».','No team members yet. Add them from the team screen.'))+'</div>';
- all.forEach(function(m,ix){
-  var p=XMPDEF(m),e=nm(m),uid=m.user_id||m.id||('m'+ix);
-  var _ini=esc(String(m.name||m.email||'?').trim().charAt(0)),_eid=e?e.id:null,_av='<span class="xmp-av">'+_ini+'</span>';
-  if(_eid!=null)_av='<span class="xmp-av" data-av="'+esc(String(_eid))+'">'+_ini+'</span>';
-  h+='<details class="xmp-c"><summary class="xmp-s">'+_av+'<span class="xmp-tx"><b>'+esc(m.name||m.email||'')+'</b><small>'+esc((e&&e.job?e.job+' · ':'')+brs(m))+'</small></span><span class="xmp-cv">▾</span></summary>';
-  if(!e)h+='<div class="xmp-n" style="margin:6px 0 0">'+esc(T('مفيش ملف موظف مطابق لاسم الحساب — الاسم من الحساب، والوظيفة فاضية، ومفيش صورة.','No employee record matches this account name — name from the account, no job title, no photo.'))+'</div>';
-  h+='<div class="xmp-br"><b>'+esc(T('فروعه','Branches'))+'</b>';
-  cl.forEach(function(c,i){
-   var k=String(c.key||('c'+(c.id||(i+1)))),sel=(p.clinics||[]).map(String).indexOf(k)>=0;
-   h+='<button type="button" class="xmp-chip'+(sel?' on':'')+'" data-u="'+esc(uid)+'" data-br="'+esc(k)+'"'+(own?'':' disabled')+'>'+esc(c.name||('#'+(i+1)))+'</button>';
-  });
-  h+='</div>';
+ var h='<style>.xmp-c{background:#fff;border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 6px 18px rgba(30,86,104,.08)}.xmp-s{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}.xmp-s::-webkit-details-marker{display:none}.xmp-av{width:40px;height:40px;border-radius:50%;background:#e3f4f9;display:grid;place-items:center;font-weight:700;color:#1e5668;flex:none;font-size:15px}.xmp-tx{flex:1 1 auto;min-width:0}.xmp-tx b{display:block;font-size:14.5px}.xmp-tx small{display:block;font-size:11.5px;color:#5a7380}.xmp-g h4{margin:12px 0 4px;font-size:12.5px;color:#1e5668}.xmp-r{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #eef4f6;flex-wrap:wrap}.xmp-lw{flex:1 1 auto;min-width:0}.xmp-l{font-size:13px}.xmp-n{display:block;font-size:11px;color:#8a6d3b;line-height:1.5}.xmp-sw{min-width:64px;min-height:32px;border-radius:10px;border:1.5px solid #b9dbe6;background:#fff;color:#1e5668;font:700 12px Alexandria,sans-serif}.xmp-sw.on{background:#1b8a4b;border-color:#1b8a4b;color:#fff}.xmp-sw[disabled]{opacity:.55}.xmp-cap{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#5a7380}.xmp-cap input{width:82px;min-height:32px;border:1.5px solid #b9dbe6;border-radius:9px;padding:4px 6px;font:inherit}</style>';
+ h+='<p class="gt-hint">'+esc(own?T('الصلاحيات بقت على الدور: كل اللي شايل الدور بياخد نفس الصلاحيات، ومفيش صلاحيات شخص لوحده. اضغط على أي دور تفتح قايمته.','Permissions belong to the role: everyone holding it gets the same set, with no per-person overrides. Tap a role to open its list.'):T('الشاشة دي لصاحب المنشأة — للعرض بس.','This screen belongs to the owner — read only.'))+'</p>';
+ ROLES.forEach(function(r,ix){
+  var p=rpOf(r.k),n=0,on=0;
+  XMPG.forEach(function(g){g.items.forEach(function(it){n++;if(p[it.k])on++})});
+  h+='<details class="xmp-c"><summary class="xmp-s"><span class="xmp-av">'+esc(r.l.charAt(0))+'</span><span class="xmp-tx"><b>'+esc(r.l)+'</b><small>'+on+' / '+n+' '+T('مفعّل','on')+'</small></span><span>▾</span></summary>';
   XMPG.forEach(function(g){
    h+='<div class="xmp-g"><h4>'+esc(T(g.t[0],g.t[1]))+'</h4>';
    g.items.forEach(function(it){
-    var on=!!p[it.k];
+    var v=!!p[it.k];
     h+='<div class="xmp-r"><div class="xmp-lw"><span class="xmp-l">'+esc(T(it.l[0],it.l[1]))+'</span>'+(it.note?'<small class="xmp-n">'+esc(T(it.note[0],it.note[1]))+'</small>':'')+'</div>';
-    h+='<button type="button" class="xmp-sw'+(on?' on':'')+'" data-u="'+esc(uid)+'" data-k="'+esc(it.k)+'"'+(own?'':' disabled')+'>'+esc(on?T('مفعّل','On'):T('مقفول','Off'))+'</button>';
-    if(it.cap)h+='<span class="xmp-cap"><span>'+esc(T('أقصى مبلغ','Max'))+'</span><input type="number" inputmode="decimal" data-u="'+esc(uid)+'" data-cap="'+esc(it.cap)+'" value="'+esc(p[it.cap]==null?'':p[it.cap])+'"'+(own?'':' disabled')+'></span>';
+    h+='<button type="button" class="xmp-sw'+(v?' on':'')+'" data-role="'+esc(r.k)+'" data-k="'+esc(it.k)+'"'+(own?'':' disabled')+'>'+esc(v?T('مفعّل','On'):T('مقفول','Off'))+'</button>';
+    if(it.cap)h+='<span class="xmp-cap"><span>'+esc(T('أقصى مبلغ','Max'))+'</span><input type="number" inputmode="decimal" data-role="'+esc(r.k)+'" data-cap="'+esc(it.cap)+'" value="'+esc(p[it.cap]==null?'':p[it.cap])+'"'+(own?'':' disabled')+'></span>';
     h+='</div>';
    });
    h+='</div>';
@@ -5950,46 +6040,23 @@ window.__xmTeamOpen=function(){
  });
  ovOpen(T('صلاحيات فريق العمل','Team permissions'),h);
  var host=tmHost()||$('#ov-b',ov);
- function save(uid,next,msg){
-  if(!own)return;
-  if(!ORG){try{toast(T('محتاج اتصال بالسحابة','Needs the cloud connection'))}catch(e){}return}
-  sb.rpc('team_set',{p_org:ORG.id,p_user:uid,p_perms:next,p_remove:false}).then(function(r){
-   if(r&&r.error){try{toast(String(r.error.message||'error'))}catch(e){}return}
-   try{toast(msg||T('اتحفظ','Saved'))}catch(e){}
-   try{window.__teamSync&&window.__teamSync()}catch(e){}
-  });
- }
- function memberOf(uid){for(var i=0;i<all.length;i++){if(String(all[i].user_id||all[i].id)===String(uid))return all[i]}return null}
  host.addEventListener('click',function(ev){
-  var b=ev.target.closest?ev.target.closest('[data-k],[data-br]'):null;if(!b)return;
-  var m=memberOf(b.getAttribute('data-u'));if(!m)return;
-  var p=XMPDEF(m);
-  if(b.hasAttribute('data-k')){
-   var k=b.getAttribute('data-k');p[k]=!p[k];if(k==='payroll')p.pay=p[k];
-   save(m.user_id||m.id,p,T('اتحفظ','Saved'));
-   b.classList.toggle('on',!!p[k]);b.textContent=p[k]?T('مفعّل','On'):T('مقفول','Off');
-  }else{
-   var key=b.getAttribute('data-br'),L=(p.clinics||[]).map(String),i2=L.indexOf(key);
-   if(i2>=0)L.splice(i2,1);else L.push(key);p.clinics=L;
-   save(m.user_id||m.id,p,T('اتحفظ','Saved'));
-   b.classList.toggle('on',i2<0);
-  }
+  var b=ev.target.closest?ev.target.closest('[data-k]'):null;if(!b||!own)return;
+  var role=b.getAttribute('data-role'),k=b.getAttribute('data-k'),p=rpOf(role);
+  p[k]=!p[k];if(k==='payroll')p.pay=p[k];
+  rpSave(role,p);
+  b.classList.toggle('on',!!p[k]);b.textContent=p[k]?T('مفعّل','On'):T('مقفول','Off');
+  try{toast(T('اتحفظ','Saved'))}catch(e){}
+  try{window.__oplog&&window.__oplog({area:'employees',action:'تعديل صلاحيات دور',note:role+' · '+k,after:p[k]?'مفعّل':'مقفول'})}catch(e){}
  });
- try{
-  Array.prototype.forEach.call(host.querySelectorAll('[data-av]'),function(sp){
-   var id=sp.getAttribute('data-av');
-   try{window.__empPhotoURL&&window.__empPhotoURL(id).then(function(u){if(u&&sp&&sp.isConnected){var im=document.createElement('img');im.src=u;im.alt='';sp.textContent='';sp.appendChild(im)}}).catch(function(){})}catch(e){}
-  });
- }catch(e){}
  host.addEventListener('change',function(ev){
-  var inp=ev.target;if(!inp||!inp.getAttribute||!inp.getAttribute('data-cap'))return;
-  var m=memberOf(inp.getAttribute('data-u'));if(!m)return;
-  var p=XMPDEF(m),v=inp.value;if(v==='')delete p[inp.getAttribute('data-cap')];else p[inp.getAttribute('data-cap')]=+v;
-  save(m.user_id||m.id,p,T('اتحفظ','Saved'));
+  var inp=ev.target;if(!inp||!inp.getAttribute||!inp.getAttribute('data-cap')||!own)return;
+  var role=inp.getAttribute('data-role'),p=rpOf(role),v=inp.value;
+  if(v==='')delete p[inp.getAttribute('data-cap')];else p[inp.getAttribute('data-cap')]=+v;
+  rpSave(role,p);
+  try{toast(T('اتحفظ','Saved'))}catch(e){}
  });
 };
-
-/* ---------- x50: سجل العمليات — كل كتابة بتتسجل على السيرفر، وصاحب المنشأة بيقراه ---------- */
 window.__oplogOpen=function(){OPL.day=oplToday();oplOpen()};
 window.__oplog=function(e){
  try{
@@ -6006,6 +6073,12 @@ window.__oplog=function(e){
  }catch(e2){}
 };
 var OPL={day:null,actor:null,area:null,rows:null,err:''};
+setTimeout(function(){
+ try{
+  if(typeof sb!=='undefined'&&ORG&&sb.rpc){sb.rpc('apr_get').then(function(r){var d=(r&&r.data)||null;if(d&&typeof d.stage==='number'){var k=aprIdent();if(k)window.__aprSet(k,d.stage,d.status||'pending','')}},function(){})}
+ }catch(e){}
+ try{window.__aprGate&&window.__aprGate()}catch(e){}
+},3500);
 function oplToday(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function oplT(ts){try{return new Date(ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function oplShort(v){
@@ -6074,6 +6147,91 @@ function oplRender(){
  });
  if(OPL.rows==null&&!OPL.err)oplLoad();
 }
+try{var _st=document.createElement('style');_st.textContent='.xt-kind{display:none!important}';document.head.appendChild(_st)}catch(e){}
+
+/* ---------- x51: إنشاء حساب جوه المنشأة (بالهيكل، مش تسجيل ذاتي) ---------- */
+var ACC={open:false};
+function accLevel(){
+ var r=String(window.__mpRole||'');
+ if(r==='owner')return 4;
+ if(r==='manager'){var p=(ORG&&ORG.perms)||{};return p.br?3:2}
+ if(r==='assistant')return 1;
+ return 0;
+}
+function accGen(){var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',o='';try{var b=new Uint8Array(10);(window.crypto||{}).getRandomValues(b);for(var i=0;i<10;i++)o+=a[b[i]%a.length]}catch(e){for(var j=0;j<10;j++)o+=a[Math.floor(Math.random()*a.length)]}return o||'Mosaed2345'}
+function accFacs(){
+ var all=[];try{all=((JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}').clinics)||[]).map(function(c,i){return {k:String(c.key||('c'+(c.id||(i+1)))),n:c.name||('#'+(i+1))}})}catch(e){}
+ var lim=window.__attClinics&&window.__attClinics();
+ if(lim&&lim.length)all=all.filter(function(c,i){return lim.indexOf(i+1)>=0});
+ return all;
+}
+/* القاعدة الوحيدة: أي مستوى (صاحب منشأة/مدير/مدير فروع/مساعد) يقدر ينشئ أي دور.
+   لتقييد المساعدين بعدين: خلي ACC_ANY_ROLE=false وحدّد المستويات في accLevelsAllowed. */
+var ACC_ANY_ROLE=true;
+function accRoles(){
+ var L=accLevel(),all=[{k:'manager',l:'مدير فرع'},{k:'manager_branches',l:'مدير فروع'},{k:'assistant',l:'شؤون عاملين'},{k:'employee',l:'موظف'}];
+ if(L<1)return [];
+ if(ACC_ANY_ROLE)return all;
+ if(L>=4)return all;
+ if(L>=2)return [{k:'assistant',l:'شؤون عاملين'},{k:'employee',l:'موظف'}];
+ return [{k:'employee',l:'موظف'}];
+}
+window.__accOpen=function(){
+ var L=accLevel();
+ if(L<1){try{toast('مش من حقك تنشئ حسابات.')}catch(e){}return}
+ var roles=accRoles(),facs=accFacs();
+ var h='<style>.acc-f label{display:block;font-size:12.5px;color:#1e5668;margin:10px 0 4px;font-weight:700}.acc-f input,.acc-f select{width:100%;min-height:44px;border:1.5px solid #b9dbe6;border-radius:12px;padding:8px 10px;font:inherit;box-sizing:border-box}.acc-f .rw{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.acc-chip{min-height:36px;border-radius:10px;border:1.5px solid #b9dbe6;background:#fff;color:#1e5668;font:600 12px Alexandria,sans-serif;padding:0 10px}.acc-chip.on{background:#2892af;border-color:#2892af;color:#fff}.acc-b{width:100%;min-height:48px;border:0;border-radius:14px;background:#1e5668;color:#fff;font:700 15px Alexandria,sans-serif;margin-top:14px}.acc-e{color:#a4262c;font-size:12.5px;margin-top:8px}.acc-m{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 4px 14px rgba(30,86,104,.08)}.acc-pw{font:700 20px ui-monospace,monospace;letter-spacing:2px;background:#f2f9fb;border:1.5px dashed #2892af;border-radius:12px;padding:12px;text-align:center;margin:10px 0;direction:ltr}</style>';
+ h+='<div class="acc-f"><label>الاسم الرباعي</label><input id="acc-n" placeholder="الاسم الأول والأب والجد والعائلة"><label>رقم الموبايل</label><input id="acc-p" type="tel" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx"><label>الوظيفة (نص على الملف)</label><input id="acc-j" placeholder="مثال: أخصائي أشعة"><label>الدور</label><select id="acc-r">'+roles.map(function(r){return '<option value="'+r.k+'">'+esc(r.l)+'</option>'}).join('')+'</select><label>الفروع</label><div class="rw" id="acc-b">'+(facs.length?facs.map(function(c){return '<button type="button" class="acc-chip" data-k="'+esc(c.k)+'">'+esc(c.n)+'</button>'}).join(''):'<span style="font-size:12px;color:#8a6d3b">مفيش فروع معرّفة</span>')+'</div><label>كلمة المرور (تتغير لو حبيت)</label><div style="display:flex;gap:6px"><input id="acc-w" dir="ltr" value="'+esc(accGen())+'"><button type="button" class="acc-chip" id="acc-g">توليد</button></div><div id="acc-e" class="acc-e"></div><button type="button" class="acc-b" id="acc-go">إنشاء الحساب</button></div>';
+ h+='<div id="acc-out"></div>';
+ ovOpen('إضافة حساب',h);
+ var host=tmHost()||$('#ov-b',ov),picked={};
+ host.querySelectorAll('#acc-b .acc-chip').forEach?host.querySelectorAll('#acc-b .acc-chip').forEach(function(b){}):0;
+ [].forEach.call(host.querySelectorAll('#acc-b .acc-chip'),function(b){b.onclick=function(){var k=b.getAttribute('data-k');if(picked[k]){delete picked[k];b.classList.remove('on')}else{picked[k]=1;b.classList.add('on')}}});
+ var g=host.querySelector('#acc-g');if(g)g.onclick=function(){host.querySelector('#acc-w').value=accGen()};
+ var err=function(m){var e=host.querySelector('#acc-e');if(e)e.textContent=m||''};
+ host.querySelector('#acc-go').onclick=async function(){
+  var b=this;err('');
+  var n=(host.querySelector('#acc-n').value||'').trim().replace(/\s+/g,' ');
+  var ph=(host.querySelector('#acc-p').value||'').replace(/\D/g,'');
+  var jb=(host.querySelector('#acc-j').value||'').trim();
+  var role=host.querySelector('#acc-r').value;
+  var pw=host.querySelector('#acc-w').value||'';
+  var brs=Object.keys(picked);
+  if(n.split(' ').length<2){return err('اكتب الاسم الرباعي كامل.')}
+  if(ph.length<8){return err('رقم الموبايل مش صحيح.')}
+  if(role!=='employee'&&!brs.length){return err('اختار فرع واحد على الأقل.')}
+  if(pw.length<8){return err('كلمة المرور 8 حروف على الأقل.')}
+  b.disabled=true;
+  try{
+   var t=await sb.rpc('login_ident_taken',{p_org:ORG.id,p_name:n,p_phone:ph});
+   if(t&&t.data&&t.data.name){b.disabled=false;return err('فيه حساب بالاسم ده في المنشأة بالفعل.')}
+   if(t&&t.data&&t.data.phone){b.disabled=false;return err('رقم الموبايل ده مستخدم بالفعل.')}
+   var r=await sb.functions.invoke('admin-create-user',{body:{action:'create',full_name:n,phone:ph,job:jb,role:role,branches:brs,password:pw}});
+   b.disabled=false;
+   var d=(r&&r.data)||{};
+   if(r&&r.error&&!d.error){d={ok:false,error:(r.error.message||'')}}
+   if(!d.ok){
+    var M={'dup-name':'فيه حساب بالاسم ده في المنشأة بالفعل.','dup-phone':'رقم الموبايل ده مستخدم بالفعل.','level':'مش من حقك تنشئ الدور ده.','branch':'الفرع ده مش من فروعك.','not-a-member':'حسابك مش عضو في منشأة.','no-session':'محتاج تسجيل دخول.','env':'الدالة مش مضبوطة على السيرفر (مفتاح ناقص).'};
+    return err(M[d.error]||('مقدرتش أنشئ الحساب: '+(d.error||'خطأ غير معروف')));
+   }
+   var out=host.querySelector('#acc-out');
+   out.innerHTML='<div class="acc-m"><b>اتعمل الحساب.</b><div style="margin-top:8px;font-size:13px">'+esc(n)+' · '+esc(roles.filter(function(x){return x.k===role})[0].l)+'</div><div style="font-size:13px">يدخل بالاسم ده أو بالموبايل: <b dir="ltr">'+esc(ph)+'</b></div><div class="acc-pw" id="acc-pwv">'+esc(d.password)+'</div><button type="button" class="acc-chip" id="acc-cp">انسخ كلمة المرور</button><div style="font-size:12px;color:#8a6d3b;margin-top:8px">كلمة المرور دي بتظهر مرة واحدة بس. لو ضاعت، اعمل «كلمة مرور جديدة» من نفس الشاشة.</div></div>';
+   var cp=out.querySelector('#acc-cp');if(cp)cp.onclick=function(){try{navigator.clipboard.writeText(d.password);cp.textContent='اتنسخت ✓'}catch(e){cp.textContent='اضغط مطوّلاً لنسخها'}};
+   try{window.__oplog&&window.__oplog({area:'employees',action:'إنشاء حساب',empName:n,branch:brs.join(','),note:role,after:'حساب جديد'})}catch(e){}
+   host.querySelector('#acc-n').value='';host.querySelector('#acc-p').value='';host.querySelector('#acc-w').value=accGen();picked={};[].forEach.call(host.querySelectorAll('#acc-b .acc-chip'),function(x){x.classList.remove('on')});
+  }catch(e){b.disabled=false;err('مقدرتش أنشئ الحساب.')}
+ };
+};
+window.__accReset=function(uid,nm){
+ if(accLevel()<2){try{toast('إعادة تعيين كلمة المرور للمدير وصاحب المنشأة بس.')}catch(e){}return}
+ if(!confirm('تعمل كلمة مرور جديدة لـ «'+nm+'»؟ القديمة هتبطل فورًا.'))return;
+ sb.functions.invoke('admin-create-user',{body:{action:'reset',user_id:uid}}).then(function(r){
+  var d=(r&&r.data)||{};
+  if(!d.ok){try{toast('مقدرتش: '+(d.error||'خطأ'))}catch(e){}return}
+  ovOpen('كلمة مرور جديدة', '<div class="acc-m"><b>'+esc(nm)+'</b><div class="acc-pw">'+esc(d.password)+'</div><div style="font-size:12px;color:#8a6d3b">بتظهر مرة واحدة بس. القديمة بقت مش شغالة.</div></div>');
+  try{window.__oplog&&window.__oplog({area:'employees',action:'إعادة تعيين كلمة مرور',empName:nm,after:'كلمة مرور جديدة'})}catch(e){}
+ });
+};
 function anyPerm(){if(!ORG||!ORG.perms)return false;for(var k in ORG.perms){if(ORG.perms[k]===true)return true}return false}
 
 /* ---------- gen45: right-side quick-nav sidebar + permission tabs ---------- */
@@ -6110,7 +6268,9 @@ function sbItems(){var c=sbCtx(),L=[];
  if(c==='adm'){[['ov','ad_ov'],['cl','ad_cl'],['pl','ad_pl'],['py','ad_py'],['rq','ad_rq'],['an','ad_an'],['nt','ad_nt']].forEach(function(a){L.push({ic:a[0],lb:x(a[1]),cur:ADM.tab===a[0],go:function(){ADM.cf='';ADM.tab=a[0];admRender()}})});
   L.push({sep:1},{ic:'dash',lb:x('role_switch'),go:function(){try{setRoleDay('org');sessionStorage.setItem('mp.noadmin','1')}catch(e){}route()}});return L}
  if(c==='app'){var t=sbTabs();[].forEach.call(t.children,function(b){var k=tabKey(b);if(!k||k==='adv'||!permFor(k)||b.style.display==='none')return;L.push({ic:k,lb:(b.textContent||'').trim(),cur:/is-on|on/.test(b.className)&&b.className.indexOf('is-on')>-1,go:function(){b.click()}})});
-  try{if(window.__mpIsOwner&&window.__mpIsOwner()){L.push({sep:1},{ic:'sh',lb:'صلاحيات فريق العمل',go:function(){try{window.__xmTeamOpen&&window.__xmTeamOpen()}catch(e){}}});L.push({ic:'an',lb:'سجل العمليات',go:function(){try{window.__oplogOpen&&window.__oplogOpen()}catch(e){}}})}}catch(e){}
+  try{if(window.__mpIsOwner&&window.__mpIsOwner()){L.push({sep:1},{ic:'sh',lb:'صلاحيات فريق العمل',go:function(){try{window.__xmTeamOpen&&window.__xmTeamOpen()}catch(e){}}});L.push({ic:'an',lb:'سجل العمليات',go:function(){try{window.__oplogOpen&&window.__oplogOpen()}catch(e){}}})}
+  if((window.__mpRole==='owner'||window.__mpRole==='manager'||window.__mpRole==='assistant'))L.push({ic:'emp',lb:'إضافة حساب',go:function(){try{window.__accOpen&&window.__accOpen()}catch(e){}}})
+  if(window.__mpIsOwner&&window.__mpIsOwner()||window.__mpRole==='manager')L.push({ic:'nt',lb:'موافقات الحسابات',go:function(){try{window.__aprOpen&&window.__aprOpen()}catch(e){}}})}catch(e){}
   if(IS_ADMIN){L.push({sep:1},{ic:'sh',lb:x('ad_t'),adm:1,go:function(){sessionStorage.removeItem('mp.noadmin');setRoleDay('adm');location.reload()}})}return L}
  return L}
 function sbRender(){var L=sbItems();SB.el.innerHTML='<div class="xs-t"><span>'+esc(sbCtx()==='adm'?x('ad_t'):((ORG&&ORG.name)||'Mosaed'))+'</span><button type="button" aria-label="Close" id="xs-x">\u00d7</button></div><div class="xs-l">'+L.map(function(a,i){return a.sep?'<hr>':'<button type="button" data-i="'+i+'" class="'+(a.cur?'cur ':'')+(a.adm?'adm':'')+'">'+sbIc(a.ic)+'<span>'+esc(a.lb)+'</span></button>'}).join('')+'</div>';
@@ -8581,7 +8741,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x50';
+ var BUILD='v9-0-91-x53';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
