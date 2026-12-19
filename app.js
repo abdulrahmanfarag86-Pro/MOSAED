@@ -218,7 +218,14 @@ function FIEMP(p){var q=Nt(),c=q.tr,emp=p.emp,IT=q.items||{next:1,list:[]},cfg=q
  var b0=(0,jt.useState)(0),tk=b0[0],bump=b0[1];
  var bumpf=function(){bump(function(x){return x+1})};
  var closed=false;try{var _cm=((q.closed||{}).m||{})[ym];if(_cm){if(_cm.st==='closed')closed=true;else if(_cm.cc){var _ls=emp.links||[];for(var _i=0;_i<_ls.length;_i++){if(_ls[_i]&&_cm.cc[_ls[_i].c]){closed=true;break}}}}}catch(e){}
- var owner=false,mgr=false;try{var rl=String(window.__mpRole||'');owner=rl==='owner';mgr=(rl==='owner'||rl==='manager')}catch(e){}
+ /* x55: a general admin linked to this employee's branch is owner-equivalent for that branch */
+ var owner=false,mgr=false;
+ try{
+  var rl=String(window.__mpRole||'');
+  var adminLinked=(rl==='admin')&&((emp.links||[]).some(function(l){return l&&l.c&&window.__mpOwnerFor&&window.__mpOwnerFor(l.c)}));
+  owner=(rl==='owner')||adminLinked;
+  mgr=(owner||rl==='manager');
+ }catch(e){}
  var can=mgr&&(!closed||owner);
  var kn={ded:c("\u062e\u0635\u0645","Deduction"),allow:c("\u0628\u062f\u0644","Allowance"),bonus:c("\u0645\u0643\u0627\u0641\u0623\u0629","Bonus"),ot:c("\u0625\u0636\u0627\u0641\u064a","Overtime"),abs:c("\u062e\u0635\u0645 \u0627\u0644\u063a\u064a\u0627\u0628","Absence deduction"),perf:c("\u0645\u0643\u0627\u0641\u0623\u0629 \u0627\u0644\u0623\u062f\u0627\u0621","Performance bonus")};
  var links=emp.links||[];
@@ -708,6 +715,10 @@ function PFLIVE06(emp,ym,no,cfg,disp){
  var T06=PFTODAY();
  PFROWS().list.forEach(function(r){if(r&&r.emp===emp&&String(r.date).slice(0,7)===ym&&String(r.date)<=T06&&(r.fac?r.fac===f:D06))oldBy[r.date]=r});
  var map={};days.forEach(function(r){if(String(r.period)<=T06)map[r.period]=r.scores||{}});
+ /* x55: a day the facility does not work (weekly off day or a holiday) is not part of the month at all.
+    A row saved on such a day never enters the per-criterion count, so it cannot raise or lower anyone. */
+ var WS={};(den.set||[]).forEach(function(d){WS[d]=1});
+ var isWork=function(d){return !den.set||!den.set.length||WS[d]===1};
  Object.keys(oldDays).forEach(function(d){var x=oldDays[d];if(d.slice(0,7)===ym&&d<=T06&&x&&(x.fac?x.fac===f:D06)&&Array.isArray(x.emp)&&x.emp.indexOf(emp)>=0&&!map[d]&&!oldBy[d])oldBy[d]={date:d,miss:[]}});
  crit.forEach(function(c){
   if(!PFCRITON(emp,c.id))return;
@@ -715,8 +726,8 @@ function PFLIVE06(emp,ym,no,cfg,disp){
   if(isM){nm++;v=m&&m.scores?m.scores[c.id]:undefined;if(v===true||v===false){seen=1;hits=v?1:0;md++}}
   else{
    nd++;
-   Object.keys(map).forEach(function(d){if(!PFON(c,d))return;var v=map[d][c.id];if(v===true||v===false){seen++;if(v)hits++;dc[d]=1}});
-   Object.keys(oldBy).forEach(function(d){if(map[d]||!PFON(c,d))return;var row=oldBy[d],marker=oldDays[d];if((!row.miss||!row.miss.length)&&!(marker&&(marker.fac?marker.fac===f:D06)&&Array.isArray(marker.emp)&&marker.emp.indexOf(emp)>=0))return;var vv=PFSAVEDBOOL07(row,c.id,true);if(vv!==true&&vv!==false)return;seen++;if(vv===true)hits++;dc[d]=1});
+   Object.keys(map).forEach(function(d){if(!isWork(d)||!PFON(c,d))return;var v=map[d][c.id];if(v===true||v===false){seen++;if(v)hits++;dc[d]=1}});
+   Object.keys(oldBy).forEach(function(d){if(!isWork(d)||map[d]||!PFON(c,d))return;var row=oldBy[d],marker=oldDays[d];if((!row.miss||!row.miss.length)&&!(marker&&(marker.fac?marker.fac===f:D06)&&Array.isArray(marker.emp)&&marker.emp.indexOf(emp)>=0))return;var vv=PFSAVEDBOOL07(row,c.id,true);if(vv!==true&&vv!==false)return;seen++;if(vv===true)hits++;dc[d]=1});
   }
   var r=seen?hits/seen:null,mdays=PFEMPMDAYS06(emp,no,den.set||[]),mden=0;
   if(!isM){for(var mi=0;mi<mdays.length;mi++){if(mdays[mi]<=T06&&PFON(c,mdays[mi]))mden++}}
@@ -1004,6 +1015,8 @@ function PFGAUGE(p){
  function L(a,b){return isEn?b:a}
  p=p||{};
  var tp=(p.pct==null?null:p.pct);
+ /* x55: rows:null renders the ring alone — no criteria bars and no empty line */
+ var noRows=(p.rows===null||p.rows===false);
  var rows=p.rows||[],chips=p.chips||[];
  var RING_R=66,RING_C=2*Math.PI*RING_R,RING_D=(tp==null?0:(RING_C*Math.max(0,Math.min(100,tp))/100));
  var arcProps={cx:100,cy:100,r:RING_R,fill:'none','stroke-width':26,'stroke-linecap':'butt','stroke-dasharray':RING_D.toFixed(1)+' '+RING_C.toFixed(1)};
@@ -1040,7 +1053,7 @@ function PFGAUGE(p){
    arcAt(-4.6,'url(#pfgspec)',{'stroke-width':8})
   ]):null
  ]);
- var rowsBox=h('div',{key:'r',className:'pfg-rows'},rows.length?rows.map(function(a,ix){
+ var rowsBox=noRows?null:h('div',{key:'r',className:'pfg-rows'},rows.length?rows.map(function(a,ix){
   /* numbers stay in their own LTR runs so RTL never reorders "0 / 200" into "200 / 0" */
   var LTR=function(t){return h('bdi',{dir:'ltr',style:{unicodeBidi:'isolate'}},t)};
   var bits=[LTR(a.pct==null?'—':(String(a.pct)+'%'))];
@@ -1248,10 +1261,12 @@ function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)
   if(b.pct!=null)bp.push(b.pct);
   pairs.forEach(function(p){allPairs.push(p)});
  });
- var fb={pct:bp.length?r1(bp.reduce(function(a,b){return a+b},0)/bp.length):null,rows:aggP(allPairs).rows};
+ /* x55: the facility figure stands alone. Its per-criterion bars are gone (his call: «هي ما لها لازمة»);
+    the same criteria rows stay inside each branch card, which keeps its own aggP above. */
+ var fb={pct:bp.length?r1(bp.reduce(function(a,b){return a+b},0)/bp.length):null,rows:null};
  var Z=function(v){return v},ZR=function(rs){return (rs||[])};
  var EMPTY=L('لسه ما اتسجلش تقييم يومي الشهر ده. التقييم بيتسجّل من تاب «الحضور» — علّم اللي عدّى واضغط حفظ.','No daily scoring saved for this month yet. Scoring is done from the Attendance tab — tick who passed and save.');
- var out=[h(PFGAUGE,{key:'fac',bare:true,empty:EMPTY,title:L('المنشأة','Facility')+' \u00b7 '+ym,pct:Z(fb.pct),rows:ZR(fb.rows)})];
+ var out=[h(PFGAUGE,{key:'fac',bare:true,empty:EMPTY,title:L('المنشأة','Facility')+' \u00b7 '+ym,pct:Z(fb.pct),rows:null})];
  var centreRow=function(el){try{if(!el)return;var cs=[].slice.call(el.querySelectorAll('.pfg-bare'));if(!cs.length)return;
   var mid=cs[Math.floor((cs.length-1)/2)],rr=el.getBoundingClientRect(),mr=mid.getBoundingClientRect();
   el.scrollLeft=el.scrollLeft+((mr.left+mr.width/2)-(rr.left+rr.width/2));
@@ -1596,6 +1611,9 @@ function PERFCRIT(){
 function pfToast(txt,bad){try{var d=document.getElementById('pf-toast');if(!d){d=document.createElement('div');d.id='pf-toast';document.body.appendChild(d)}d.className=bad?'bad':'';d.textContent=txt;d.style.display='block';clearTimeout(window.__pfTT);window.__pfTT=setTimeout(function(){try{d.style.display='none'}catch(e){}},3800)}catch(e){}}
 function pfDayTxt(d){try{return new Date(String(d)+'T00:00:00').toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit'})}catch(e){return String(d)}}
 function pfClockTxt(){try{return new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
+/* x55: «حفظ للفريق» writes the employees he edited or already recorded, not the whole staff —
+   an untouched colleague is no longer written as a zero day. */
+var PFTOUCH={};
 function PERFEV(p){p=p||{};
  PERFCSS();PFSNAP();
  var h=El.createElement;
@@ -1621,7 +1639,7 @@ function PERFEV(p){p=p||{};
     misses: a miss:[] row is a note-only row and must not make the day read as scored. */
  function base(id){var r=rowOf(id),m={},legacy=!!((r&&r.miss&&r.miss.length)||savedIn(id));act.forEach(function(c){m[c.id]=PFSAVEDBOOL07(r,c.id,legacy)===true?1:0});return m}
  function dkey(id){return String(id)+'_'+String(day)} function state(id){var _k=dkey(id);if(draft[_k])return draft[_k];var m=base(id);var o=Object.assign({},draft);o[_k]=m;return m}
- function tog(id,cid){var _k=dkey(id);var cur=Object.assign({},state(id));cur[cid]=cur[cid]?0:1;var o=Object.assign({},draft);o[_k]=cur;setDraft(o);setMsg('');setBad(false)}
+ function tog(id,cid){var _k=dkey(id);var cur=Object.assign({},state(id));cur[cid]=cur[cid]?0:1;var o=Object.assign({},draft);o[_k]=cur;setDraft(o);PFTOUCH[_k]=1;setMsg('');setBad(false)}
  function flashSaved(keys){var stamp=Date.now();setFl(function(prev){var next=Object.assign({},prev);keys.forEach(function(k){next[k]=stamp});return next});setTimeout(function(){setFl(function(prev){var next=Object.assign({},prev);keys.forEach(function(k){if(next[k]===stamp)delete next[k]});return next})},2900)}
  function dayTot(id){var m=state(id),ach=0,poss=0,n=0;act.forEach(function(c){var mx=PFW(c);poss+=mx;if(m[c.id]){ach+=mx;n++}});return {ach:ach,poss:poss,n:n,pct:poss>0?Math.round(ach/poss*1000)/10:null}}
  function team(){var ach=0,poss=0;staff.forEach(function(e){var t=dayTot(e.id);ach+=t.ach;poss+=t.poss});return {ach:ach,poss:poss,pct:poss>0?Math.round(ach/poss*1000)/10:null}}
@@ -1629,7 +1647,9 @@ function PERFEV(p){p=p||{};
   if(closed){setMsg(L('الشهر ده مقفل. افتحه من الرواتب لو محتاج تعدّل.','This month is closed. Reopen it in Payroll to edit.'));setBad(true);return}
   var o=PFROWS(),dd=PFDAYS(),who=PFWHO(),n=0,at=PFNOW();
   var inc=[],savedBy={};
-  staff.forEach(function(e){
+  var use=staff.filter(function(e){var k=dkey(e.id);return PFTOUCH[k]||rowOf(e.id)||savedIn(e.id)});
+  if(!use.length){setMsg(L('مفيش حد اتعدّل أو اتسجل في اليوم ده — علّم اللي عدّى الأول.','Nothing edited or recorded on this day yet — tick who passed first.'));setBad(true);return}
+  use.forEach(function(e){
    inc.push(e.id);savedBy[e.id]={at:at,by:who};
    var m=state(e.id),miss=[],scores={};
    act.forEach(function(c){scores[c.id]=!!m[c.id];if(!m[c.id])miss.push({id:c.id,name:c.name,max:Math.round(PFW(c))/10})});
@@ -1644,7 +1664,7 @@ function PERFEV(p){p=p||{};
   var _dp=dd.days[day]||{},_u=(_dp.emp||[]).slice();inc.forEach(function(x){if(_u.indexOf(x)<0)_u.push(x)});dd.days[day]={at:at,by:who,n:n,emp:_u,savedBy:Object.assign({},(_dp.savedBy||{}),savedBy)};if(FK){dd.days[day].byFac=Object.assign({},(_dp.byFac||{}));dd.days[day].byFac[FK]=inc.slice()}
   PFWR('attapp:perfdays.v1',dd);
   try{addLog(L('حفظ أداء يوم ','Saved daily performance ')+day+' · '+n+' '+L('موظف','employees'),'','perf')}catch(x){}
-  setDraft(function(prev){var next=Object.assign({},prev);staff.forEach(function(e){delete next[dkey(e.id)]});return next});bump(tk+1);
+  setDraft(function(prev){var next=Object.assign({},prev);staff.forEach(function(e){delete next[dkey(e.id)];delete PFTOUCH[dkey(e.id)]});return next});bump(tk+1);
   setMsg(L('اتحفظ للفريق. اليوم ده بقى داخل في التغطية.','Saved for the team. This day now counts towards coverage.'));
   setBad(false);   flashSaved(staff.map(function(e){return dkey(e.id)}));   pfToast(L('اتحفظ أداء يوم ','Saved performance for ')+pfDayTxt(day)+' · '+pfClockTxt()+' · '+n+' '+L('موظف','employees'));
  }
@@ -1674,7 +1694,7 @@ function PERFEV(p){p=p||{};
  function tickAll(e){
   if(closed)return;
   var m={};act.forEach(function(c){m[c.id]=1});
-  var o=Object.assign({},draft);o[dkey(e.id)]=m;setDraft(o);
+  var o=Object.assign({},draft);o[dkey(e.id)]=m;setDraft(o);PFTOUCH[dkey(e.id)]=1;
   setMsg(L('كل المعايير متعلّمة لـ '+e.name+'. اضغط حفظ لتثبيت اليوم.','All criteria ticked for '+e.name+'. Press Save to record the day.'));setBad(false);
  }
  function allClear(){
@@ -2413,13 +2433,13 @@ var L0=d.list.filter(function(r){return adm?r.st==="p":r.by===me}).slice(-10).re
 var nm=function(id){var e=E.list.find(function(x){return x.id===id});return e?e.name:"#"+id};
 var done=function(r,s,txt){var d2=APRget();d2.list.forEach(function(x){if(x.id===r.id){x.st=s;x.dec=Nn(new Date)}});APRset(d2);st(tk+1);if(txt)al(txt)};
 var ok=function(r){var it=r.item,_cm=cz&&cz.m&&cz.m[r.ym];
-if(_cm&&(_cm.st==="closed"||(_cm.cc&&it.c&&_cm.cc[it.c]))){if(!closedWrite(r.ym,String(r.id),"status",String(r.st||"p"),"a","apr",{req:String(r.id),emp:String(nm(it.emp)),amt:String(it.amt)})){APRtoast(ar?"الشهر "+r.ym+" مغلق. أعد فتحه أولًا.":"Month "+r.ym+" is closed. Reopen it first.");return}}
+if(_cm&&(_cm.st==="closed"||(_cm.cc&&it.c&&_cm.cc[it.c]))){if(!closedWrite(r.ym,String(r.id),"status",String(r.st||"p"),"a","apr",{req:String(r.id),emp:String(nm(it.emp)),amt:String(it.amt)},it.c)){APRtoast(ar?"الشهر "+r.ym+" مغلق. أعد فتحه أولًا.":"Month "+r.ym+" is closed. Reopen it first.");return}}
 if(r.ty==="adv"){sa({next:ad.next+1,list:[...ad.list,Object.assign({},it,{id:ad.next})]});done(r,"a",(ar?"اعتماد سلفة مساعد (":"Approved assistant advance (")+r.by+"): "+nm(it.emp)+" "+Y(G(it.amt)))}
 else{
 if(r.ym===ym){sf({next:fn.next+1,list:[...fn.list,Object.assign({},it,{id:fn.next,st:"a"})]})}else{var F=HTrd("f."+r.ym)||{next:1,list:[]};F={next:F.next+1,list:[...F.list,Object.assign({},it,{id:F.next,st:"a"})]};try{localStorage.setItem("attapp:f."+r.ym,JSON.stringify(F))}catch(x){}}
 done(r,"a",(ar?"اعتماد خصم مساعد (":"Approved assistant deduction (")+r.by+"): "+nm(it.emp)+" "+Y(G(it.amt)))}};
 var no=function(r){var it=r.item,_cm=cz&&cz.m&&cz.m[r.ym];
-if(_cm&&(_cm.st==="closed"||(_cm.cc&&it.c&&_cm.cc[it.c]))){if(!closedWrite(r.ym,String(r.id),"status",String(r.st||"p"),"r","apr",{req:String(r.id),emp:String(nm(it.emp)),amt:String(it.amt)})){APRtoast(ar?"الشهر "+r.ym+" مغلق. أعد فتحه أولًا.":"Month "+r.ym+" is closed. Reopen it first.");return}}
+if(_cm&&(_cm.st==="closed"||(_cm.cc&&it.c&&_cm.cc[it.c]))){if(!closedWrite(r.ym,String(r.id),"status",String(r.st||"p"),"r","apr",{req:String(r.id),emp:String(nm(it.emp)),amt:String(it.amt)},it.c)){APRtoast(ar?"الشهر "+r.ym+" مغلق. أعد فتحه أولًا.":"Month "+r.ym+" is closed. Reopen it first.");return}}
 done(r,"r",(ar?"رفض طلب مساعد (":"Rejected assistant request (")+r.by+"): "+nm(it.emp)+" "+Y(G(it.amt)))};
 return(0,T.jsxs)(Ot,{icon:"shield",title:adm?(ar?"طلبات المساعدين بانتظار اعتمادك":"Assistant requests awaiting your approval"):(ar?"طلباتك التي تتجاوز حدك":"Your requests over your limit"),children:[
 (0,T.jsx)(w,{children:adm?(ar?"هذه بنود تجاوزت الحد المسموح للمساعد. لا تُسجَّل في الرواتب إلا بعد اعتمادك.":"These items went over the assistant's limit. They are not recorded in payroll until you approve."):(ar?"لا تُسجَّل هذه البنود إلا بعد اعتماد المدير.":"These items are recorded only after the admin approves.")}),
@@ -2504,7 +2524,7 @@ function FINC(pr){
   var say=function(msg){try{APRtoast(msg)}catch(e){try{alert(msg)}catch(x){}}};
   var save=function(){try{var v=calc();if(!(v>0)||!String(o||"").trim()){say(c("اكتب اسم البند ومبلغ أكبر من صفر.","Enter an item name and an amount above zero."));return}
     if(!(function(){try{var _b=(sc==='all')?((t.clinics||[]).map(function(_,i2){return i2+1})):(scl||[]);for(var _i=0;_i<_b.length;_i++){var _g=window.__mpBranchLock(u,_b[_i]);if(!_g.ok){say(_g.why);return false}}return true}catch(e){return true}})())return;
-    if(f&&!closedWrite(u,String(o||"").trim(),"item",edOn?JSON.stringify({kind:ed.kind,sub:ed.sub,amt:ed.amt,mode:ed.mode,from:ed.from||"",on:ed.on!==!1,scope:ed.scope||"all"}):null,JSON.stringify({kind:k,sub:String(o||"").trim(),amt:String(v),mode:md,from:String(fr||"").trim(),on:edOn?(ed.on!==!1):!0,scope:sc}),"")){say(y?"الشهر مغلق: صاحب المنشأة بس اللي يعدّل بند في شهر مقفول.":"Month closed: only the facility owner may edit an item in a closed month.");return}
+    if(f&&!closedWrite(u,String(o||"").trim(),"item",edOn?JSON.stringify({kind:ed.kind,sub:ed.sub,amt:ed.amt,mode:ed.mode,from:ed.from||"",on:ed.on!==!1,scope:ed.scope||"all"}):null,JSON.stringify({kind:k,sub:String(o||"").trim(),amt:String(v),mode:md,from:String(fr||"").trim(),on:edOn?(ed.on!==!1):!0,scope:sc}),"",sc==='all'?0:(scl[0]||0))){say(y?"الشهر مغلق: صاحب المنشأة بس اللي يعدّل بند في شهر مقفول.":"Month closed: only the facility owner may edit an item in a closed month.");return}
     var ob={kind:k,sub:String(o).trim(),mode:md,amt:String(v),pctBase:md==="pct"?pb:"",scope:sc,sc:sc==="all"?[]:scl,c:sc==="all"?0:(scl[0]||0),why:String(D||"").trim(),on:edOn?(ed.on!==!1):!0,created:edOn&&ed.created?ed.created:Date.now(),emps:pkOn?pk.slice():[]};
     ob.from=String(fr||"").trim()||(edOn?(ed.from||""):(ym||""));if(edOn){SIT({next:IT.next,list:IT.list.map(function(z){return z.id===ed.id?{...z,...ob}:z})});s(c("تعديل بند مالي","Financial item edited")+": "+ob.sub,ob.why);edS(null)}
     else{SIT({next:IT.next+1,list:[...IT.list,{id:IT.next,...ob}]});s(c("بند مالي جديد","New financial item")+": "+ob.sub,ob.why)}
@@ -2641,8 +2661,8 @@ function CLMAN(p){var id=p.id,a1=jt.useState(""),txt=a1[0],setTxt=a1[1],a2=jt.us
  return(0,S.jsx)("div",{className:"att-card clman",children:kids})}
 function CLLIST(cards,t,e,csel,setCsel,ss){if(csel>0&&t.clinics[csel-1])return[cards[csel-1],(0,S.jsx)("div",{className:"set-cards",children:(0,S.jsxs)("div",{className:"att-card",id:"cl-exp-go",children:[(0,S.jsx)("strong",{children:e("تبويب المصروفات","Expense tabs")}),(0,S.jsx)("div",{className:"att-sub",children:e("أسماء تبويبات المصروفات (واحدة لكل المنشآت)","Expense tab names (shared by all facilities)")}),(0,S.jsx)("button",{type:"button",className:"att-btn",id:"cl-exp-go-btn",style:{width:"100%",minHeight:44,marginTop:10},onClick:function(){FINPEND='tabs';ss('fin');setTimeout(function(){var el=document.getElementById('fin-sec-body');if(el){el.scrollIntoView({block:'start'});var f=el.querySelector('input,textarea');if(f)try{f.focus({preventScroll:true})}catch(x){}}},220)},children:e("افتح تبويب المصروفات","Open expense tabs")})]})},"clexp")];return[(0,S.jsx)("div",{className:"set-cards",children:t.clinics.map(function(cl,ci){var lc=window.__chkGetLoc?window.__chkGetLoc(ci+1):null;return(0,S.jsxs)("button",{type:"button",className:"att-btn set-card","data-clinic":ci+1,onClick:function(){setCsel(ci+1)},children:[(0,S.jsx)("span",{className:"set-ic",children:IC("cl")}),(0,S.jsxs)("span",{className:"set-tx",children:[(0,S.jsx)("b",{children:(cl.name||e("المنشأة "+(ci+1),"Facility "+(ci+1)))+(cl.active===!1?e(" (معطّل)"," (disabled)"):"")}),(0,S.jsx)("small",{children:(cl.address?cl.address+" \xB7 ":"")+(lc?e("موقع الحضور محدد","Check-in location set"):e("موقع الحضور غير محدد","Check-in location not set"))})]})]},"cc"+ci)})},"clist")]}
 function isOwner(){try{return typeof window.__mpIsOwner==='function'?window.__mpIsOwner():false}catch(e){return false}}
-function closedWrite(ym,item,field,from,to,why,extra){/* صاحب المنشأة بس يكتب في شهر مقفول، وكل كتابة بتتسجل */
- if(isOwner()){try{var _e={ym:ym,item:item,field:field,from:from,to:to,why:why};
+function closedWrite(ym,item,field,from,to,why,extra,no){/* x55: صاحب المنشأة — أو مدير النظام المربوط بالفرع — يكتب في شهر مقفول، وكل كتابة بتتسجل */
+ if(window.__mpOwnerFor(no)){try{var _e={ym:ym,item:item,field:field,from:from,to:to,why:why};
   if(extra&&typeof extra==='object'){for(var _k in extra)if(Object.prototype.hasOwnProperty.call(extra,_k)&&extra[_k]!==undefined&&extra[_k]!==null)_e[_k]=extra[_k]}
   window.__mpAudit&&window.__mpAudit(_e)}catch(e){}
   return true}
@@ -2660,10 +2680,31 @@ window.__mpBranchLocked=function(ym,no){
 window.__mpBranchName=function(no){
  try{var cl=(JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}').clinics||[])[+no-1];return (cl&&cl.name)||('#'+no)}catch(e){return '#'+no}
 };
+/* x55: «مدير النظام العام» is owner-equivalent inside the facilities he is linked to, and has nothing
+   outside them. One rule, consulted by every closed-month and closed-branch lock below.
+   Role 'owner' is unchanged. Linked = the branch the team file appoints him to; when this device holds no
+   team record for him at all he counts as linked, the same fail-open rule managers already use. */
+window.__mpAdminLinked=function(no){
+ try{
+  var cfg={};try{cfg=JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}')}catch(e){}
+  var mine=(typeof FACMY==='function')?FACMY(cfg):[];
+  if(!window.__mpMyEntry())return true;
+  if(no==null||no===''||!+no)return (mine||[]).length>0;
+  return (mine||[]).indexOf(+no)>=0;
+ }catch(e){return true}
+};
+window.__mpOwnerFor=function(no){
+ try{
+  var rl=String(window.__mpRole||'');
+  if(rl==='owner')return true;
+  if(rl!=='admin')return false;
+  return !!window.__mpAdminLinked(no);
+ }catch(e){return false}
+};
 window.__mpBranchLock=function(ym,no){
  var locked=window.__mpBranchLocked(ym,no);
  if(!locked)return {ok:true};
- if(isOwner())return {ok:true,owner:true};
+ if(window.__mpOwnerFor(no))return {ok:true,owner:true};
  return {ok:false,why:'شهر '+window.__mpBranchName(no)+' مقفول. صاحب المنشأة بس اللي يعدّل فيه — تقدر تشوف وتطبع وتصدّر.'};
 };
 /* x44: a manager (one branch or several) acts only inside his own branches.
@@ -2682,7 +2723,9 @@ window.__mpMyEntry=function(){
 window.__mpBranchAllowed=function(no){
  try{
   var rl=String(window.__mpRole||'');
-  if(!rl||rl==='owner'||rl==='admin')return true;
+  if(!rl||rl==='owner')return true;
+  /* x55: a general admin acts only inside the facilities he is linked to */
+  if(rl==='admin')return !!window.__mpAdminLinked(+no);
   if(rl!=='manager'){var ac=(window.__attClinics&&window.__attClinics());if(ac&&ac.length)return ac.indexOf(+no)>=0;return true}
   /* not in the team file at all (never synced here) → do not lock anyone out */
   if(!window.__mpMyEntry())return true;
@@ -5772,8 +5815,8 @@ try{window.__flPlay=flPlay;window.__flReset=function(){FL_BUSY=false;if(FL_RA)ca
 function LL(a,e){return (lang()==='en')?e:a}
 var PERMS=[['att','الحضور والانصراف','Attendance'],['join','طلبات الانضمام','Join requests'],['emp','الموظفون','Employees'],['bon','المكافآت','Bonuses'],['adv','السلف','Advances'],['rep','التقارير','Reports'],['set','الإعدادات','Settings'],['pay','الرواتب (حساسة)','Payroll (sensitive)']];
 function myPerm(k){if(!ORG)return false;if(ORG.role==='owner'||ORG.role==='manager')return true;if(ORG.role!=='assistant'||ORG.suspended)return false;return !!(ORG.perms&&ORG.perms[k])}
-function teamCard(){return '';return '<div class="gt-c"><button type="button" class="gt-big alt" id="xp-team">'+IC2.users+esc(LL('فريق الإدارة','Management team'))+'</button></div>'}
-document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('#xp-team');if(t)openTeam()});
+function teamCard(){if(!IS_ADMIN)return '';return '<div class="gt-c"><button type="button" class="gt-big alt" id="xp-team">'+IC2.users+esc(LL('فريق الإدارة','Management team'))+'</button></div>'}
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('#xp-team');if(t)openTeamPlatform()});
 function TMKEYS(m){
  var f=(m&&m.perms&&Array.isArray(m.perms.facs))?m.perms.facs.map(String):[];
  return f.length?f:null;
@@ -5858,6 +5901,91 @@ var ROLE='assistant',HH=tmHost();
    if(a[1]==='remove'){await tmClearLink(c&&c.user_id)}
    call('team_member_state',{p_org:ORG.id,p_user:c.user_id,p_action:a[1]},LL('تم','Done'))}})
 }
+/* x55: the platform panel keeps its own team screen — the one it had before the facility screen
+   took over the shared code: the add-by-email card, the team_add_by_email handler and its original
+   labels. The facility screen (app menu) keeps today's members view in openTeam() below. */
+async function openTeamPlatform(){
+ function tmHost(){return $('#ov-b',ov)}
+ ovOpen(LL('فريق الإدارة','Management team'),skel(3));
+ var r=await sb.rpc('team_list',{p_org:ORG.id});if(r.error){tmHost().innerHTML=msg('er',errText(r.error));return}
+ var D=r.data||{},M=D.members||[],C=D.candidates||[],G=D.log||[]; try{var fkr=await sb.rpc('team_facilities',{p_org:ORG.id});var FK={};((fkr&&!fkr.error&&fkr.data)||[]).forEach(function(z){FK[z.user_id]=z.facility_key});try{localStorage.setItem('attapp:team.v1',JSON.stringify({at:Date.now(),members:(D.members||[]).map(function(m){return {id:m.user_id,name:m.name||m.email||'',role:m.role,key:FK[m.user_id]||null,keys:TMKEYS(m),perms:m.perms||{}}})}))}catch(e2){}}catch(e2){}
+ function sw(id,k,on){var p=PERMS.filter(function(a){return a[0]===k})[0];return '<label class="tm-sw'+(k==='pay'?' warn':'')+'"><input type="checkbox" data-k="'+k+'"'+(on?' checked':'')+'><span>'+esc(LL(p[1],p[2]))+'</span></label>'}
+ function facChecks(m,i){
+ var L=(cfg().clinics||[]),sel=(m&&m.perms&&Array.isArray(m.perms.facs))?m.perms.facs.map(String):[];
+ var cur=String(m&&m.key||'');if(!sel.length&&cur)sel=[cur];
+ return L.map(function(cl,q){
+  var k=String(cl.key||('c'+(cl.id||(q+1))));
+  return '<label class="tm-sw" style="border-top:0"><input type="checkbox" data-facs="'+i+'" data-k="'+esc(k)+'"'+(sel.indexOf(k)>=0?' checked':'')+'><span>'+esc(cl.name)+'</span></label>';
+ }).join('');
+}
+function facOpts(m){var L=(cfg().clinics||[]),cur=m.facility_key||'',o='<option value="">'+esc(LL('بدون','None'))+'</option>';for(var q=0;q<L.length;q++){var k=L[q].key||('c'+(L[q].id||(q+1)));o+='<option value="'+esc(k)+'"'+(k===cur?' selected':'')+'>'+esc(L[q].name)+'</option>'}return o}
+ var h='<style>.tm-c{background:#fff;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 6px 18px rgba(30,86,104,.08)}.tm-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.tm-h b{font-size:15px}.tm-sw{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #e6eef1;font-size:14px}.tm-sw.warn span{color:#b4361f;font-weight:700}.tm-sw input{width:20px;height:20px;accent-color:#31accc}.tm-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tm-a button{flex:1 1 90px;min-height:40px;border-radius:12px;border:0;font:600 13px Alexandria,sans-serif;background:#31accc;color:#fff}.tm-a button.alt{background:#e3f4f9;color:#1e5668}.tm-a button.bad{background:#fbe9e7;color:#b4361f}.tm-n{font-size:12px;opacity:.75;margin-top:6px;line-height:1.7}.tm-log{font-size:12px;line-height:1.9}</style>'+
+  '<p class="gt-hint">'+esc(LL('اختر من موظفيك المرتبطين بحسابات مساعدا يساعدك في الإدارة، وحدد صلاحياته بمفاتيح. المالك وحده يغير الباقة والدفع والفريق.','Pick one of your linked employees as an assistant and set what they can do. Only the owner changes the plan, payment and the team.'))+'</p>'+
+  '<div class="tm-c"><div class="tm-h"><b>'+esc(LL('إضافة مدير أو مساعد بالإيميل','Add a manager or assistant by email'))+'</b></div><div class="tm-n">'+esc(LL('اكتب الإيميل المسجل للشخص في النظام بالضبط. تقدر تضيف أكتر من شخص، واحد بعد الآخر.','Type the exact email the person registered with. You can add several people, one after another.'))+'</div><input id="tm-em" type="email" dir="ltr" autocomplete="off" placeholder="name@example.com" style="width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border:1.5px solid #b9dbe6;border-radius:12px;font:inherit;font-size:16px;margin-top:8px">'+
+  '<div class="tm-a" id="tm-role"><button type="button" data-r="assistant">'+esc(LL('مساعد','Assistant'))+'</button><button type="button" class="alt" data-r="manager">'+esc(LL('مدير فرع','Branch manager'))+'</button><button type="button" class="alt" data-r="branches_manager">'+esc(LL('مدير فروع','Branches manager'))+'</button></div>'+
+  '<div id="tm-pp"><label class="tm-sw" style="border-top:0"><input type="checkbox" id="tm-all"><span><b>'+esc(LL('كل الصلاحيات','All permissions'))+'</b></span></label>'+PERMS.map(function(p){return '<label class="tm-sw'+(p[0]==='pay'?' warn':'')+'"><input type="checkbox" data-n="'+p[0]+'"><span>'+esc(LL(p[1],p[2]))+'</span></label>'}).join('')+'</div>'+
+  '<div class="tm-n" id="tm-rn"></div><div class="tm-a"><button id="tm-add" type="button">'+esc(LL('إضافة','Add'))+'</button></div><div id="tm-am"></div></div>'+
+  '<h3>'+esc(LL('المديرون والمساعدون','Managers and assistants'))+'</h3>';
+ h+=M.length?M.map(function(m,i){return '<div class="tm-c" data-m="'+i+'"><div class="tm-h"><b>'+esc(m.name||m.email)+'</b>'+(TMISBR(m)?tmTag('ok',LL('مدير فروع','Branches manager')):(m.role==='manager'?tmTag('ok',LL('مدير فرع','Branch manager')):''))+(m.suspended?tmTag('bad',LL('معلّق','Suspended')):tmTag('ok',LL('نشط','Active')))+'</div><div class="tm-n" dir="ltr" style="margin:0 0 6px">'+esc(m.email||'')+'</div>'+(TMISBR(m)?('<div class="tm-n" style="margin:8px 0 4px">'+esc(LL('الفروع','Branches'))+'</div>'+facChecks(m,i)):('<div class="tm-n" style="margin:8px 0 4px">'+esc(LL('المنشأة','Facility'))+'</div><select data-fk="'+i+'" style="width:100%;box-sizing:border-box;min-height:42px;padding:8px 10px;border:1.5px solid #b9dbe6;border-radius:12px;font:inherit;font-size:15px;background:#fff;margin:0 0 8px">'+facOpts(m)+'</select>'))+((m.role==='manager')?'<div class="tm-n">'+esc(LL('مدير: كل الصلاحيات بما فيها الرواتب، ومش بيعدّل في شهر مقفول.','Manager: all permissions including payroll, and cannot edit a closed month.'))+'</div>':PERMS.map(function(p){return sw(i,p[0],m.perms&&m.perms[p[0]])}).join('')+
+   (m.role==='manager'?'':'<div class="tm-n">'+esc(LL('الرواتب مقفولة إلا لو فتحتها. التغيير يسري فورا.','Payroll stays locked unless you turn it on. Changes apply at once.'))+'</div>'))+
+   '<div class="tm-a">'+(m.role==='manager'?'':'<button data-save="'+i+'">'+esc(LL('حفظ الصلاحيات','Save'))+'</button>')+'<button class="alt" data-st="'+i+'|'+(m.suspended?'activate':'suspend')+'">'+esc(m.suspended?LL('تفعيل','Activate'):LL('تعليق','Suspend'))+'</button><button class="bad" data-st="'+i+'|remove">'+esc(LL('إزالة','Remove'))+'</button></div></div>'}).join(''):'<div class="tm-n">'+esc(LL('لا يوجد مساعدون بعد.','No assistants yet.'))+'</div>';
+ h+='<h3>'+esc(LL('حسابات الموظفين','Employee accounts'))+'</h3>';
+ h+=C.length?C.map(function(c,i){var sus=c.status==='S';return '<div class="tm-c"><div class="tm-h"><b>'+esc(c.name)+'</b>'+(sus?tmTag('bad',LL('معلّق','Suspended')):tmTag('ok',LL('نشط','Active')))+'</div><div class="tm-n" dir="ltr">'+esc(c.email||'')+'</div><div class="tm-a">'+
+   '<button data-mk="'+i+'">'+esc(LL('اجعله مساعدا','Make assistant'))+'</button><button class="alt" data-cs="'+i+'|'+(sus?'activate':'suspend')+'">'+esc(sus?LL('تفعيل','Activate'):LL('تعليق','Suspend'))+'</button><button class="bad" data-cs="'+i+'|remove">'+esc(LL('إزالة من المنشأة','Remove'))+'</button></div></div>'}).join(''):'<div class="tm-n">'+esc(LL('لا توجد حسابات موظفين مرتبطة.','No linked employee accounts.'))+'</div>';
+ h+='<h3>'+esc(LL('سجل التغييرات','Change log'))+'</h3><div class="tm-c tm-log">'+(G.length?G.map(function(g){return esc(new Date(g.at).toLocaleString(lang()==='en'?'en-GB':'ar-EG'))+' · '+esc(g.action)}).join('<br>'):esc(LL('لا يوجد.','Empty.')))+'</div><div id="tm-m"></div>';
+ tmHost().innerHTML=h;
+var ROLE='assistant',HH=tmHost();
+ function rnote(){var m=(ROLE==='manager'||ROLE==='branches_manager');HH.querySelector('#tm-pp').style.display=m?'none':'';HH.querySelector('#tm-rn').textContent=m?(ROLE==='branches_manager'?LL('مدير الفروع: نفس صلاحيات المدير بالظبط، على الفروع اللي تحددها بس، ومش بيعدّل في شهر مقفول.','Branches manager: exactly the manager permissions, on the branches you assign only, and cannot edit a closed month.'):LL('المدير يحصل على كل الصلاحيات بما فيها الرواتب وكل مبالغها. المالك وحده يبقى المتحكم في الباقة والدفع والفريق.','A manager gets every permission including payroll and all salary amounts. Only the owner keeps control of the plan, payment and team.')):LL('المساعد يحصل فقط على ما تفعّله له. الرواتب مقفولة إلا لو فعّلتها.','An assistant only gets what you turn on. Payroll stays locked unless you enable it.');
+  [].forEach.call(HH.querySelectorAll('#tm-role button'),function(x2){x2.className=x2.getAttribute('data-r')===ROLE?'':'alt'})}
+ [].forEach.call(HH.querySelectorAll('#tm-role button'),function(x2){x2.onclick=function(){ROLE=x2.getAttribute('data-r');rnote()}});
+ var al=HH.querySelector('#tm-all');al.onchange=function(){[].forEach.call(HH.querySelectorAll('#tm-pp input[data-n]'),function(i){i.checked=al.checked})};
+ [].forEach.call(HH.querySelectorAll('#tm-pp input[data-n]'),function(i){i.onchange=function(){var all=[].every.call(HH.querySelectorAll('#tm-pp input[data-n]'),function(q){return q.checked});al.checked=all}});
+ rnote();
+ var ab=HH.querySelector('#tm-add');if(ab)ab.onclick=async function(){var em=HH.querySelector('#tm-em').value.trim(),mm=HH.querySelector('#tm-am'),pp={};
+  [].forEach.call(HH.querySelectorAll('#tm-pp input[data-n]'),function(i){pp[i.getAttribute('data-n')]=i.checked});
+  if(!em){mm.innerHTML=msg('er',LL('اكتب الإيميل أولاً.','Enter an email first.'));return}
+  if(ROLE==='manager'||ROLE==='branches_manager'||pp.pay){if(!confirm(ROLE==='branches_manager'?LL('مدير الفروع يرى كل مبالغ الرواتب ويملك صلاحيات المدير، على الفروع اللي تختارها بس. تأكيد؟','A branches manager sees all salary amounts and has the manager permissions, on the branches you pick only. Add?'):(ROLE==='manager'?LL('المدير يرى كل مبالغ الرواتب ويملك كل الصلاحيات. تأكيد إضافته كمدير؟','A manager sees all salary amounts and has every permission. Add as manager?'):LL('الرواتب حساسة: هذا المساعد سيرى كل مبالغ الرواتب. تفعيل؟','Payroll is sensitive: this assistant will see all salary amounts. Turn it on?'))))return}
+  var sendRole=ROLE,sendPerms=pp;
+  if(ROLE==='branches_manager'){sendRole='manager';sendPerms=Object.assign({},pp,{br:true,facs:[]})}
+  ab.disabled=true;var rr=await sb.rpc('team_add_by_email',{p_org:ORG.id,p_email:em,p_role:sendRole,p_perms:sendPerms});ab.disabled=false;
+  if(rr.error){var e0=String(rr.error.message||'');mm.innerHTML=msg('er',/could not find|schema cache|does not exist/i.test(e0)?LL('الميزة تحتاج تشغيل ملف supabase-v7-3.sql مرة واحدة في Supabase.','This needs supabase-v7-3.sql run once in Supabase.'):errText(rr.error));return}
+  var st=(rr.data||{}).status;
+  if(st==='added'){var rl=(rr.data||{}).role==='manager'?LL('مدير','manager'):LL('مساعد','assistant'),nm=(rr.data||{}).name||em;
+   var sub=LL('تم تعيينك في '+(ORG.name||'المنشأة'),'You were added to '+(ORG.name||'the facility')),bd=LL('تم تعيينك '+rl+' في "'+(ORG.name||'المنشأة')+'" على تطبيق مساعد الحضور والرواتب.\nسجّل الدخول بنفس هذا الإيميل من الرابط: '+recUrl(),'You were added as '+rl+' of "'+(ORG.name||'the facility')+'" on the Mosaed Payroll & Attendance app.\nSign in with this same email: '+recUrl());
+   var ml='mailto:'+encodeURIComponent(em)+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(bd);
+   toast(LL('تمت إضافة '+rl,'Added as '+rl));
+   try{await tmClearLink((rr.data||{}).user_id||(rr.data||{}).id)}catch(e){}
+   await openTeamPlatform();var m2=tmHost().querySelector('#tm-am');if(m2)m2.innerHTML=msg('ok',LL('تمت إضافة '+nm+' كـ'+rl+'. وصله إشعار داخل التطبيق.','Added '+nm+' as '+rl+'. They got an in-app notification.'))+'<div class="tm-a"><a class="tm-mail" href="'+ml+'" style="flex:1 1 100%;text-align:center;text-decoration:none;min-height:40px;line-height:40px;border-radius:12px;background:#e3f4f9;color:#1e5668;font:600 13px Alexandria,sans-serif">'+esc(LL('أرسل له إشعارًا بالإيميل من بريدك','Email them a notice from your mail app'))+'</a></div>';return}
+  mm.innerHTML=msg(st==='already'?'nt':'er',{not_found:LL('لا يوجد حساب مسجل بهذا الإيميل. اطلب منه إنشاء حساب في التطبيق أولاً ثم أعد المحاولة.','No account is registered with this email. Ask them to sign up in the app first.'),already:LL('هذا الشخص موجود بالفعل في فريقك.','This person is already on your team.'),self:LL('هذا إيميلك أنت.','That is your own email.'),bad_email:LL('صيغة الإيميل غير صحيحة.','The email format is invalid.'),bad_role:LL('الدور غير صحيح.','Invalid role.')}[st]||LL('تعذر التنفيذ.','Could not complete.'))};
+ [].forEach.call(tmHost().querySelectorAll('[data-facs]'),function(cb){cb.onchange=async function(){
+   var i9=+cb.getAttribute('data-facs'),list=[];
+   [].forEach.call(tmHost().querySelectorAll('[data-facs="'+i9+'"]'),function(x){if(x.checked)list.push(x.getAttribute('data-k'))});
+   var uid=M[i9]&&M[i9].user_id;if(!uid)return;
+   var perms=Object.assign({},(M[i9]&&M[i9].perms)||{},{br:true,facs:list});
+   var r1=await sb.rpc('team_set',{p_org:ORG.id,p_user:uid,p_perms:perms,p_remove:false});
+   /* the single-branch column follows the first branch, so a server that ignores perms for a manager still keeps one */
+   try{await sb.rpc('team_set_facility',{p_org:ORG.id,p_user:uid,p_key:list[0]||''})}catch(e){}
+   if(r1&&r1.error){tmHost().querySelector('#tm-m').innerHTML=msg('er',errText(r1.error));return}
+   toast(LL('تم','Done'));openTeamPlatform();
+ }});
+ [].forEach.call(tmHost().querySelectorAll('[data-fk]'),function(sl){sl.onchange=async function(){var i9=+sl.getAttribute('data-fk'),v9=sl.value,rr9=await sb.rpc('team_set_facility',{p_org:ORG.id,p_user:M[i9].user_id,p_key:v9});if(rr9.error){var e9=String(rr9.error.message||'');tmHost().querySelector('#tm-m').innerHTML=msg('er',/does not exist|schema cache|function|permission/i.test(e9)?LL('ربط المنشأة محتاج تحديث السيرفر (SQL) الأول.','Facility linking needs the server SQL update first.'):errText(rr9.error));return}toast(LL('تم','Done'));if(window.__teamSync)window.__teamSync();openTeamPlatform()}});
+ function perms(card){var o={};[].forEach.call(card.querySelectorAll('input[data-k]'),function(i){o[i.getAttribute('data-k')]=i.checked});return o}
+ async function call(fn,args,ok){var rr=await sb.rpc(fn,args);if(rr.error){tmHost().querySelector('#tm-m').innerHTML=msg('er',errText(rr.error));return}toast(ok);openTeamPlatform()}
+ [].forEach.call(tmHost().querySelectorAll('[data-save]'),function(b){b.onclick=function(){var i=+b.getAttribute('data-save'),card=b.closest('.tm-c'),p=perms(card);
+   if(p.pay&&!(M[i].perms&&M[i].perms.pay)&&!confirm(LL('الرواتب حساسة: هذا المساعد سيرى كل مبالغ الرواتب. تفعيل؟','Payroll is sensitive: this assistant will see all salary amounts. Turn it on?')))return;
+   call('team_set',{p_org:ORG.id,p_user:M[i].user_id,p_perms:p,p_remove:false},LL('تم الحفظ','Saved'))}});
+ [].forEach.call(tmHost().querySelectorAll('[data-st]'),function(b){b.onclick=async function(){var a=b.getAttribute('data-st').split('|'),i=+a[0];
+   if(a[1]==='remove'&&!confirm(LL('إزالة هذا المساعد من المنشأة؟ فرعه وقايمة فروعه بتتشال معاه.','Remove this assistant from the facility? His branch and branch list are removed with him.')))return;
+   if(a[1]==='remove'){await tmClearLink(M[i]&&M[i].user_id)}
+   call('team_member_state',{p_org:ORG.id,p_user:M[i].user_id,p_action:a[1]},LL('تم','Done'))}});
+ [].forEach.call(tmHost().querySelectorAll('[data-mk]'),function(b){b.onclick=function(){var c=C[+b.getAttribute('data-mk')];
+   call('team_set',{p_org:ORG.id,p_user:c.user_id,p_perms:{},p_remove:false},LL('تم التعيين: فعّل الصلاحيات التي تريدها','Assistant added: turn on the permissions you want'))}});
+ [].forEach.call(tmHost().querySelectorAll('[data-cs]'),function(b){b.onclick=async function(){var a=b.getAttribute('data-cs').split('|'),c=C[+a[0]];
+   if(a[1]==='remove'&&!confirm(LL('إزالة حساب هذا الموظف من المنشأة؟ تبقى بياناته ورواتبه، وفرعه وقايمة فروعه بيتشالوا.','Remove this employee account from the facility? Data and payroll stay; his branch and branch list are removed.')))return;
+   if(a[1]==='remove'){await tmClearLink(c&&c.user_id)}
+   call('team_member_state',{p_org:ORG.id,p_user:c.user_id,p_action:a[1]},LL('تم','Done'))}})
+}
+
 async function tmClearLink(uid){
  if(!uid)return;
  /* the branch link lives in its own row, so it must be cleared explicitly before the membership goes */
@@ -5964,7 +6092,9 @@ window.__aprGate=function(){
 };
 /* شاشة الموافقات: للمدير (1) ومدير الفروع (2) وصاحب المنشأة (3) */
 window.__aprOpen=function(){
- var isOwner=!!(window.__mpIsOwner&&window.__mpIsOwner());
+ /* x55: a general admin linked to a facility opens the approvals screen with the owner's powers.
+    The ladder itself is account-wide (it has no branch dimension), so the gate is the only scoping there is. */
+ var isOwner=!!(window.__mpOwnerFor?window.__mpOwnerFor(null):(window.__mpIsOwner&&window.__mpIsOwner()));
  var brMgr=(window.__mpRole==='manager');
  var multi=!!(brMgr&&ORG&&ORG.perms&&ORG.perms.br);
  if(!isOwner&&!brMgr){try{toast('الموافقات للمدير ومدير الفروع وصاحب المنشأة.')}catch(e){}return}
@@ -6266,7 +6396,7 @@ function sbItems(){var c=sbCtx(),L=[];
  if(c==='app'){var t=sbTabs();[].forEach.call(t.children,function(b){var k=tabKey(b);if(!k||k==='adv'||!permFor(k)||b.style.display==='none')return;L.push({ic:k,lb:(b.textContent||'').trim(),cur:/is-on|on/.test(b.className)&&b.className.indexOf('is-on')>-1,go:function(){b.click()}})});
   try{if(window.__mpIsOwner&&window.__mpIsOwner()){L.push({sep:1},{ic:'sh',lb:'صلاحيات فريق العمل',go:function(){try{window.__xmTeamOpen&&window.__xmTeamOpen()}catch(e){}}});L.push({ic:'an',lb:'سجل العمليات',go:function(){try{window.__oplogOpen&&window.__oplogOpen()}catch(e){}}})}
   if((window.__mpRole==='owner'||window.__mpRole==='manager'||window.__mpRole==='assistant'))L.push({ic:'emp',lb:'إضافة حساب',go:function(){try{window.__accOpen&&window.__accOpen()}catch(e){}}})
-  if(window.__mpIsOwner&&window.__mpIsOwner()||window.__mpRole==='manager')L.push({ic:'nt',lb:'موافقات الحسابات',go:function(){try{window.__aprOpen&&window.__aprOpen()}catch(e){}}})}catch(e){}
+  if((window.__mpOwnerFor?window.__mpOwnerFor(null):(window.__mpIsOwner&&window.__mpIsOwner()))||window.__mpRole==='manager')L.push({ic:'nt',lb:'موافقات الحسابات',go:function(){try{window.__aprOpen&&window.__aprOpen()}catch(e){}}})}catch(e){}
   if(IS_ADMIN){L.push({sep:1},{ic:'sh',lb:x('ad_t'),adm:1,go:function(){sessionStorage.removeItem('mp.noadmin');setRoleDay('adm');location.reload()}})}return L}
  return L}
 function sbRender(){var L=sbItems();SB.el.innerHTML='<div class="xs-t"><span>'+esc(sbCtx()==='adm'?x('ad_t'):((ORG&&ORG.name)||'Mosaed'))+'</span><button type="button" aria-label="Close" id="xs-x">\u00d7</button></div><div class="xs-l">'+L.map(function(a,i){return a.sep?'<hr>':'<button type="button" data-i="'+i+'" class="'+(a.cur?'cur ':'')+(a.adm?'adm':'')+'">'+sbIc(a.ic)+'<span>'+esc(a.lb)+'</span></button>'}).join('')+'</div>';
@@ -6366,7 +6496,34 @@ function amDd(){
 var DDI={leave:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>',user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',crown:IC2.crown.replace('<svg','<svg data-c="1"'),users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>',coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-2.5-1.5c-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2A2.5 2.5 0 0 1 9.5 15M12 6v1.5M12 16.5V18"/></svg>',cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.3A7 7 0 1 0 4 14.9 4.5 4.5 0 0 0 6.5 19H18a4.5 4.5 0 0 0 0-9z"/></svg>'};
 function barCloud(nm,lbl){try{var b=document.getElementById('mp-bar');if(!b){b=document.createElement('div');b.id='mp-bar';document.body.insertBefore(b,document.getElementById('root'))}b.style.display='';while(b.firstChild)b.removeChild(b.firstChild);var who=document.createElement('span');who.className='mp-who';var bb=document.createElement('b');bb.textContent=nm||'';who.appendChild(bb);var sm=document.createElement('small');sm.textContent=lbl||'';who.appendChild(sm);b.appendChild(who);var r=document.createElement('span');r.className='mp-bar-r';b.appendChild(r)}catch(e){}}
 setInterval(function(){try{var _b=document.getElementById('mp-bar');if(_b&&_b.children&&_b.children.length&&_b.style.display!=='none')return;if(typeof gate==='undefined'||!gate||!gate.hidden)return;if(typeof USER==='undefined'||!USER)return;var nm=((typeof ME!=='undefined'&&ME&&ME.profile&&ME.profile.full_name)||USER.email||'');var o=(typeof ORG!=='undefined')?ORG:null;var lbl=(o&&o.role==='owner')?'مالك':(o&&o.role==='viewer')?'زائر (عرض فقط)':'مساعد';barCloud(nm,lbl)}catch(e){}},500);
-(function(){try{setInterval(function(){try{var _b=document.getElementById('mp-bar');if(!_b)return;var _h=_b.offsetHeight||62;if(_h!==window.__mpBarH){window.__mpBarH=_h;document.documentElement.style.setProperty('--mp-bar-h',_h+'px')}}catch(e){}},400)}catch(e){}})();
+/* v9-0-91-x55: the bar height is measured when it can change — on mount, on resize, and when the bar
+   itself resizes — instead of a 400ms poll that rewrote body padding under the reader. */
+(function(){try{
+ var obs=null,ro=null,last=-1;
+ function measure(){
+  try{
+   var b=document.getElementById('mp-bar');if(!b)return;
+   var h=b.offsetHeight||62;
+   if(h!==last){last=h;window.__mpBarH=h;document.documentElement.style.setProperty('--mp-bar-h',h+'px')}
+  }catch(e){}
+ }
+ function bind(){
+  try{
+   var b=document.getElementById('mp-bar');
+   if(!b||b===obs)return;
+   obs=b;
+   if(ro){try{ro.disconnect()}catch(e){}ro=null}
+   if(typeof ResizeObserver!=='undefined'){ro=new ResizeObserver(function(){measure()});ro.observe(b)}
+   measure();
+  }catch(e){}
+ }
+ bind();[0,120,350,900,2000].forEach(function(ms){setTimeout(function(){bind();measure()},ms)});
+ window.addEventListener('resize',function(){bind();measure()},{passive:true});
+ window.addEventListener('orientationchange',function(){setTimeout(function(){bind();measure()},250)},{passive:true});
+ document.addEventListener('visibilitychange',function(){if(!document.hidden){bind();measure()}},{passive:true});
+ try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){bind();measure()})}catch(e){}
+ try{new MutationObserver(function(){bind()}).observe(document.body,{childList:true,subtree:false})}catch(e){}
+}catch(e){}})();
 (function(){try{var _s=document.createElement('style');_s.id='mp-bar-sticky';_s.textContent='#mp-bar{position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:2147482990!important}body{padding-top:var(--mp-bar-h,62px)!important}';document.head.appendChild(_s)}catch(e){}})();
 (function(){try{var _s=document.createElement('style');_s.id='mp-bn-fix';_s.textContent='.att-banner{position:fixed!important;top:var(--mp-bar-h,62px)!important;left:0!important;right:0!important;margin:0!important;border-radius:0!important;padding-top:15px!important;padding-bottom:31px!important;z-index:2147482985!important}.att-banner{flex-wrap:wrap!important;align-items:center!important}.mp-cls{flex:0 0 100%!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:6px!important;margin-top:8px!important;max-width:100%!important}.att-banner>div:not(.mp-cls):not(#mp-tk3d){flex:0 1 auto!important;min-width:0!important}.att-banner>div:not(.mp-cls):not(#mp-tk3d)>strong{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;max-width:100%!important}.mp-cls>button{flex:0 0 auto!important;min-width:0!important;max-width:100%!important;padding:6px 12px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}';document.head.appendChild(_s)}catch(e){}try{setInterval(function(){try{var bn=document.querySelector('.att-banner'),h=0;if(bn&&getComputedStyle(bn).display!=='none')h=Math.round(bn.getBoundingClientRect().height)||0;if(h!==window.__mpBnH){window.__mpBnH=h;document.documentElement.style.setProperty('--mp-bn-h',h+'px')}var p=bn&&bn.parentNode;if(p&&p.style){var w=h?(h+22)+'px':'';if(p.style.paddingTop!==w)p.style.paddingTop=w}}catch(e){}},400)}catch(e){}})();
 (function(){try{var _s=document.createElement('style');_s.id='mp-q-css';_s.textContent='#mp-bar .xt-bell{display:none!important}html .att-banner{border-bottom-left-radius:16px!important;border-bottom-right-radius:16px!important}.mp-bellh{position:absolute;left:78px;top:18px;width:22px;height:22px;background:none!important;border:0!important;border-radius:0!important;padding:0;display:grid;place-items:center;color:#fff!important;z-index:4;cursor:pointer}.mp-bellh svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.att-seg.is-on,.att-seg[aria-pressed=true]{background:#2892af!important;border-color:#2892af!important;color:#fff!important}@media (max-width:359px){.att-banner strong{font-size:17px!important}}';document.head.appendChild(_s)}catch(e){}
@@ -8737,7 +8894,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x54';
+ var BUILD='v9-0-91-x55';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -10545,7 +10702,10 @@ setInterval(tick,30000);
     return true;
   }
 
-  var panel=null, host=null, btns=null, curDay=ds(new Date()), state={}, edit={}, curBranch=null, busy=0;
+  var panel=null, host=null, btns=null, curDay=ds(new Date()), state={}, edit={}, touched={}, curBranch=null, busy=0;
+  /* x55: a day opens with nothing ticked — the old default ticked every criterion, so one press of
+     «حفظ الفريق كله» on an untouched day recorded full marks for the whole team. */
+  function missAll(cs){var m={};cs.forEach(function(c){m[c.id]=1});return m}
 
   function css(){
     if(document.getElementById('mp-pfd-css'))return;
@@ -10582,13 +10742,15 @@ setInterval(tick,30000);
     var day=curDay, cs=crits(day), esAll=emps();
     var today=ds(new Date()), own=isOwner();
     var bno=curBranch||scopeStart(day);
-    var blocked=(!own&&(branchClosed(day,bno)||!window.__mpBranchAllowed(bno)));
+    /* x55: owner-equivalent = owner, or a general admin linked to this facility */
+    var ownerEq=!!(window.__mpOwnerFor?window.__mpOwnerFor(bno):own);
+    var blocked=(!ownerEq&&(branchClosed(day,bno)||!window.__mpBranchAllowed(bno)));
     var es=esAll.filter(function(e){return linkedTo(e,bno,day)});
     var top=el('div','mp-pfd-top');
     var dayWrap=el('label','mp-pfd-day');
     dayWrap.appendChild(el('span',null,L('اليوم','Day')));
     var inp=el('input');inp.type='date';inp.value=day;inp.max=today;
-    inp.onchange=function(){var v=inp.value||today;if(v>today)v=today;curDay=v;state={};edit={};draw()};
+    inp.onchange=function(){var v=inp.value||today;if(v>today)v=today;curDay=v;state={};edit={};touched={};draw()};
     dayWrap.appendChild(inp);
     top.appendChild(dayWrap);
     top.appendChild(el('div','mp-pfd-note',L(cs.length+' معيار · '+es.length+' موظف · '+branchName(bno),cs.length+' criteria · '+es.length+' staff · '+branchName(bno))));
@@ -10598,7 +10760,7 @@ setInterval(tick,30000);
     branchList().filter(function(b){return !window.__mpBranchAllowed||window.__mpBranchAllowed(b.no)}).forEach(function(b){
       var bb=el('button','mp-pfd-all'+(b.no===bno?' on':''),b.name);bb.type='button';
       if(b.no===bno)bb.style.cssText='background:#2892af;color:#fff';
-      bb.onclick=function(){curBranch=b.no;state={};edit={};draw()};
+      bb.onclick=function(){curBranch=b.no;state={};edit={};touched={};draw()};
       bchips.appendChild(bb);
     });
     panel.appendChild(bchips);
@@ -10611,7 +10773,7 @@ setInterval(tick,30000);
     var rows=rowsOf().list, saved=savedToday(day);
     es.forEach(function(emp){
       var row=rowFor(rows,emp.id,day);
-      if(!state[emp.id])state[emp.id]=missOf(row);
+      if(!state[emp.id])state[emp.id]=row?missOf(row):missAll(cs);
       var has=savedEmp(emp.id,day,row), locked=has&&!edit[emp.id];
       var changed=has&&JSON.stringify(state[emp.id])!==JSON.stringify(missOf(row));
       var card=el('div','mp-pfd-emp');
@@ -10619,7 +10781,7 @@ setInterval(tick,30000);
       hd.appendChild(el('div','mp-pfd-nm',emp.name||String(emp.id)));
       var all=el('button','mp-pfd-all',L('تعليم الكل','Tick all'));all.type='button';
       all.disabled=blocked||locked;
-      all.onclick=function(){state[emp.id]={};draw()};
+      all.onclick=function(){state[emp.id]={};touched[emp.id]=1;draw()};
       hd.appendChild(all);
       if(!blocked){
         var eb;
@@ -10645,6 +10807,7 @@ setInterval(tick,30000);
         b.appendChild(el('span',null,c.name||String(c.id)));
         b.onclick=function(){
           if(on){state[emp.id][c.id]=1}else{delete state[emp.id][c.id]}
+          touched[emp.id]=1;
           draw();
         };
         wrap.appendChild(b);
@@ -10690,11 +10853,15 @@ setInterval(tick,30000);
     if(!g.ok){if(msg)msg.textContent=g.msg;if(btn)btn.disabled=false;return}
     btn.disabled=true;
     var day=curDay, cs=crits(day), bno2=curBranch||scopeStart(day);
-    var es=emps().filter(function(e){return linkedTo(e,bno2,day)});
     var o=rowsOf(), list=o.list, at=nows(), by=who();
+    /* x55: save-all writes the employees he edited or already recorded on this day, never the whole
+       branch — an untouched colleague is not silently written as a full or a zero day. */
+    var es=emps().filter(function(e){return linkedTo(e,bno2,day)&&(touched[e.id]||rowFor(list,e.id,day))});
+    if(!es.length){btn.disabled=false;if(msg)msg.textContent=L('مفيش حد اتعدّل أو اتسجل في اليوم ده — علّم اللي عدّى الأول.','Nothing edited or recorded on this day yet — tick who passed first.');return}
     es.forEach(function(emp){writeRow(list,emp,day,cs,at,by)});
     wr(ROWS,{list:list});
     markSaved(day,es.map(function(e){return e.id}),at,by);
+    es.forEach(function(e){delete touched[e.id]});
     edit={};
     btn.disabled=false;
     draw();
@@ -10981,7 +11148,14 @@ function FIEMP(p){var q=Nt(),c=q.tr,emp=p.emp,IT=q.items||{next:1,list:[]},cfg=q
  var b0=(0,jt.useState)(0),tk=b0[0],bump=b0[1];
  var bumpf=function(){bump(function(x){return x+1})};
  var closed=false;try{var _cm=((q.closed||{}).m||{})[ym];if(_cm){if(_cm.st==='closed')closed=true;else if(_cm.cc){var _ls=emp.links||[];for(var _i=0;_i<_ls.length;_i++){if(_ls[_i]&&_cm.cc[_ls[_i].c]){closed=true;break}}}}}catch(e){}
- var owner=false,mgr=false;try{var rl=String(window.__mpRole||'');owner=rl==='owner';mgr=(rl==='owner'||rl==='manager')}catch(e){}
+ /* x55: a general admin linked to this employee's branch is owner-equivalent for that branch */
+ var owner=false,mgr=false;
+ try{
+  var rl=String(window.__mpRole||'');
+  var adminLinked=(rl==='admin')&&((emp.links||[]).some(function(l){return l&&l.c&&window.__mpOwnerFor&&window.__mpOwnerFor(l.c)}));
+  owner=(rl==='owner')||adminLinked;
+  mgr=(owner||rl==='manager');
+ }catch(e){}
  var can=mgr&&(!closed||owner);
  var kn={ded:c("\u062e\u0635\u0645","Deduction"),allow:c("\u0628\u062f\u0644","Allowance"),bonus:c("\u0645\u0643\u0627\u0641\u0623\u0629","Bonus"),ot:c("\u0625\u0636\u0627\u0641\u064a","Overtime"),abs:c("\u062e\u0635\u0645 \u0627\u0644\u063a\u064a\u0627\u0628","Absence deduction"),perf:c("\u0645\u0643\u0627\u0641\u0623\u0629 \u0627\u0644\u0623\u062f\u0627\u0621","Performance bonus")};
  var links=emp.links||[];
@@ -11471,6 +11645,10 @@ function PFLIVE06(emp,ym,no,cfg,disp){
  var T06=PFTODAY();
  PFROWS().list.forEach(function(r){if(r&&r.emp===emp&&String(r.date).slice(0,7)===ym&&String(r.date)<=T06&&(r.fac?r.fac===f:D06))oldBy[r.date]=r});
  var map={};days.forEach(function(r){if(String(r.period)<=T06)map[r.period]=r.scores||{}});
+ /* x55: a day the facility does not work (weekly off day or a holiday) is not part of the month at all.
+    A row saved on such a day never enters the per-criterion count, so it cannot raise or lower anyone. */
+ var WS={};(den.set||[]).forEach(function(d){WS[d]=1});
+ var isWork=function(d){return !den.set||!den.set.length||WS[d]===1};
  Object.keys(oldDays).forEach(function(d){var x=oldDays[d];if(d.slice(0,7)===ym&&d<=T06&&x&&(x.fac?x.fac===f:D06)&&Array.isArray(x.emp)&&x.emp.indexOf(emp)>=0&&!map[d]&&!oldBy[d])oldBy[d]={date:d,miss:[]}});
  crit.forEach(function(c){
   if(!PFCRITON(emp,c.id))return;
@@ -11478,8 +11656,8 @@ function PFLIVE06(emp,ym,no,cfg,disp){
   if(isM){nm++;v=m&&m.scores?m.scores[c.id]:undefined;if(v===true||v===false){seen=1;hits=v?1:0;md++}}
   else{
    nd++;
-   Object.keys(map).forEach(function(d){if(!PFON(c,d))return;var v=map[d][c.id];if(v===true||v===false){seen++;if(v)hits++;dc[d]=1}});
-   Object.keys(oldBy).forEach(function(d){if(map[d]||!PFON(c,d))return;var row=oldBy[d],marker=oldDays[d];if((!row.miss||!row.miss.length)&&!(marker&&(marker.fac?marker.fac===f:D06)&&Array.isArray(marker.emp)&&marker.emp.indexOf(emp)>=0))return;var vv=PFSAVEDBOOL07(row,c.id,true);if(vv!==true&&vv!==false)return;seen++;if(vv===true)hits++;dc[d]=1});
+   Object.keys(map).forEach(function(d){if(!isWork(d)||!PFON(c,d))return;var v=map[d][c.id];if(v===true||v===false){seen++;if(v)hits++;dc[d]=1}});
+   Object.keys(oldBy).forEach(function(d){if(!isWork(d)||map[d]||!PFON(c,d))return;var row=oldBy[d],marker=oldDays[d];if((!row.miss||!row.miss.length)&&!(marker&&(marker.fac?marker.fac===f:D06)&&Array.isArray(marker.emp)&&marker.emp.indexOf(emp)>=0))return;var vv=PFSAVEDBOOL07(row,c.id,true);if(vv!==true&&vv!==false)return;seen++;if(vv===true)hits++;dc[d]=1});
   }
   var r=seen?hits/seen:null,mdays=PFEMPMDAYS06(emp,no,den.set||[]),mden=0;
   if(!isM){for(var mi=0;mi<mdays.length;mi++){if(mdays[mi]<=T06&&PFON(c,mdays[mi]))mden++}}
@@ -11767,6 +11945,8 @@ function PFGAUGE(p){
  function L(a,b){return isEn?b:a}
  p=p||{};
  var tp=(p.pct==null?null:p.pct);
+ /* x55: rows:null renders the ring alone — no criteria bars and no empty line */
+ var noRows=(p.rows===null||p.rows===false);
  var rows=p.rows||[],chips=p.chips||[];
  var RING_R=66,RING_C=2*Math.PI*RING_R,RING_D=(tp==null?0:(RING_C*Math.max(0,Math.min(100,tp))/100));
  var arcProps={cx:100,cy:100,r:RING_R,fill:'none','stroke-width':26,'stroke-linecap':'butt','stroke-dasharray':RING_D.toFixed(1)+' '+RING_C.toFixed(1)};
@@ -11803,7 +11983,7 @@ function PFGAUGE(p){
    arcAt(-4.6,'url(#pfgspec)',{'stroke-width':8})
   ]):null
  ]);
- var rowsBox=h('div',{key:'r',className:'pfg-rows'},rows.length?rows.map(function(a,ix){
+ var rowsBox=noRows?null:h('div',{key:'r',className:'pfg-rows'},rows.length?rows.map(function(a,ix){
   /* numbers stay in their own LTR runs so RTL never reorders "0 / 200" into "200 / 0" */
   var LTR=function(t){return h('bdi',{dir:'ltr',style:{unicodeBidi:'isolate'}},t)};
   var bits=[LTR(a.pct==null?'—':(String(a.pct)+'%'))];
@@ -12011,10 +12191,12 @@ function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)
   if(b.pct!=null)bp.push(b.pct);
   pairs.forEach(function(p){allPairs.push(p)});
  });
- var fb={pct:bp.length?r1(bp.reduce(function(a,b){return a+b},0)/bp.length):null,rows:aggP(allPairs).rows};
+ /* x55: the facility figure stands alone. Its per-criterion bars are gone (his call: «هي ما لها لازمة»);
+    the same criteria rows stay inside each branch card, which keeps its own aggP above. */
+ var fb={pct:bp.length?r1(bp.reduce(function(a,b){return a+b},0)/bp.length):null,rows:null};
  var Z=function(v){return v},ZR=function(rs){return (rs||[])};
  var EMPTY=L('لسه ما اتسجلش تقييم يومي الشهر ده. التقييم بيتسجّل من تاب «الحضور» — علّم اللي عدّى واضغط حفظ.','No daily scoring saved for this month yet. Scoring is done from the Attendance tab — tick who passed and save.');
- var out=[h(PFGAUGE,{key:'fac',bare:true,empty:EMPTY,title:L('المنشأة','Facility')+' \u00b7 '+ym,pct:Z(fb.pct),rows:ZR(fb.rows)})];
+ var out=[h(PFGAUGE,{key:'fac',bare:true,empty:EMPTY,title:L('المنشأة','Facility')+' \u00b7 '+ym,pct:Z(fb.pct),rows:null})];
  var centreRow=function(el){try{if(!el)return;var cs=[].slice.call(el.querySelectorAll('.pfg-bare'));if(!cs.length)return;
   var mid=cs[Math.floor((cs.length-1)/2)],rr=el.getBoundingClientRect(),mr=mid.getBoundingClientRect();
   el.scrollLeft=el.scrollLeft+((mr.left+mr.width/2)-(rr.left+rr.width/2));
@@ -12359,6 +12541,9 @@ function PERFCRIT(){
 function pfToast(txt,bad){try{var d=document.getElementById('pf-toast');if(!d){d=document.createElement('div');d.id='pf-toast';document.body.appendChild(d)}d.className=bad?'bad':'';d.textContent=txt;d.style.display='block';clearTimeout(window.__pfTT);window.__pfTT=setTimeout(function(){try{d.style.display='none'}catch(e){}},3800)}catch(e){}}
 function pfDayTxt(d){try{return new Date(String(d)+'T00:00:00').toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit'})}catch(e){return String(d)}}
 function pfClockTxt(){try{return new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
+/* x55: «حفظ للفريق» writes the employees he edited or already recorded, not the whole staff —
+   an untouched colleague is no longer written as a zero day. */
+var PFTOUCH={};
 function PERFEV(p){p=p||{};
  PERFCSS();PFSNAP();
  var h=El.createElement;
@@ -12384,7 +12569,7 @@ function PERFEV(p){p=p||{};
     misses: a miss:[] row is a note-only row and must not make the day read as scored. */
  function base(id){var r=rowOf(id),m={},legacy=!!((r&&r.miss&&r.miss.length)||savedIn(id));act.forEach(function(c){m[c.id]=PFSAVEDBOOL07(r,c.id,legacy)===true?1:0});return m}
  function dkey(id){return String(id)+'_'+String(day)} function state(id){var _k=dkey(id);if(draft[_k])return draft[_k];var m=base(id);var o=Object.assign({},draft);o[_k]=m;return m}
- function tog(id,cid){var _k=dkey(id);var cur=Object.assign({},state(id));cur[cid]=cur[cid]?0:1;var o=Object.assign({},draft);o[_k]=cur;setDraft(o);setMsg('');setBad(false)}
+ function tog(id,cid){var _k=dkey(id);var cur=Object.assign({},state(id));cur[cid]=cur[cid]?0:1;var o=Object.assign({},draft);o[_k]=cur;setDraft(o);PFTOUCH[_k]=1;setMsg('');setBad(false)}
  function flashSaved(keys){var stamp=Date.now();setFl(function(prev){var next=Object.assign({},prev);keys.forEach(function(k){next[k]=stamp});return next});setTimeout(function(){setFl(function(prev){var next=Object.assign({},prev);keys.forEach(function(k){if(next[k]===stamp)delete next[k]});return next})},2900)}
  function dayTot(id){var m=state(id),ach=0,poss=0,n=0;act.forEach(function(c){var mx=PFW(c);poss+=mx;if(m[c.id]){ach+=mx;n++}});return {ach:ach,poss:poss,n:n,pct:poss>0?Math.round(ach/poss*1000)/10:null}}
  function team(){var ach=0,poss=0;staff.forEach(function(e){var t=dayTot(e.id);ach+=t.ach;poss+=t.poss});return {ach:ach,poss:poss,pct:poss>0?Math.round(ach/poss*1000)/10:null}}
@@ -12392,7 +12577,9 @@ function PERFEV(p){p=p||{};
   if(closed){setMsg(L('الشهر ده مقفل. افتحه من الرواتب لو محتاج تعدّل.','This month is closed. Reopen it in Payroll to edit.'));setBad(true);return}
   var o=PFROWS(),dd=PFDAYS(),who=PFWHO(),n=0,at=PFNOW();
   var inc=[],savedBy={};
-  staff.forEach(function(e){
+  var use=staff.filter(function(e){var k=dkey(e.id);return PFTOUCH[k]||rowOf(e.id)||savedIn(e.id)});
+  if(!use.length){setMsg(L('مفيش حد اتعدّل أو اتسجل في اليوم ده — علّم اللي عدّى الأول.','Nothing edited or recorded on this day yet — tick who passed first.'));setBad(true);return}
+  use.forEach(function(e){
    inc.push(e.id);savedBy[e.id]={at:at,by:who};
    var m=state(e.id),miss=[],scores={};
    act.forEach(function(c){scores[c.id]=!!m[c.id];if(!m[c.id])miss.push({id:c.id,name:c.name,max:Math.round(PFW(c))/10})});
@@ -12407,7 +12594,7 @@ function PERFEV(p){p=p||{};
   var _dp=dd.days[day]||{},_u=(_dp.emp||[]).slice();inc.forEach(function(x){if(_u.indexOf(x)<0)_u.push(x)});dd.days[day]={at:at,by:who,n:n,emp:_u,savedBy:Object.assign({},(_dp.savedBy||{}),savedBy)};if(FK){dd.days[day].byFac=Object.assign({},(_dp.byFac||{}));dd.days[day].byFac[FK]=inc.slice()}
   PFWR('attapp:perfdays.v1',dd);
   try{addLog(L('حفظ أداء يوم ','Saved daily performance ')+day+' · '+n+' '+L('موظف','employees'),'','perf')}catch(x){}
-  setDraft(function(prev){var next=Object.assign({},prev);staff.forEach(function(e){delete next[dkey(e.id)]});return next});bump(tk+1);
+  setDraft(function(prev){var next=Object.assign({},prev);staff.forEach(function(e){delete next[dkey(e.id)];delete PFTOUCH[dkey(e.id)]});return next});bump(tk+1);
   setMsg(L('اتحفظ للفريق. اليوم ده بقى داخل في التغطية.','Saved for the team. This day now counts towards coverage.'));
   setBad(false);   flashSaved(staff.map(function(e){return dkey(e.id)}));   pfToast(L('اتحفظ أداء يوم ','Saved performance for ')+pfDayTxt(day)+' · '+pfClockTxt()+' · '+n+' '+L('موظف','employees'));
  }
@@ -12437,7 +12624,7 @@ function PERFEV(p){p=p||{};
  function tickAll(e){
   if(closed)return;
   var m={};act.forEach(function(c){m[c.id]=1});
-  var o=Object.assign({},draft);o[dkey(e.id)]=m;setDraft(o);
+  var o=Object.assign({},draft);o[dkey(e.id)]=m;setDraft(o);PFTOUCH[dkey(e.id)]=1;
   setMsg(L('كل المعايير متعلّمة لـ '+e.name+'. اضغط حفظ لتثبيت اليوم.','All criteria ticked for '+e.name+'. Press Save to record the day.'));setBad(false);
  }
  function allClear(){
@@ -13176,13 +13363,13 @@ var L0=d.list.filter(function(r){return adm?r.st==="p":r.by===me}).slice(-10).re
 var nm=function(id){var e=E.list.find(function(x){return x.id===id});return e?e.name:"#"+id};
 var done=function(r,s,txt){var d2=APRget();d2.list.forEach(function(x){if(x.id===r.id){x.st=s;x.dec=Nn(new Date)}});APRset(d2);st(tk+1);if(txt)al(txt)};
 var ok=function(r){var it=r.item,_cm=cz&&cz.m&&cz.m[r.ym];
-if(_cm&&(_cm.st==="closed"||(_cm.cc&&it.c&&_cm.cc[it.c]))){if(!closedWrite(r.ym,String(r.id),"status",String(r.st||"p"),"a","apr",{req:String(r.id),emp:String(nm(it.emp)),amt:String(it.amt)})){APRtoast(ar?"الشهر "+r.ym+" مغلق. أعد فتحه أولًا.":"Month "+r.ym+" is closed. Reopen it first.");return}}
+if(_cm&&(_cm.st==="closed"||(_cm.cc&&it.c&&_cm.cc[it.c]))){if(!closedWrite(r.ym,String(r.id),"status",String(r.st||"p"),"a","apr",{req:String(r.id),emp:String(nm(it.emp)),amt:String(it.amt)},it.c)){APRtoast(ar?"الشهر "+r.ym+" مغلق. أعد فتحه أولًا.":"Month "+r.ym+" is closed. Reopen it first.");return}}
 if(r.ty==="adv"){sa({next:ad.next+1,list:[...ad.list,Object.assign({},it,{id:ad.next})]});done(r,"a",(ar?"اعتماد سلفة مساعد (":"Approved assistant advance (")+r.by+"): "+nm(it.emp)+" "+Y(G(it.amt)))}
 else{
 if(r.ym===ym){sf({next:fn.next+1,list:[...fn.list,Object.assign({},it,{id:fn.next,st:"a"})]})}else{var F=HTrd("f."+r.ym)||{next:1,list:[]};F={next:F.next+1,list:[...F.list,Object.assign({},it,{id:F.next,st:"a"})]};try{localStorage.setItem("attapp:f."+r.ym,JSON.stringify(F))}catch(x){}}
 done(r,"a",(ar?"اعتماد خصم مساعد (":"Approved assistant deduction (")+r.by+"): "+nm(it.emp)+" "+Y(G(it.amt)))}};
 var no=function(r){var it=r.item,_cm=cz&&cz.m&&cz.m[r.ym];
-if(_cm&&(_cm.st==="closed"||(_cm.cc&&it.c&&_cm.cc[it.c]))){if(!closedWrite(r.ym,String(r.id),"status",String(r.st||"p"),"r","apr",{req:String(r.id),emp:String(nm(it.emp)),amt:String(it.amt)})){APRtoast(ar?"الشهر "+r.ym+" مغلق. أعد فتحه أولًا.":"Month "+r.ym+" is closed. Reopen it first.");return}}
+if(_cm&&(_cm.st==="closed"||(_cm.cc&&it.c&&_cm.cc[it.c]))){if(!closedWrite(r.ym,String(r.id),"status",String(r.st||"p"),"r","apr",{req:String(r.id),emp:String(nm(it.emp)),amt:String(it.amt)},it.c)){APRtoast(ar?"الشهر "+r.ym+" مغلق. أعد فتحه أولًا.":"Month "+r.ym+" is closed. Reopen it first.");return}}
 done(r,"r",(ar?"رفض طلب مساعد (":"Rejected assistant request (")+r.by+"): "+nm(it.emp)+" "+Y(G(it.amt)))};
 return(0,T.jsxs)(Ot,{icon:"shield",title:adm?(ar?"طلبات المساعدين بانتظار اعتمادك":"Assistant requests awaiting your approval"):(ar?"طلباتك التي تتجاوز حدك":"Your requests over your limit"),children:[
 (0,T.jsx)(w,{children:adm?(ar?"هذه بنود تجاوزت الحد المسموح للمساعد. لا تُسجَّل في الرواتب إلا بعد اعتمادك.":"These items went over the assistant's limit. They are not recorded in payroll until you approve."):(ar?"لا تُسجَّل هذه البنود إلا بعد اعتماد المدير.":"These items are recorded only after the admin approves.")}),
@@ -13267,7 +13454,7 @@ function FINC(pr){
   var say=function(msg){try{APRtoast(msg)}catch(e){try{alert(msg)}catch(x){}}};
   var save=function(){try{var v=calc();if(!(v>0)||!String(o||"").trim()){say(c("اكتب اسم البند ومبلغ أكبر من صفر.","Enter an item name and an amount above zero."));return}
     if(!(function(){try{var _b=(sc==='all')?((t.clinics||[]).map(function(_,i2){return i2+1})):(scl||[]);for(var _i=0;_i<_b.length;_i++){var _g=window.__mpBranchLock(u,_b[_i]);if(!_g.ok){say(_g.why);return false}}return true}catch(e){return true}})())return;
-    if(f&&!closedWrite(u,String(o||"").trim(),"item",edOn?JSON.stringify({kind:ed.kind,sub:ed.sub,amt:ed.amt,mode:ed.mode,from:ed.from||"",on:ed.on!==!1,scope:ed.scope||"all"}):null,JSON.stringify({kind:k,sub:String(o||"").trim(),amt:String(v),mode:md,from:String(fr||"").trim(),on:edOn?(ed.on!==!1):!0,scope:sc}),"")){say(y?"الشهر مغلق: صاحب المنشأة بس اللي يعدّل بند في شهر مقفول.":"Month closed: only the facility owner may edit an item in a closed month.");return}
+    if(f&&!closedWrite(u,String(o||"").trim(),"item",edOn?JSON.stringify({kind:ed.kind,sub:ed.sub,amt:ed.amt,mode:ed.mode,from:ed.from||"",on:ed.on!==!1,scope:ed.scope||"all"}):null,JSON.stringify({kind:k,sub:String(o||"").trim(),amt:String(v),mode:md,from:String(fr||"").trim(),on:edOn?(ed.on!==!1):!0,scope:sc}),"",sc==='all'?0:(scl[0]||0))){say(y?"الشهر مغلق: صاحب المنشأة بس اللي يعدّل بند في شهر مقفول.":"Month closed: only the facility owner may edit an item in a closed month.");return}
     var ob={kind:k,sub:String(o).trim(),mode:md,amt:String(v),pctBase:md==="pct"?pb:"",scope:sc,sc:sc==="all"?[]:scl,c:sc==="all"?0:(scl[0]||0),why:String(D||"").trim(),on:edOn?(ed.on!==!1):!0,created:edOn&&ed.created?ed.created:Date.now(),emps:pkOn?pk.slice():[]};
     ob.from=String(fr||"").trim()||(edOn?(ed.from||""):(ym||""));if(edOn){SIT({next:IT.next,list:IT.list.map(function(z){return z.id===ed.id?{...z,...ob}:z})});s(c("تعديل بند مالي","Financial item edited")+": "+ob.sub,ob.why);edS(null)}
     else{SIT({next:IT.next+1,list:[...IT.list,{id:IT.next,...ob}]});s(c("بند مالي جديد","New financial item")+": "+ob.sub,ob.why)}
@@ -13404,8 +13591,8 @@ function CLMAN(p){var id=p.id,a1=jt.useState(""),txt=a1[0],setTxt=a1[1],a2=jt.us
  return(0,S.jsx)("div",{className:"att-card clman",children:kids})}
 function CLLIST(cards,t,e,csel,setCsel,ss){if(csel>0&&t.clinics[csel-1])return[cards[csel-1],(0,S.jsx)("div",{className:"set-cards",children:(0,S.jsxs)("div",{className:"att-card",id:"cl-exp-go",children:[(0,S.jsx)("strong",{children:e("تبويب المصروفات","Expense tabs")}),(0,S.jsx)("div",{className:"att-sub",children:e("أسماء تبويبات المصروفات (واحدة لكل المنشآت)","Expense tab names (shared by all facilities)")}),(0,S.jsx)("button",{type:"button",className:"att-btn",id:"cl-exp-go-btn",style:{width:"100%",minHeight:44,marginTop:10},onClick:function(){FINPEND='tabs';ss('fin');setTimeout(function(){var el=document.getElementById('fin-sec-body');if(el){el.scrollIntoView({block:'start'});var f=el.querySelector('input,textarea');if(f)try{f.focus({preventScroll:true})}catch(x){}}},220)},children:e("افتح تبويب المصروفات","Open expense tabs")})]})},"clexp")];return[(0,S.jsx)("div",{className:"set-cards",children:t.clinics.map(function(cl,ci){var lc=window.__chkGetLoc?window.__chkGetLoc(ci+1):null;return(0,S.jsxs)("button",{type:"button",className:"att-btn set-card","data-clinic":ci+1,onClick:function(){setCsel(ci+1)},children:[(0,S.jsx)("span",{className:"set-ic",children:IC("cl")}),(0,S.jsxs)("span",{className:"set-tx",children:[(0,S.jsx)("b",{children:(cl.name||e("المنشأة "+(ci+1),"Facility "+(ci+1)))+(cl.active===!1?e(" (معطّل)"," (disabled)"):"")}),(0,S.jsx)("small",{children:(cl.address?cl.address+" \xB7 ":"")+(lc?e("موقع الحضور محدد","Check-in location set"):e("موقع الحضور غير محدد","Check-in location not set"))})]})]},"cc"+ci)})},"clist")]}
 function isOwner(){try{return typeof window.__mpIsOwner==='function'?window.__mpIsOwner():false}catch(e){return false}}
-function closedWrite(ym,item,field,from,to,why,extra){/* صاحب المنشأة بس يكتب في شهر مقفول، وكل كتابة بتتسجل */
- if(isOwner()){try{var _e={ym:ym,item:item,field:field,from:from,to:to,why:why};
+function closedWrite(ym,item,field,from,to,why,extra,no){/* x55: صاحب المنشأة — أو مدير النظام المربوط بالفرع — يكتب في شهر مقفول، وكل كتابة بتتسجل */
+ if(window.__mpOwnerFor(no)){try{var _e={ym:ym,item:item,field:field,from:from,to:to,why:why};
   if(extra&&typeof extra==='object'){for(var _k in extra)if(Object.prototype.hasOwnProperty.call(extra,_k)&&extra[_k]!==undefined&&extra[_k]!==null)_e[_k]=extra[_k]}
   window.__mpAudit&&window.__mpAudit(_e)}catch(e){}
   return true}
@@ -14217,26 +14404,43 @@ s.textContent='header.att-h{padding-inline:18px!important;box-sizing:border-box}
     }
     w.__fit=pick+'|'+left+'|'+bottom;
   }
-  function paint(){
+  /* v9-0-91-x55: the scroll handler only flips the button's class. Finding the scroller (a sweep of every
+     div/main/section) and laying the bar out used to run on every scroll event; both now run on load, on
+     resize and after the page's own DOM changes, which is what removed the shake while scrolling. */
+  var SC=null,raf=0,dirty=true,mt=0;
+  function step(){
     var w=document.querySelector('.btt-wrap');
     if(!w)return;
-    var r=scroller();
-    var on=r.top>halfOf(r.el);
-    if(on!==w.__on){w.__on=on;if(on)w.classList.add('on');else w.classList.remove('on')}
-    layout();
+    var changed=false;
+    if(dirty||!SC||!SC.el||!document.contains(SC.el)){SC=scroller();dirty=false;changed=true}
+    var el=SC&&SC.el;
+    var top=el?(el.scrollTop||0):0;
+    var on=top>halfOf(el);
+    if(on!==w.__on){w.__on=on;if(on)w.classList.add('on');else w.classList.remove('on');changed=true}
+    if(changed)layout();
   }
+  function paint(){
+    if(raf)return;
+    raf=requestAnimationFrame(function(){raf=0;try{step()}catch(e){}});
+  }
+  function later(){
+    if(mt)clearTimeout(mt);
+    mt=setTimeout(function(){mt=0;dirty=true;paint()},250);
+  }
+  function relayout(){dirty=true;paint()}
   document.addEventListener('scroll',paint,{passive:true,capture:true});
-  window.addEventListener('resize',paint,{passive:true});
-  window.addEventListener('orientationchange',function(){setTimeout(paint,150)});
+  window.addEventListener('resize',function(){relayout();layout()},{passive:true});
+  window.addEventListener('orientationchange',function(){setTimeout(function(){relayout();layout()},150)});
   document.addEventListener('click',function(ev){
     var t=ev.target;
     if(!t||!t.closest||!t.closest('#btt'))return;
     var r=scroller();
     try{r.el.scrollTo({top:0,behavior:'smooth'})}catch(x){try{r.el.scrollTop=0}catch(y){}}
-    setTimeout(paint,200);setTimeout(paint,700);
+    setTimeout(function(){relayout()},200);setTimeout(function(){relayout()},700);
   },true);
-  setInterval(paint,500);
-  try{new MutationObserver(function(){paint()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  setTimeout(function(){relayout()},300);
+  setTimeout(function(){relayout()},1200);
+  try{new MutationObserver(function(){later()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
   paint();
  }catch(e){}
 })();
