@@ -4083,6 +4083,19 @@ button.gt-in{background:#1b8a4b!important}button.gt-out{background:#d9822b!impor
 #mp-cloudbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\
 #mp-cloudcard.dot:not([data-n])::after{content:"";position:absolute;top:-2px;inset-inline-end:-2px;width:10px;height:10px;border-radius:50%;background:#d9822b}';
 document.head.appendChild(css);
+/* x56: while a full-screen panel (#mp-cp, #mp-cl, #mp-gate) is open the page behind it does not move —
+   the panel is the only scroller. A class on <html> rather than :has(), so it holds on every phone browser. */
+(function(){try{var s=document.createElement('style');s.id='mp-lock56';
+s.textContent='html.mpp-open,html.mpp-open body{overflow:hidden!important}'+
+'#mp-gate,#mp-cl,#mp-cp{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}'+
+'html.mpp-open:not(.mpg-pending) body>button.xs-h{display:none!important}';
+document.head.appendChild(s)}catch(e){}})();
+(function(){try{
+ function sync(){try{document.documentElement.classList.toggle('mpp-open',!!document.querySelector('#mp-cp:not([hidden]),#mp-cl:not([hidden]),#mp-gate:not([hidden])'))}catch(e){}}
+ try{new MutationObserver(sync).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['hidden']})}catch(e){}
+ window.__mpPanelSync=sync;
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();
+}catch(e){}})();
 var gate=document.createElement('div');gate.id='mp-gate';gate.hidden=true;
 var cl=document.createElement('div');cl.id='mp-cl';cl.hidden=true;
 function mount(){if(!document.body){return setTimeout(mount,30)}document.body.appendChild(gate);document.body.appendChild(cl);document.body.appendChild(ov);start()}
@@ -4393,7 +4406,7 @@ async function doPull(silent){var r=await sb.from('app_data').select('k,v,update
  location.reload()}
 /* ---------- panel ---------- */
 function installBtn(){if(!ORG)return;var f=function(){var old=document.getElementById('mp-cloudbtn');if(old)old.remove();
-  var slot=document.getElementById('xm-ss-slot');var g=slot?slot.parentNode:null;if(!g){var hc=document.getElementById('mp-cloudcard');if(hc&&hc.parentNode&&hc.parentNode.id==='set-cards')hc.remove();return badge();}
+  var slot=document.getElementById('xm-ss-slot');var g=slot?slot.parentNode:null;if(!g){var hc=document.getElementById('mp-cloudcard');if(hc)hc.remove();return badge();}
   var x=document.getElementById('mp-cloudcard');
   if(!x||x.getAttribute('data-l')!==lang()){if(x)x.remove();x=document.createElement('button');x.id='mp-cloudcard';x.type='button';x.className='att-btn set-card';x.setAttribute('data-l',lang());x.onclick=openPanel;
    x.innerHTML='<span class="set-ic"><svg viewBox="0 0 24 24" class=\"gi\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5H7z"/></svg></span><span class="set-tx"><b>'+esc(t('cardt'))+'</b><small>'+esc(t('cardd'))+'</small><small class="mp-cpst" style="opacity:.72;font-size:11px;line-height:1.5;margin-top:2px">'+esc(bkLine())+'</small></span>';g.insertBefore(x,slot);}
@@ -8894,7 +8907,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x55';
+ var BUILD='v9-0-91-x56';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -9024,9 +9037,13 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
  function maxY(){var d=SC();return Math.max(0,d.scrollHeight-d.clientHeight)}
  function goTo(t){var d=SC();t=Math.max(0,Math.min(maxY(),t));try{d.scrollTop=t}catch(e){}try{window.scrollTo(0,t)}catch(e){}}
  function typing(el){if(!el)return false;var t=(el.tagName||'').toLowerCase();return t==='input'||t==='textarea'||t==='select'||el.isContentEditable}
+ /* x56: a full-screen panel is open — the page behind it is not a scroller, so the right-edge drag
+    and the paging keys must leave the panel alone. */
+ function pOpen(){try{return !!document.querySelector('#mp-cp:not([hidden]),#mp-cl:not([hidden]),#mp-gate:not([hidden])')}catch(e){return false}}
  addEventListener('keydown',function(e){
   if(e.ctrlKey||e.altKey||e.metaKey)return;
   if(typing(e.target))return;
+  if(pOpen())return;
   if(document.getElementById('xm-ss'))return;
   var step=Math.max(120,Math.round(innerHeight*.86)),k=e.key,done=true;
   if(k==='PageDown')goTo(SC().scrollTop+step);
@@ -9041,6 +9058,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
  },true);
  var DRAG=null;
  addEventListener('pointerdown',function(e){
+  if(pOpen())return;
   if(e.pointerType&&e.pointerType!=='mouse')return;
   if(e.button!==0)return;
   if(e.clientX<innerWidth-18)return;
