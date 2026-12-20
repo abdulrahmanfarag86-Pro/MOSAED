@@ -813,6 +813,8 @@ st.textContent='.pfbest64{position:absolute;top:0;left:50%;transform:translateX(
 document.head.appendChild(st)}catch(e){}})();
 function PFSETTINGS06(){
  var h=El.createElement,q=Nt(),L=q.tr,ym=PFSTARTMONTH06(),can=PFADMIN06(),tick=El.useState(0),note=El.useState(''),fac=(q.cfg.clinics||[]).filter(Boolean);
+ /* x74: the auth overlay can load after this screen renders; re-render once so permission-gated controls unlock */
+ try{El.useEffect(function(){var t1=setTimeout(function(){tick[1](function(n){return n+1})},900);var t2=setTimeout(function(){tick[1](function(n){return n+1})},2400);return function(){clearTimeout(t1);clearTimeout(t2)}},[])}catch(e){}
  function rule(id,fac,ym,v,kind){if(!PFACTIVE06(ym)&&!window.confirm(L('تفعيل فصل الأداء من أول شهر '+ym+'؟ التقييم اليومي القديم اللي مفيهوش منشأة مؤكدة هيفضل في السجل فقط. مش هيتحسب في تغطية المنشأة، وده ممكن يقلل المكافأة. الشهور والمنشآت المقفولة مش هتتغير.','Activate separate facility performance from the start of '+ym+'? Old daily scores without a confirmed facility remain in history only. They will not count toward facility coverage and this may reduce the bonus. Closed months and facilities do not change.'))){tick[1](function(n){return n+1});return}next(PFSETMODE06(id,fac,ym,v,kind))}
  function next(ok){note[1](ok?L('اتحفظ على الجهاز.','Saved on this device.'):L('التغيير ما اتحفظش.','The change could not be saved.'));tick[1](function(n){return n+1})}
  function sel(label,key,val,opts,fn){return h('label',{className:'pf06-control',key:key},[h('span',{key:'l'},label),h('select',{key:'s',value:val,disabled:!can,onChange:function(e){fn(e.target.value)}},opts.map(function(x){return h('option',{value:x[0],key:x[0]},x[1])}))])}
@@ -9296,7 +9298,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x72';
+ var BUILD='v9-0-91-x74';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -12148,6 +12150,8 @@ st.textContent='.pfbest64{position:absolute;top:0;left:50%;transform:translateX(
 document.head.appendChild(st)}catch(e){}})();
 function PFSETTINGS06(){
  var h=El.createElement,q=Nt(),L=q.tr,ym=PFSTARTMONTH06(),can=PFADMIN06(),tick=El.useState(0),note=El.useState(''),fac=(q.cfg.clinics||[]).filter(Boolean);
+ /* x74: the auth overlay can load after this screen renders; re-render once so permission-gated controls unlock */
+ try{El.useEffect(function(){var t1=setTimeout(function(){tick[1](function(n){return n+1})},900);var t2=setTimeout(function(){tick[1](function(n){return n+1})},2400);return function(){clearTimeout(t1);clearTimeout(t2)}},[])}catch(e){}
  function rule(id,fac,ym,v,kind){if(!PFACTIVE06(ym)&&!window.confirm(L('تفعيل فصل الأداء من أول شهر '+ym+'؟ التقييم اليومي القديم اللي مفيهوش منشأة مؤكدة هيفضل في السجل فقط. مش هيتحسب في تغطية المنشأة، وده ممكن يقلل المكافأة. الشهور والمنشآت المقفولة مش هتتغير.','Activate separate facility performance from the start of '+ym+'? Old daily scores without a confirmed facility remain in history only. They will not count toward facility coverage and this may reduce the bonus. Closed months and facilities do not change.'))){tick[1](function(n){return n+1});return}next(PFSETMODE06(id,fac,ym,v,kind))}
  function next(ok){note[1](ok?L('اتحفظ على الجهاز.','Saved on this device.'):L('التغيير ما اتحفظش.','The change could not be saved.'));tick[1](function(n){return n+1})}
  function sel(label,key,val,opts,fn){return h('label',{className:'pf06-control',key:key},[h('span',{key:'l'},label),h('select',{key:'s',value:val,disabled:!can,onChange:function(e){fn(e.target.value)}},opts.map(function(x){return h('option',{value:x[0],key:x[0]},x[1])}))])}
