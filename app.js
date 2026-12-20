@@ -7197,7 +7197,7 @@ async function aPa(){
  var h='<style>.pa-c{background:#fff;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 6px 18px rgba(30,86,104,.08)}.pa-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.pa-n{font-size:12.5px;opacity:.75;line-height:1.8}.pa-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pa-a button{flex:1 1 90px;min-height:40px;border-radius:12px;border:0;font:600 13px Alexandria,sans-serif;background:#31accc;color:#fff;cursor:pointer}.pa-a button.alt{background:#e3f4f9;color:#1e5668}.pa-a button.bad{background:#fbe9e7;color:#b4361f}.pa-in{width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border:1.5px solid #b9dbe6;border-radius:12px;font:inherit;font-size:16px;margin-top:8px}</style>'+
   '<div class="pa-c"><div class="pa-h"><b>'+esc(LL('إضافة عضو فريق النظام','Add a system team member'))+'</b></div><div class="pa-n">'+esc(LL('الاسم الرباعي · إيميل الدخول · كلمة المرور · الدور (مدير نظام). الحساب بيتعمل فورًا ويدخل بيه على طول، وكلمة المرور بتظهر مرة واحدة هنا.','Full name · login email · password · role (system admin). The account is created at once and can sign in right away; the password is shown once here.'))+'</div>'+'<label class="pa-n" style="display:block;margin-top:8px">'+esc(LL('الاسم الرباعي','Full name'))+'</label><input id="pa-nm" class="pa-in" type="text" autocomplete="off" placeholder="الاسم الأول والأب والجد والعائلة">'+'<label class="pa-n" style="display:block;margin-top:8px">'+esc(LL('إيميل الدخول','Login email'))+'</label><input id="pa-em" class="pa-in" type="email" dir="ltr" autocomplete="off" placeholder="name@example.com">'+'<label class="pa-n" style="display:block;margin-top:8px">'+esc(LL('كلمة المرور','Password'))+'</label><div style="display:flex;gap:6px;margin-top:8px"><input id="pa-pw" class="pa-in" style="margin-top:0" dir="ltr" autocomplete="off"><button type="button" class="pa-in" id="pa-gen" style="margin-top:0;max-width:96px;min-height:46px">'+esc(LL('توليد','Generate'))+'</button></div>'+'<div class="pa-n" style="margin-top:8px">'+esc(LL('الدور','Role'))+': <b>'+esc(LL('مدير نظام','System admin'))+'</b></div>'+'<div class="pa-a"><button id="pa-add" type="button">'+esc(LL('إنشاء الحساب','Create account'))+'</button></div><div id="pa-m"></div><div id="pa-out"></div></div>'+'<h3>'+esc(LL('مديرو النظام','System admins'))+'</h3>'+
   A.map(function(a,i){var own=a.role==='owner';return '<div class="pa-c"><div class="pa-h"><b>'+esc(a.name||a.email)+'</b><span>'+tg(own?'ok':'',own?LL('المالك','Owner'):LL('شؤون عاملين','Workforce'))+(a.suspended?' '+tg('bad',LL('معلّق','Suspended')):'')+'</span></div><div class="pa-n" dir="ltr">'+esc(a.email||'')+'</div>'+
-   (own?'':'<div class="pa-a"><button class="alt" data-pa="'+i+'|'+(a.suspended?'activate':'suspend')+'">'+esc(a.suspended?LL('تفعيل','Activate'):LL('تعليق','Suspend'))+'</button><button class="bad" data-pa="'+i+'|remove">'+esc(LL('إزالة','Remove'))+'</button></div>')+'</div>'}).join('');
+   (own?'':'<div class="pa-a"><button class="alt" data-pa="'+i+'|ident">'+esc(LL('تغيير المعرّف','Change identifier'))+'</button><button class="alt" data-pa="'+i+'|'+(a.suspended?'activate':'suspend')+'">'+esc(a.suspended?LL('تفعيل','Activate'):LL('تعليق','Suspend'))+'</button><button class="bad" data-pa="'+i+'|remove">'+esc(LL('إزالة','Remove'))+'</button></div>')+'</div>'}).join('');
  b.innerHTML=h;
  var msg2=function(c,t2){b.querySelector('#pa-m').innerHTML=msg(c,t2)};
  b.querySelector('#pa-gen').onclick=function(){try{b.querySelector('#pa-pw').value=accGen()}catch(e){}};
@@ -7221,6 +7221,7 @@ async function aPa(){
    msg2('er',{not_admin:LL('مش من حقك تنشئ حسابات.','You cannot create accounts.'),bad_input:LL('البيانات ناقصة أو مش صحيحة.','The details are missing or invalid.')}[st]||LL('مقدرتش أنشئ الحساب: '+st,'Could not create the account: '+st));
   };
   [].forEach.call(b.querySelectorAll('[data-pa]'),function(bt){bt.onclick=async function(){var p=bt.getAttribute('data-pa').split('|'),a=A[+p[0]];
+  if(p[1]==='ident'){try{window.__accIdent&&window.__accIdent(a.user_id,a.name||a.email)}catch(e){}return}
   if(p[1]==='remove'&&!confirm(LL('إزالة هذا الشخص من مديري النظام؟','Remove this person from the system admins?')))return;
   bt.disabled=true;var rr=await sb.rpc('pa_set',{p_user:a.user_id,p_action:p[1]});
   if(rr.error){bt.disabled=false;return msg2('er',errText(rr.error))}
@@ -9368,7 +9369,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x82';
+ var BUILD='v9-0-91-x83';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
