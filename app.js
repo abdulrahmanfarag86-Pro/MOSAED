@@ -429,7 +429,7 @@ function PFAUTOACT06(extra){
   PFPUT06(PFMODEKEY06,o);return m;
  }catch(e){return ''}
 }
-function PFACTIVE06(ym){var a=PFRD(PFMODEKEY06,{}).from;return typeof a==='string'&&a>=PFSTART06&&a<=ym}
+function PFACTIVE06(ym){var a=PFRD(PFMODEKEY06,{}).from;a=(typeof a==='string')?a.slice(0,7):'';return !!a&&a>=PFSTART06&&a<=ym}
 function PFADMIN06(){try{if(window.__attAdmin&&window.__attAdmin())return true;if(window.__mpIsOwner&&window.__mpIsOwner())return true}catch(e){}return false}
 function PFFAC06(c){return c&&String(c.key||'c'+c.id)}
 function PFSTARTMONTH06(){return PFTODAY().slice(0,7)>PFSTART06?PFTODAY().slice(0,7):PFSTART06}
@@ -6717,11 +6717,11 @@ function accFacs(){
    لتقييد المساعدين بعدين: خلي ACC_ANY_ROLE=false وحدّد المستويات في accLevelsAllowed. */
 var ACC_ANY_ROLE=true;
 function accRoles(){
- var L=accLevel(),all=[{k:'manager',l:'مدير فرع'},{k:'manager_branches',l:'مدير فروع'},{k:'assistant',l:'شؤون عاملين'},{k:'employee',l:'موظف'}];
+ var L=accLevel(),all=[{k:'manager',l:'مدير'},{k:'manager_branches',l:'مدير فروع'},{k:'assistant',l:'مساعد'},{k:'employee',l:'موظف'}];
  if(L<1)return [];
  if(ACC_ANY_ROLE)return all;
  if(L>=4)return all;
- if(L>=2)return [{k:'assistant',l:'شؤون عاملين'},{k:'employee',l:'موظف'}];
+ if(L>=2)return [{k:'assistant',l:'مساعد'},{k:'employee',l:'موظف'}];
  return [{k:'employee',l:'موظف'}];
 }
 window.__accOpen=function(){
@@ -6729,7 +6729,7 @@ window.__accOpen=function(){
  if(L<1){try{toast('مش من حقك تنشئ حسابات.')}catch(e){}return}
  var roles=accRoles(),facs=accFacs();
  var h='<style>.acc-f label{display:block;font-size:12.5px;color:#1e5668;margin:10px 0 4px;font-weight:700}.acc-f input,.acc-f select{width:100%;min-height:44px;border:1.5px solid #b9dbe6;border-radius:12px;padding:8px 10px;font:inherit;box-sizing:border-box}.acc-f .rw{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.acc-chip{min-height:36px;border-radius:10px;border:1.5px solid #b9dbe6;background:#fff;color:#1e5668;font:600 12px Alexandria,sans-serif;padding:0 10px}.acc-chip.on{background:#2892af;border-color:#2892af;color:#fff}.acc-b{width:100%;min-height:48px;border:0;border-radius:14px;background:#1e5668;color:#fff;font:700 15px Alexandria,sans-serif;margin-top:14px}.acc-e{color:#a4262c;font-size:12.5px;margin-top:8px}.acc-m{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 4px 14px rgba(30,86,104,.08)}.acc-pw{font:700 20px ui-monospace,monospace;letter-spacing:2px;background:#f2f9fb;border:1.5px dashed #2892af;border-radius:12px;padding:12px;text-align:center;margin:10px 0;direction:ltr}</style>';
- h+='<div class="acc-f"><label>الاسم الرباعي</label><input id="acc-n" placeholder="الاسم الأول والأب والجد والعائلة"><label>رقم الموبايل</label><input id="acc-p" type="tel" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx"><label>الوظيفة (نص على الملف)</label><input id="acc-j" placeholder="مثال: أخصائي أشعة"><label>الدور</label><select id="acc-r">'+roles.map(function(r){return '<option value="'+r.k+'">'+esc(r.l)+'</option>'}).join('')+'</select><label>الفروع</label><div class="rw" id="acc-b">'+(facs.length?facs.map(function(c){return '<button type="button" class="acc-chip" data-k="'+esc(c.k)+'">'+esc(c.n)+'</button>'}).join(''):'<span style="font-size:12px;color:#8a6d3b">مفيش فروع معرّفة</span>')+'</div><label>كلمة المرور (تتغير لو حبيت)</label><div style="display:flex;gap:6px"><input id="acc-w" dir="ltr" value="'+esc(accGen())+'"><button type="button" class="acc-chip" id="acc-g">توليد</button></div><div id="acc-e" class="acc-e"></div><button type="button" class="acc-b" id="acc-go">إنشاء الحساب</button></div>';
+ h+='<div class="acc-f"><label>الاسم الرباعي</label><input id="acc-n" placeholder="الاسم الأول والأب والجد والعائلة"><label>رقم الموبايل</label><input id="acc-p" type="tel" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx"><label>إيميل الدخول (اختياري)</label><input id="acc-em" type="email" dir="ltr" autocomplete="off" placeholder="name@example.com"><label>الوظيفة (نص على الملف)</label><input id="acc-j" placeholder="مثال: أخصائي أشعة"><label>الدور</label><select id="acc-r">'+roles.map(function(r){return '<option value="'+r.k+'">'+esc(r.l)+'</option>'}).join('')+'</select><label>الفروع</label><div class="rw" id="acc-b">'+(facs.length?facs.map(function(c){return '<button type="button" class="acc-chip" data-k="'+esc(c.k)+'">'+esc(c.n)+'</button>'}).join(''):'<span style="font-size:12px;color:#8a6d3b">مفيش فروع معرّفة</span>')+'</div><label>كلمة المرور (تتغير لو حبيت)</label><div style="display:flex;gap:6px"><input id="acc-w" dir="ltr" value="'+esc(accGen())+'"><button type="button" class="acc-chip" id="acc-g">توليد</button></div><div id="acc-e" class="acc-e"></div><button type="button" class="acc-b" id="acc-go">إنشاء الحساب</button></div>';
  h+='<div id="acc-out"></div>';
  ovOpen('إضافة حساب',h);
  var host=tmHost()||$('#ov-b',ov),picked={};
@@ -6744,29 +6744,31 @@ window.__accOpen=function(){
   var jb=(host.querySelector('#acc-j').value||'').trim();
   var role=host.querySelector('#acc-r').value;
   var pw=host.querySelector('#acc-w').value||'';
+  var em0=(host.querySelector('#acc-em').value||'').trim().toLowerCase();
   var brs=Object.keys(picked);
   if(n.split(' ').length<2){return err('اكتب الاسم الرباعي كامل.')}
   if(ph.length<8){return err('رقم الموبايل مش صحيح.')}
   if(role!=='employee'&&!brs.length){return err('اختار فرع واحد على الأقل.')}
   if(pw.length<8){return err('كلمة المرور 8 حروف على الأقل.')}
+  if(em0&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em0)){return err('صيغة الإيميل غير صحيحة.')}
   b.disabled=true;
   try{
    var t=await sb.rpc('login_ident_taken',{p_org:ORG.id,p_name:n,p_phone:ph});
    if(t&&t.data&&t.data.name){b.disabled=false;return err('فيه حساب بالاسم ده في المنشأة بالفعل.')}
    if(t&&t.data&&t.data.phone){b.disabled=false;return err('رقم الموبايل ده مستخدم بالفعل.')}
-   var r=await sb.functions.invoke('admin-create-user',{body:{action:'create',full_name:n,phone:ph,job:jb,role:role,branches:brs,password:pw}});
+   var r=await sb.functions.invoke('admin-create-user',{body:{action:'create',full_name:n,phone:ph,email:em0,job:jb,role:role,branches:brs,password:pw}});
    b.disabled=false;
    var d=(r&&r.data)||{};
    if(r&&r.error&&!d.error){d={ok:false,error:(r.error.message||'')}}
    if(!d.ok){
-    var M={'dup-name':'فيه حساب بالاسم ده في المنشأة بالفعل.','dup-phone':'رقم الموبايل ده مستخدم بالفعل.','level':'مش من حقك تنشئ الدور ده.','branch':'الفرع ده مش من فروعك.','not-a-member':'حسابك مش عضو في منشأة.','no-session':'محتاج تسجيل دخول.','env':'الدالة مش مضبوطة على السيرفر (مفتاح ناقص).'};
+    var M={'dup-name':'فيه حساب بالاسم ده في المنشأة بالفعل.','dup-phone':'رقم الموبايل ده مستخدم بالفعل.','dup-email':'الإيميل ده مستخدم بالفعل.','email':'صيغة الإيميل غير صحيحة.','level':'مش من حقك تنشئ الدور ده.','branch':'الفرع ده مش من فروعك.','not-a-member':'حسابك مش عضو في منشأة.','no-session':'محتاج تسجيل دخول.','env':'الدالة مش مضبوطة على السيرفر (مفتاح ناقص).'};
     return err(M[d.error]||('مقدرتش أنشئ الحساب: '+(d.error||'خطأ غير معروف')));
    }
    var out=host.querySelector('#acc-out');
    out.innerHTML='<div class="acc-m"><b>اتعمل الحساب.</b><div style="margin-top:8px;font-size:13px">'+esc(n)+' · '+esc(roles.filter(function(x){return x.k===role})[0].l)+'</div><div style="font-size:13px">يدخل بالاسم ده أو بالموبايل: <b dir="ltr">'+esc(ph)+'</b></div><div class="acc-pw" id="acc-pwv">'+esc(d.password)+'</div><button type="button" class="acc-chip" id="acc-cp">انسخ كلمة المرور</button><div style="font-size:12px;color:#8a6d3b;margin-top:8px">كلمة المرور دي بتظهر مرة واحدة بس. لو ضاعت، اعمل «كلمة مرور جديدة» من نفس الشاشة.</div></div>';
    var cp=out.querySelector('#acc-cp');if(cp)cp.onclick=function(){try{navigator.clipboard.writeText(d.password);cp.textContent='اتنسخت ✓'}catch(e){cp.textContent='اضغط مطوّلاً لنسخها'}};
    try{window.__oplog&&window.__oplog({area:'employees',action:'إنشاء حساب',empName:n,branch:brs.join(','),note:role,after:'حساب جديد'})}catch(e){}
-   host.querySelector('#acc-n').value='';host.querySelector('#acc-p').value='';host.querySelector('#acc-w').value=accGen();picked={};[].forEach.call(host.querySelectorAll('#acc-b .acc-chip'),function(x){x.classList.remove('on')});
+   host.querySelector('#acc-n').value='';host.querySelector('#acc-p').value='';try{host.querySelector('#acc-em').value=''}catch(e){};host.querySelector('#acc-w').value=accGen();picked={};[].forEach.call(host.querySelectorAll('#acc-b .acc-chip'),function(x){x.classList.remove('on')});
   }catch(e){b.disabled=false;err('مقدرتش أنشئ الحساب.')}
  };
 };
@@ -6780,7 +6782,24 @@ window.__accReset=function(uid,nm){
   try{window.__oplog&&window.__oplog({area:'employees',action:'إعادة تعيين كلمة مرور',empName:nm,after:'كلمة مرور جديدة'})}catch(e){}
  });
 };
-function anyPerm(){if(!ORG||!ORG.perms)return false;for(var k in ORG.perms){if(ORG.perms[k]===true)return true}return false}
+window.__accIdent=function(uid,nm){
+  if(accLevel()<2){try{toast('تغيير المعرّف للمدير وصاحب المنشأة بس.')}catch(e){}return}
+  if(!uid){try{toast('مفيش حساب مرتبط.')}catch(e){}return}
+  var em=prompt('إيميل الدخول الجديد لـ «'+(nm||'')+'» — سيبه فاضي لو مش هتغيّره:','');
+  if(em===null)return;em=String(em).trim().toLowerCase();
+  var ph=prompt('رقم الموبايل الجديد — سيبه فاضي لو مش هتغيّره:','');
+  if(ph===null)return;ph=String(ph).replace(/\D/g,'');
+  if(!em&&!ph){try{toast('مفيش تغيير.')}catch(e){}return}
+  if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){try{toast('صيغة الإيميل غير صحيحة.')}catch(e){}return}
+  sb.functions.invoke('admin-create-user',{body:{action:'ident',user_id:uid,email:em,phone:ph}}).then(function(r){
+   var d=(r&&r.data)||{};if(r&&r.error&&!d.error)d={ok:false,error:(r.error.message||'')};
+   if(!d.ok){var M={'dup-email':'الإيميل ده مستخدم بالفعل.','dup-phone':'الموبايل ده مستخدم بالفعل.','email':'صيغة الإيميل غير صحيحة.','level':'مش من حقك تغيير المعرّف.','not-in-org':'العضو مش في المنشأة.','bad-input':'اكتب إيميل أو موبايل.'};
+    try{toast(M[d.error]||('مقدرتش: '+(d.error||'خطأ')))}catch(e){}return}
+   try{toast('اتغيّر معرّف الدخول.')}catch(e){}
+   try{window.__oplog&&window.__oplog({area:'employees',action:'تغيير معرّف الدخول',empName:nm||'',after:(d.email||'')+' · '+(d.phone||'')})}catch(e){}
+  });
+ };
+ function anyPerm(){if(!ORG||!ORG.perms)return false;for(var k in ORG.perms){if(ORG.perms[k]===true)return true}return false}
 
 /* ---------- gen45: right-side quick-nav sidebar + permission tabs ---------- */
 var SB={open:false,el:null,hd:null,ov:null,tm:0};
@@ -7176,21 +7195,32 @@ async function aPa(){
  var A=r.data||[];
  var tg=function(c,t2){return '<span class="xt-st '+c+'">'+esc(t2)+'</span>'};
  var h='<style>.pa-c{background:#fff;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 6px 18px rgba(30,86,104,.08)}.pa-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.pa-n{font-size:12.5px;opacity:.75;line-height:1.8}.pa-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pa-a button{flex:1 1 90px;min-height:40px;border-radius:12px;border:0;font:600 13px Alexandria,sans-serif;background:#31accc;color:#fff;cursor:pointer}.pa-a button.alt{background:#e3f4f9;color:#1e5668}.pa-a button.bad{background:#fbe9e7;color:#b4361f}.pa-in{width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border:1.5px solid #b9dbe6;border-radius:12px;font:inherit;font-size:16px;margin-top:8px}</style>'+
-  '<div class="pa-c"><div class="pa-h"><b>'+esc(LL('إضافة مساعد للنظام بالإيميل','Add a system assistant by email'))+'</b></div><div class="pa-n">'+esc(LL('اكتب الإيميل المسجل للشخص بالضبط. بعد الإضافة يقدر يدخل لوحة تحكم مدير النظام ويدير العملاء والباقات والمدفوعات والإعلانات معك. أنت وحدك تضيف وتعلّق وتزيل. لا يقدر هو يضيف أحدًا.','Type the exact email the person registered with. They can then enter the system admin panel and help with clients, plans, payments and announcements. Only you can add, suspend or remove. They cannot add anyone.'))+'</div><input id="pa-em" class="pa-in" type="email" dir="ltr" autocomplete="off" placeholder="name@example.com"><div class="pa-a"><button id="pa-add" type="button">'+esc(LL('إضافة','Add'))+'</button></div><div id="pa-m"></div></div>'+
-  '<h3>'+esc(LL('مديرو النظام','System admins'))+'</h3>'+
+  '<div class="pa-c"><div class="pa-h"><b>'+esc(LL('إضافة عضو فريق النظام','Add a system team member'))+'</b></div><div class="pa-n">'+esc(LL('الاسم الرباعي · إيميل الدخول · كلمة المرور · الدور (مدير نظام). الحساب بيتعمل فورًا ويدخل بيه على طول، وكلمة المرور بتظهر مرة واحدة هنا.','Full name · login email · password · role (system admin). The account is created at once and can sign in right away; the password is shown once here.'))+'</div>'+'<label class="pa-n" style="display:block;margin-top:8px">'+esc(LL('الاسم الرباعي','Full name'))+'</label><input id="pa-nm" class="pa-in" type="text" autocomplete="off" placeholder="الاسم الأول والأب والجد والعائلة">'+'<label class="pa-n" style="display:block;margin-top:8px">'+esc(LL('إيميل الدخول','Login email'))+'</label><input id="pa-em" class="pa-in" type="email" dir="ltr" autocomplete="off" placeholder="name@example.com">'+'<label class="pa-n" style="display:block;margin-top:8px">'+esc(LL('كلمة المرور','Password'))+'</label><div style="display:flex;gap:6px;margin-top:8px"><input id="pa-pw" class="pa-in" style="margin-top:0" dir="ltr" autocomplete="off"><button type="button" class="pa-in" id="pa-gen" style="margin-top:0;max-width:96px;min-height:46px">'+esc(LL('توليد','Generate'))+'</button></div>'+'<div class="pa-n" style="margin-top:8px">'+esc(LL('الدور','Role'))+': <b>'+esc(LL('مدير نظام','System admin'))+'</b></div>'+'<div class="pa-a"><button id="pa-add" type="button">'+esc(LL('إنشاء الحساب','Create account'))+'</button></div><div id="pa-m"></div><div id="pa-out"></div></div>'+'<h3>'+esc(LL('مديرو النظام','System admins'))+'</h3>'+
   A.map(function(a,i){var own=a.role==='owner';return '<div class="pa-c"><div class="pa-h"><b>'+esc(a.name||a.email)+'</b><span>'+tg(own?'ok':'',own?LL('المالك','Owner'):LL('شؤون عاملين','Workforce'))+(a.suspended?' '+tg('bad',LL('معلّق','Suspended')):'')+'</span></div><div class="pa-n" dir="ltr">'+esc(a.email||'')+'</div>'+
    (own?'':'<div class="pa-a"><button class="alt" data-pa="'+i+'|'+(a.suspended?'activate':'suspend')+'">'+esc(a.suspended?LL('تفعيل','Activate'):LL('تعليق','Suspend'))+'</button><button class="bad" data-pa="'+i+'|remove">'+esc(LL('إزالة','Remove'))+'</button></div>')+'</div>'}).join('');
  b.innerHTML=h;
  var msg2=function(c,t2){b.querySelector('#pa-m').innerHTML=msg(c,t2)};
- b.querySelector('#pa-add').onclick=async function(){var btn=this,em=b.querySelector('#pa-em').value.trim();
-  if(!em)return msg2('er',LL('اكتب الإيميل أولاً.','Enter an email first.'));
-  if(!confirm(LL('هذا الشخص سيدخل لوحة تحكم النظام كلها. تأكيد الإضافة؟','This person will be able to enter the whole system admin panel. Add them?')))return;
-  btn.disabled=true;var rr=await sb.rpc('pa_add_by_email',{p_email:em});btn.disabled=false;
-  if(rr.error)return msg2('er',errText(rr.error));
-  var st=(rr.data||{}).status;
-  if(st==='added'){toast(LL('تمت الإضافة','Added'));await aPa();var m2=b.querySelector('#pa-m');if(m2)m2.innerHTML=msg('ok',LL('تمت إضافة '+((rr.data||{}).name||em)+'. وصله إشعار داخل التطبيق ويقدر يدخل لوحة النظام الآن.','Added '+((rr.data||{}).name||em)+'. They got an in-app notice and can open the admin panel now.'));return}
-  msg2(st==='already'?'nt':'er',{not_found:LL('لا يوجد حساب مسجل بهذا الإيميل. اطلب منه إنشاء حساب في التطبيق أولاً.','No account is registered with this email. Ask them to sign up first.'),already:LL('هذا الشخص مضاف بالفعل.','This person is already added.'),self:LL('هذا إيميلك أنت.','That is your own email.'),bad_email:LL('صيغة الإيميل غير صحيحة.','The email format is invalid.')}[st]||LL('تعذر التنفيذ.','Could not complete.'))};
- [].forEach.call(b.querySelectorAll('[data-pa]'),function(bt){bt.onclick=async function(){var p=bt.getAttribute('data-pa').split('|'),a=A[+p[0]];
+ b.querySelector('#pa-gen').onclick=function(){try{b.querySelector('#pa-pw').value=accGen()}catch(e){}};
+  b.querySelector('#pa-add').onclick=async function(){
+   var btn=this,nm=(b.querySelector('#pa-nm').value||'').trim().replace(/\s+/g,' '),em=(b.querySelector('#pa-em').value||'').trim().toLowerCase(),pw=(b.querySelector('#pa-pw').value||'');
+   if(nm.split(' ').length<2)return msg2('er',LL('اكتب الاسم الرباعي كامل.','Write the full name.'));
+   if(em.indexOf('@')<1)return msg2('er',LL('اكتب إيميل صحيح.','Enter a valid email.'));
+   if(pw.length<6)return msg2('er',LL('كلمة المرور 6 حروف على الأقل.','The password must be at least 6 characters.'));
+   btn.disabled=true;
+   var rr=await sb.rpc('pa_create_account',{p_email:em,p_password:pw,p_name:nm,p_role:'platform'});
+   btn.disabled=false;
+   if(rr.error)return msg2('er',errText(rr.error));
+   var st=String(rr.data||'');
+   if(st==='created'||st==='exists'){
+    var out=b.querySelector('#pa-out');
+    out.innerHTML='<div style="background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 4px 14px rgba(30,86,104,.08)"><b>'+esc(st==='created'?LL('اتعمل الحساب.','Account created.'):LL('الحساب موجود بالفعل واتضاف كمدير نظام.','The account already exists and was added as a system admin.'))+'</b><div style="font-size:13px;margin-top:6px">'+esc(nm)+' · <bdi dir="ltr">'+esc(em)+'</bdi></div><div style="font:700 20px ui-monospace,monospace;letter-spacing:2px;background:#f2f9fb;border:1.5px dashed #2892af;border-radius:12px;padding:12px;text-align:center;margin:10px 0;direction:ltr">'+esc(pw)+'</div><button type="button" class="pa-in" id="pa-cp" style="min-height:40px">'+esc(LL('انسخ كلمة المرور','Copy the password'))+'</button><div style="font-size:12px;color:#8a6d3b;margin-top:8px">'+esc(LL('بتظهر مرة واحدة بس. لو ضاعت، اعمل «كلمة مرور جديدة» من قائمة مديري النظام.','Shown once only. If it is lost, use “new password” from the system admins list.'))+'</div></div>';
+    var cp=b.querySelector('#pa-cp');if(cp)cp.onclick=function(){try{navigator.clipboard.writeText(pw);cp.textContent=LL('اتنسخت ✓','Copied ✓')}catch(e){cp.textContent=LL('اضغط مطوّلاً لنسخها','Press and hold to copy')}};
+    b.querySelector('#pa-nm').value='';b.querySelector('#pa-em').value='';b.querySelector('#pa-pw').value=accGen();
+    return;
+   }
+   msg2('er',{not_admin:LL('مش من حقك تنشئ حسابات.','You cannot create accounts.'),bad_input:LL('البيانات ناقصة أو مش صحيحة.','The details are missing or invalid.')}[st]||LL('مقدرتش أنشئ الحساب: '+st,'Could not create the account: '+st));
+  };
+  [].forEach.call(b.querySelectorAll('[data-pa]'),function(bt){bt.onclick=async function(){var p=bt.getAttribute('data-pa').split('|'),a=A[+p[0]];
   if(p[1]==='remove'&&!confirm(LL('إزالة هذا الشخص من مديري النظام؟','Remove this person from the system admins?')))return;
   bt.disabled=true;var rr=await sb.rpc('pa_set',{p_user:a.user_id,p_action:p[1]});
   if(rr.error){bt.disabled=false;return msg2('er',errText(rr.error))}
@@ -9338,7 +9368,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x80';
+ var BUILD='v9-0-91-x82';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -11807,7 +11837,7 @@ function PFAUTOACT06(extra){
   PFPUT06(PFMODEKEY06,o);return m;
  }catch(e){return ''}
 }
-function PFACTIVE06(ym){var a=PFRD(PFMODEKEY06,{}).from;return typeof a==='string'&&a>=PFSTART06&&a<=ym}
+function PFACTIVE06(ym){var a=PFRD(PFMODEKEY06,{}).from;a=(typeof a==='string')?a.slice(0,7):'';return !!a&&a>=PFSTART06&&a<=ym}
 function PFADMIN06(){try{if(window.__attAdmin&&window.__attAdmin())return true;if(window.__mpIsOwner&&window.__mpIsOwner())return true}catch(e){}return false}
 function PFFAC06(c){return c&&String(c.key||'c'+c.id)}
 function PFSTARTMONTH06(){return PFTODAY().slice(0,7)>PFSTART06?PFTODAY().slice(0,7):PFSTART06}
