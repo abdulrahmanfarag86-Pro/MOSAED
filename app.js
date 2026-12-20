@@ -631,7 +631,8 @@ function PFDAYSCORE07(empId,d,facs){
   if(ok===true){got+=w;any=true}else if(ok===false){any=true}
   det.push({id:c.id,name:c.name,pay:c.pay,w:w,s:(ok===true?w:0)});
  });
- return {pct:wsum>0?(got/10):null,wsum:wsum,got:got,any:any,det:det};
+ /* x91: اليوم اللي مفيش عليه تقييم محفوظ مالوش نسبة (مش صفر) — ميدخلش لا بسط ولا مقام */
+ return {pct:(any&&wsum>0)?(got/10):null,wsum:wsum,got:got,any:any,det:det};
 }
 try{window.__pfdbg72=function(emp,ym){var b=PFMONTHBLOCK06(ym,0,emp);var d=PFDAYBLOCK06(PFTODAY(),0,emp);var y=PFYEARBLOCK06(String(ym).slice(0,4),0,emp);return {month:b,day:d,year:y}}}catch(e){}
 try{window.__pfdbg73=function(emp,ym){var f=PFFACEMPS07(emp);var wd=PFWORKDAYS07(ym+'-01',ym+'-31',f[0]||0);var ev=PFEVAL07(emp,ym+'-01',ym+'-31');return {facs:f,wdN:wd.length,wd:wd.slice(0,3),months:Object.keys(ev.months),mp:ev.monthPct,detN:ev.det.length}}}catch(e){}
@@ -643,20 +644,21 @@ function PFEVAL07(empId,from,to){
  Object.keys(byM).sort().forEach(function(ym){
   var ds=byM[ym],sum=0,scored=0,ev=0;
   ds.forEach(function(d){
+   var _st=PFATTST07(empId,facNo,d);if(_st==='L'||_st==='A')return;/* x91: أجازة أو غياب — اليوم ميدخلش لا في البسط ولا في المقام */
    var r=PFDAYSCORE07(empId,d,facs);
    if(r.pct!=null){sum+=r.pct;scored++;}
    if(r.any)ev++;
    r.det.forEach(function(x){var o=accDet[x.id]||(accDet[x.id]={id:x.id,name:x.name,pay:x.pay,w:0,s:0});o.w+=x.w;o.s+=x.s});
   });
   var _mdw=0;try{_mdw=PFWORK(PFRD('attapp:cfg.v2',{}),ym,empId)||0}catch(e0){_mdw=0}
-  var den=PFZEROMISS07?(_mdw>0?_mdw:ds.length):scored;
-  var mp=den>0?Math.round(sum/den*10)/10:null;
+  var den=scored;/* x91: مقام شهر الموظف = الأيام اللي ليها تقييم محفوظ، مش أيام عمل المنشأة */
+  var mp=den>0?Math.round(sum/den*100)/100:null;
   months[ym]={pct:mp,days:den,scored:scored,evals:ev,sum:sum};
   if(mp!=null){sumM+=mp;nM++}
   if(ym===String(to).slice(0,7)){lastMonthPct=mp;lastDay=ds.length?ds[ds.length-1]:null}
  });
  var yearPct=null;
- if(nM){yearPct=PFYEAR12_07?Math.round(sumM/12*10)/10:Math.round(sumM/nM*10)/10}
+ if(nM){yearPct=PFYEAR12_07?Math.round(sumM/12*100)/100:Math.round(sumM/nM*100)/100}
  var det=[];for(var k in accDet){var q=accDet[k];det.push({id:q.id,name:q.name,w:q.w,s:q.s,pay:q.pay,money:(q.pay!=null&&q.w>0)?Math.round(q.s/q.w*(+q.pay||0)*100)/100:null})}
  det.sort(function(a,b){return a.id-b.id});
  return {months:months,monthPct:lastMonthPct,lastDay:lastDay,yearPct:yearPct,det:det,workdays:days.length,scored:months[String(to).slice(0,7)]?months[String(to).slice(0,7)].scored:0};
@@ -1015,7 +1017,10 @@ function PFLIVE06(emp,ym,no,cfg,disp){
  var zero=PFRD(PFCURKEY06,{}).by||{},ov=zero[PFENTRY06(ym,f,emp)]||{};
  var em=(PFRD('attapp:emp.v2',{list:[]}).list||[]).find(function(x){return x&&x.id===emp}),on=typeof ov.on==='boolean'?ov.on:!PFOFFM(em,ym),isZero=typeof ov.zero==='boolean'?ov.zero:!!(em&&em.perfZero&&em.perfZero[ym]);
  var basis=PFBASIS06(),dayPct=(wdR>0)?V(sd/10):null;
- var anySeen=parts.some(function(p){return p.seen>0}),pctM=(anySeen&&weight)?V((sdM+sm)/10):null;
+ var anySeen=parts.some(function(p){return p.seen>0});
+ var _cardP=null;try{_cardP=PFEVAL07(emp,ym+'-01',ym+'-31').monthPct}catch(eC){_cardP=null}
+ /* x91: رقم المكافأة = نفس رقم الكارت (أيام التقييم)، مفيش مقام تاني */
+ var pctM=(_cardP!=null)?_cardP:((anySeen&&weight)?V((sdM+sm)/10):null);
  var pctV=(basis==='day')?dayPct:pctM,pfit=PFPERFITEMS06(emp,ym,no),minPct=PFMINPCT06(),pbase=pfit.amt,bsrc='',bpay=null;
  if(!on)bsrc='off';
  else if(isZero){bpay=0;bsrc='zero'}
@@ -1083,17 +1088,18 @@ function PFCALC(empId,ym){
  var days=all.filter(function(d){var sv=dd[d];if(!sv||!sv.emp||!sv.emp.length)return true;return sv.emp.indexOf(empId)>=0});
  var rows=PFROWS().list.filter(function(r){return r&&r.emp===empId&&String(r.date).slice(0,7)===ym&&String(r.date)<=today0});
  var byDate={};rows.forEach(function(r){byDate[r.date]=r});
- var crit=PFCRIT().list,ach=0,poss=0,per={},evN=0;
+ var crit=PFCRIT().list,ach=0,poss=0,per={},evN=0,scD=0;
  days.forEach(function(d){
-  var row=byDate[d],miss={};
+  var row=byDate[d],miss={},anySc=false;
   if(row&&row.miss)row.miss.forEach(function(m){if(m&&m.id!=null)miss[m.id]=1});
   crit.forEach(function(c){
    if(!PFON(c,d))return;if(!PFCRITON(empId,c.id))return;var achieved=PFSAVEDBOOL07(row,c.id,true);if(achieved===null)return;
-   var mx=PFW(c);poss+=mx;evN++;
+   var mx=PFW(c);poss+=mx;evN++;anySc=true;
    per[c.id]=per[c.id]||{s:0,m:0,name:c.name,pay:c.pay,id:c.id};
    per[c.id].m+=mx;
    if(achieved){ach+=mx;per[c.id].s+=mx}
   });
+  if(anySc)scD++;/* x91 */
  });
  var payRaw=0,hasPay=false;
  for(var k in per){var q=per[k];if(q.pay!=null&&q.m>0){hasPay=true;payRaw+=q.s/q.m*(+q.pay||0)}}
@@ -1113,7 +1119,7 @@ function PFCALC(empId,ym){
  var chg='';
  crit.forEach(function(c){[c.startAt,c.endedAt].forEach(function(d){var t=d?String(d).slice(0,10):'';if(t&&t.slice(0,7)===ym&&(!chg||t>chg))chg=t})});
  var notEval=(days.length===0);
- return {ach:Math.round(ach*10)/10,poss:Math.round(poss*10)/10,evals:evN,pct:(poss>0&&den>0)?Math.round(ach/10/den*10)/10:null,
+ return {ach:Math.round(ach*10)/10,poss:Math.round(poss*10)/10,evals:evN,pct:(poss>0&&scD>0)?Math.round(ach/10/scD*100)/100:null,/* x91: رقم العرض على أيام التقييم */ denScored:scD,
   pay:(ok&&hasPay)?Math.round(payRaw*100)/100:null,payRaw:hasPay?Math.round(payRaw*100)/100:null,det:det,
   low:!ok,cov:days.length,covTot:den,denTot:denTot,covPct:covPct,minC:minC,chg:chg,days:days.length,den:den,rule:PFRULE(cfg).mode,notEval:notEval};
 }
@@ -1513,7 +1519,8 @@ function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)
     var cd0=cdef(a.id);
     if(a.pay!=null){t.earned+=(+a.pay||0);if(cd0&&cd0.pay!=null)t.mtot+=(+cd0.pay||0)}
    });
-   if(any&&W>0){sum+=S/10;cnt++}
+   var cp=null;try{cp=PFEVAL07(e.id,ym+'-01',ym+'-31').monthPct}catch(xc){cp=null}
+   if(cp!=null){sum+=cp;cnt++}/* x91: متوسط أرقام كروت الموظفين */
   });
   order.sort(function(a,b){return a.id-b.id});
   var WT=0;order.forEach(function(x){WT+=x.w});
@@ -1524,18 +1531,19 @@ function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)
    mtot:x.mtot>0?Math.round(x.mtot*100)/100:null}});
   return {pct:cnt>0?r1(sum/cnt):null,rows:rows};
  }
- var blocks=[],allPairs=[],bp=[],names=(cfg.clinics||[]).map(function(c,i){return {c:c,no:i+1}});
+ var blocks=[],allPairs=[],bp=[],den91=PFDENALL06(ym),names=(cfg.clinics||[]).map(function(c,i){return {c:c,no:i+1}});
  names.forEach(function(x){
   var mine=emps.filter(function(e){return PFLINK06(e,x.no,ym+'-01',ym+'-31')});
   var pairs=mine.map(function(e){return {e:e,no:x.no}});
   var b=aggP(pairs);
-  blocks.push({key:'b'+x.no,title:((x.c&&x.c.name)?x.c.name:(L('عيادة ','Clinic ')+x.no))+' \u00b7 '+ym,pct:b.pct,rows:b.rows});
-  if(b.pct!=null)bp.push(b.pct);
+  var bv=(den91.branch&&den91.branch[x.no]!=null)?den91.branch[x.no]:null;/* x91: نسبة الفرع = مجموع أيامه ÷ أيام فتحه */
+  blocks.push({key:'b'+x.no,title:((x.c&&x.c.name)?x.c.name:(L('عيادة ','Clinic ')+x.no))+' \u00b7 '+ym,pct:bv,rows:b.rows});
+  if(bv!=null)bp.push(bv);
   pairs.forEach(function(p){allPairs.push(p)});
  });
  /* x55: the facility figure stands alone. Its per-criterion bars are gone (his call: «هي ما لها لازمة»);
     the same criteria rows stay inside each branch card, which keeps its own aggP above. */
- var fb={pct:bp.length?r1(bp.reduce(function(a,b){return a+b},0)/bp.length):null,rows:null};
+ var fb={pct:den91.fac,rows:null};/* x91: المنشأة = مجموع نسبها اليومية ÷ أيام اشتغال الفروع */
  var Z=function(v){return v},ZR=function(rs){return (rs||[])};
  var EMPTY=L('لسه ما اتسجلش تقييم يومي الشهر ده. التقييم بيتسجّل من تاب «الحضور» — علّم اللي عدّى واضغط حفظ.','No daily scoring saved for this month yet. Scoring is done from the Attendance tab — tick who passed and save.');
  var out=[h(PFGAUGE,{key:'fac',bare:true,empty:EMPTY,title:L('المنشأة','Facility')+' \u00b7 '+ym,pct:Z(fb.pct),rows:null})];
@@ -1600,24 +1608,48 @@ function PFDAYBLOCK06(ds,no,empId){
  return {pct:r.pct,rows:rows};
 }
 
+
+/* ===== x91: مقام واحد للكل — يوم بيدخل في المقام بس لو الفرع فتح فيه وليه تقييم ===== */
+function PFATTST07(empId,facNo,d){try{
+ var b=PFRD('attapp:a.'+String(d).slice(0,7)+'.'+(+facNo||0),{})||{},day=+String(d).slice(8,10);
+ for(var s0=0;s0<4;s0++){var v=b[empId+'.'+day+'.'+s0];if(v==null||v==='')continue;var c=String(v).split(',')[0].charAt(0).toUpperCase();if(/[A-Z]/.test(c))return c}
+}catch(e){}return ''}
+function PFDENALL06(ym){try{
+ var ck=String(ym)+'|'+PFTODAY()+'|'+String((localStorage.getItem(PFFDKEY07)||'').length);
+ if(window.__pfd91&&window.__pfd91.k===ck)return window.__pfd91.v;
+ var cfg=PFRD('attapp:cfg.v2',{clinics:[]})||{},cl=(cfg.clinics||[]),emps=(PFRD('attapp:emp.v2',{list:[]}).list||[]);
+ var md=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate(),today=PFTODAY(),bS={},bN={},facV=[],ws={};
+ for(var bi=1;bi<=cl.length;bi++){var set={};try{(PFWORKDAYS07(ym+'-01',ym+'-31',bi)||[]).forEach(function(d){set[d]=1})}catch(e){}ws[bi]=set}
+ for(var d=1;d<=md;d++){
+  var ds=ym+'-'+(d<10?'0'+d:''+d);if(ds>today)break;
+  var vals=[],ks=[];
+  for(var b2=1;b2<=cl.length;b2++){
+   if(!ws[b2][ds])continue;
+   var sum=0,cnt=0;
+   for(var ei=0;ei<emps.length;ei++){
+    var e=emps[ei];if(!e||!PFLINK06(e,b2,ds,ds))continue;
+    var st=PFATTST07(e.id,b2,ds);if(st==='L'||st==='A')continue;
+    var r=null;try{r=PFDAYSCORE07(e.id,ds,[b2])}catch(x1){r=null}
+    if(!r||!r.any||r.pct==null)continue;
+    sum+=r.pct;cnt++;
+   }
+   if(cnt>0){vals.push(sum/cnt);ks.push(b2)}
+  }
+  if(!ks.length)continue;
+  ks.forEach(function(b3,i3){bS[b3]=(bS[b3]||0)+vals[i3];bN[b3]=(bN[b3]||0)+1});
+  facV.push(vals.reduce(function(a,b4){return a+b4},0)/vals.length);
+ }
+ var br={};Object.keys(bS).forEach(function(b5){br[b5]=bN[b5]?Math.round(bS[b5]/bN[b5]*100)/100:null});
+ var out={branch:br,branchDays:bN,fac:facV.length?Math.round(facV.reduce(function(a,b6){return a+b6},0)/facV.length*100)/100:null,facDays:facV.length};
+ window.__pfd91={k:ck,v:out};return out;
+}catch(e91){return {branch:{},branchDays:{},fac:null,facDays:0}}}
+try{window.__pf91=function(emp,ym){var cfg=PFRD('attapp:cfg.v2',{}),no=PFCLINK(cfg,emp,ym);var q=PFLIVE06(emp,ym,no,cfg);var ev=PFEVAL07(emp,ym+'-01',ym+'-31');return {card:ev.monthPct,scored:ev.months[ym]&&ev.months[ym].scored,div:ev.months[ym]&&ev.months[ym].days,live:q&&q.pct,pay:q&&q.pay,den:q&&q.den.elapsed,cov:q&&q.covered,low:q&&q.low,den91:PFDENALL06(ym)}}}catch(e0){}
 function PFMONTHBLOCK06_OLD06(ym,no,empId){
- var cfg=PFRD('attapp:cfg.v2',{}),acc=PFBLOCKACC06(),facs=PFFACSCOPE06(cfg,no),br=[];
- var emps=(PFRD('attapp:emp.v2',{list:[]}).list||[]);
- facs.forEach(function(fn){
-  var f=PFFAC06((cfg.clinics||[])[fn-1]);if(!f)return;
-  var sum=0,cnt=0;
-  emps.forEach(function(e){
-   if(!e||(empId&&e.id!==empId)||!PFLINK06(e,fn,ym+'-01',ym+'-31'))return;
-   var q=null;try{q=PFLIVE06(e.id,ym,fn,cfg,true)}catch(x){q=null}
-   if(!q||q.pct==null)return;
-   sum+=q.pct;cnt++;
-   (q.parts||[]).forEach(function(a){if(!a||a.rate==null)return;acc.add(a.id,a.name,+a.weight||0,(+a.rate)*(+a.weight||0))});
-  });
-  if(cnt>0)br.push(sum/cnt);
- });
- var out=acc.out();
- /* x90: الفرع = متوسط نسب موظفيه، والمنشأة = متوسط نسب الفروع (مش متوسط الموظفين مباشرة) */
- out.pct=br.length?Math.round(br.reduce(function(a,b){return a+b},0)/br.length*10)/10:null;
+ /* x91: الفرع = مجموع نسبه اليومية ÷ عدد أيام فتحه، والمنشأة = مجموع نسبها اليومية ÷ أيام اشتغال الفروع */
+ var den=PFDENALL06(ym),out={rows:[]};
+ out.pct=(no?den.branch[no]:den.fac);
+ if(out.pct==null)out.pct=null;
+ out.days=(no?den.branchDays[no]:den.facDays)||0;
  return out;
 }
 
@@ -9390,7 +9422,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x90';
+ var BUILD='v9-0-91-x91';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -12061,7 +12093,8 @@ function PFDAYSCORE07(empId,d,facs){
   if(ok===true){got+=w;any=true}else if(ok===false){any=true}
   det.push({id:c.id,name:c.name,pay:c.pay,w:w,s:(ok===true?w:0)});
  });
- return {pct:wsum>0?(got/10):null,wsum:wsum,got:got,any:any,det:det};
+ /* x91: اليوم اللي مفيش عليه تقييم محفوظ مالوش نسبة (مش صفر) — ميدخلش لا بسط ولا مقام */
+ return {pct:(any&&wsum>0)?(got/10):null,wsum:wsum,got:got,any:any,det:det};
 }
 try{window.__pfdbg72=function(emp,ym){var b=PFMONTHBLOCK06(ym,0,emp);var d=PFDAYBLOCK06(PFTODAY(),0,emp);var y=PFYEARBLOCK06(String(ym).slice(0,4),0,emp);return {month:b,day:d,year:y}}}catch(e){}
 try{window.__pfdbg73=function(emp,ym){var f=PFFACEMPS07(emp);var wd=PFWORKDAYS07(ym+'-01',ym+'-31',f[0]||0);var ev=PFEVAL07(emp,ym+'-01',ym+'-31');return {facs:f,wdN:wd.length,wd:wd.slice(0,3),months:Object.keys(ev.months),mp:ev.monthPct,detN:ev.det.length}}}catch(e){}
@@ -12073,20 +12106,21 @@ function PFEVAL07(empId,from,to){
  Object.keys(byM).sort().forEach(function(ym){
   var ds=byM[ym],sum=0,scored=0,ev=0;
   ds.forEach(function(d){
+   var _st=PFATTST07(empId,facNo,d);if(_st==='L'||_st==='A')return;/* x91: أجازة أو غياب — اليوم ميدخلش لا في البسط ولا في المقام */
    var r=PFDAYSCORE07(empId,d,facs);
    if(r.pct!=null){sum+=r.pct;scored++;}
    if(r.any)ev++;
    r.det.forEach(function(x){var o=accDet[x.id]||(accDet[x.id]={id:x.id,name:x.name,pay:x.pay,w:0,s:0});o.w+=x.w;o.s+=x.s});
   });
   var _mdw=0;try{_mdw=PFWORK(PFRD('attapp:cfg.v2',{}),ym,empId)||0}catch(e0){_mdw=0}
-  var den=PFZEROMISS07?(_mdw>0?_mdw:ds.length):scored;
-  var mp=den>0?Math.round(sum/den*10)/10:null;
+  var den=scored;/* x91: مقام شهر الموظف = الأيام اللي ليها تقييم محفوظ، مش أيام عمل المنشأة */
+  var mp=den>0?Math.round(sum/den*100)/100:null;
   months[ym]={pct:mp,days:den,scored:scored,evals:ev,sum:sum};
   if(mp!=null){sumM+=mp;nM++}
   if(ym===String(to).slice(0,7)){lastMonthPct=mp;lastDay=ds.length?ds[ds.length-1]:null}
  });
  var yearPct=null;
- if(nM){yearPct=PFYEAR12_07?Math.round(sumM/12*10)/10:Math.round(sumM/nM*10)/10}
+ if(nM){yearPct=PFYEAR12_07?Math.round(sumM/12*100)/100:Math.round(sumM/nM*100)/100}
  var det=[];for(var k in accDet){var q=accDet[k];det.push({id:q.id,name:q.name,w:q.w,s:q.s,pay:q.pay,money:(q.pay!=null&&q.w>0)?Math.round(q.s/q.w*(+q.pay||0)*100)/100:null})}
  det.sort(function(a,b){return a.id-b.id});
  return {months:months,monthPct:lastMonthPct,lastDay:lastDay,yearPct:yearPct,det:det,workdays:days.length,scored:months[String(to).slice(0,7)]?months[String(to).slice(0,7)].scored:0};
@@ -12444,7 +12478,10 @@ function PFLIVE06(emp,ym,no,cfg,disp){
  var zero=PFRD(PFCURKEY06,{}).by||{},ov=zero[PFENTRY06(ym,f,emp)]||{};
  var em=(PFRD('attapp:emp.v2',{list:[]}).list||[]).find(function(x){return x&&x.id===emp}),on=typeof ov.on==='boolean'?ov.on:!PFOFFM(em,ym),isZero=typeof ov.zero==='boolean'?ov.zero:!!(em&&em.perfZero&&em.perfZero[ym]);
  var basis=PFBASIS06(),dayPct=(wdR>0)?V(sd/10):null;
- var anySeen=parts.some(function(p){return p.seen>0}),pctM=(anySeen&&weight)?V((sdM+sm)/10):null;
+ var anySeen=parts.some(function(p){return p.seen>0});
+ var _cardP=null;try{_cardP=PFEVAL07(emp,ym+'-01',ym+'-31').monthPct}catch(eC){_cardP=null}
+ /* x91: رقم المكافأة = نفس رقم الكارت (أيام التقييم)، مفيش مقام تاني */
+ var pctM=(_cardP!=null)?_cardP:((anySeen&&weight)?V((sdM+sm)/10):null);
  var pctV=(basis==='day')?dayPct:pctM,pfit=PFPERFITEMS06(emp,ym,no),minPct=PFMINPCT06(),pbase=pfit.amt,bsrc='',bpay=null;
  if(!on)bsrc='off';
  else if(isZero){bpay=0;bsrc='zero'}
@@ -12512,17 +12549,18 @@ function PFCALC(empId,ym){
  var days=all.filter(function(d){var sv=dd[d];if(!sv||!sv.emp||!sv.emp.length)return true;return sv.emp.indexOf(empId)>=0});
  var rows=PFROWS().list.filter(function(r){return r&&r.emp===empId&&String(r.date).slice(0,7)===ym&&String(r.date)<=today0});
  var byDate={};rows.forEach(function(r){byDate[r.date]=r});
- var crit=PFCRIT().list,ach=0,poss=0,per={},evN=0;
+ var crit=PFCRIT().list,ach=0,poss=0,per={},evN=0,scD=0;
  days.forEach(function(d){
-  var row=byDate[d],miss={};
+  var row=byDate[d],miss={},anySc=false;
   if(row&&row.miss)row.miss.forEach(function(m){if(m&&m.id!=null)miss[m.id]=1});
   crit.forEach(function(c){
    if(!PFON(c,d))return;if(!PFCRITON(empId,c.id))return;var achieved=PFSAVEDBOOL07(row,c.id,true);if(achieved===null)return;
-   var mx=PFW(c);poss+=mx;evN++;
+   var mx=PFW(c);poss+=mx;evN++;anySc=true;
    per[c.id]=per[c.id]||{s:0,m:0,name:c.name,pay:c.pay,id:c.id};
    per[c.id].m+=mx;
    if(achieved){ach+=mx;per[c.id].s+=mx}
   });
+  if(anySc)scD++;/* x91 */
  });
  var payRaw=0,hasPay=false;
  for(var k in per){var q=per[k];if(q.pay!=null&&q.m>0){hasPay=true;payRaw+=q.s/q.m*(+q.pay||0)}}
@@ -12542,7 +12580,7 @@ function PFCALC(empId,ym){
  var chg='';
  crit.forEach(function(c){[c.startAt,c.endedAt].forEach(function(d){var t=d?String(d).slice(0,10):'';if(t&&t.slice(0,7)===ym&&(!chg||t>chg))chg=t})});
  var notEval=(days.length===0);
- return {ach:Math.round(ach*10)/10,poss:Math.round(poss*10)/10,evals:evN,pct:(poss>0&&den>0)?Math.round(ach/10/den*10)/10:null,
+ return {ach:Math.round(ach*10)/10,poss:Math.round(poss*10)/10,evals:evN,pct:(poss>0&&scD>0)?Math.round(ach/10/scD*100)/100:null,/* x91: رقم العرض على أيام التقييم */ denScored:scD,
   pay:(ok&&hasPay)?Math.round(payRaw*100)/100:null,payRaw:hasPay?Math.round(payRaw*100)/100:null,det:det,
   low:!ok,cov:days.length,covTot:den,denTot:denTot,covPct:covPct,minC:minC,chg:chg,days:days.length,den:den,rule:PFRULE(cfg).mode,notEval:notEval};
 }
@@ -12942,7 +12980,8 @@ function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)
     var cd0=cdef(a.id);
     if(a.pay!=null){t.earned+=(+a.pay||0);if(cd0&&cd0.pay!=null)t.mtot+=(+cd0.pay||0)}
    });
-   if(any&&W>0){sum+=S/10;cnt++}
+   var cp=null;try{cp=PFEVAL07(e.id,ym+'-01',ym+'-31').monthPct}catch(xc){cp=null}
+   if(cp!=null){sum+=cp;cnt++}/* x91: متوسط أرقام كروت الموظفين */
   });
   order.sort(function(a,b){return a.id-b.id});
   var WT=0;order.forEach(function(x){WT+=x.w});
@@ -12953,18 +12992,19 @@ function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)
    mtot:x.mtot>0?Math.round(x.mtot*100)/100:null}});
   return {pct:cnt>0?r1(sum/cnt):null,rows:rows};
  }
- var blocks=[],allPairs=[],bp=[],names=(cfg.clinics||[]).map(function(c,i){return {c:c,no:i+1}});
+ var blocks=[],allPairs=[],bp=[],den91=PFDENALL06(ym),names=(cfg.clinics||[]).map(function(c,i){return {c:c,no:i+1}});
  names.forEach(function(x){
   var mine=emps.filter(function(e){return PFLINK06(e,x.no,ym+'-01',ym+'-31')});
   var pairs=mine.map(function(e){return {e:e,no:x.no}});
   var b=aggP(pairs);
-  blocks.push({key:'b'+x.no,title:((x.c&&x.c.name)?x.c.name:(L('عيادة ','Clinic ')+x.no))+' \u00b7 '+ym,pct:b.pct,rows:b.rows});
-  if(b.pct!=null)bp.push(b.pct);
+  var bv=(den91.branch&&den91.branch[x.no]!=null)?den91.branch[x.no]:null;/* x91: نسبة الفرع = مجموع أيامه ÷ أيام فتحه */
+  blocks.push({key:'b'+x.no,title:((x.c&&x.c.name)?x.c.name:(L('عيادة ','Clinic ')+x.no))+' \u00b7 '+ym,pct:bv,rows:b.rows});
+  if(bv!=null)bp.push(bv);
   pairs.forEach(function(p){allPairs.push(p)});
  });
  /* x55: the facility figure stands alone. Its per-criterion bars are gone (his call: «هي ما لها لازمة»);
     the same criteria rows stay inside each branch card, which keeps its own aggP above. */
- var fb={pct:bp.length?r1(bp.reduce(function(a,b){return a+b},0)/bp.length):null,rows:null};
+ var fb={pct:den91.fac,rows:null};/* x91: المنشأة = مجموع نسبها اليومية ÷ أيام اشتغال الفروع */
  var Z=function(v){return v},ZR=function(rs){return (rs||[])};
  var EMPTY=L('لسه ما اتسجلش تقييم يومي الشهر ده. التقييم بيتسجّل من تاب «الحضور» — علّم اللي عدّى واضغط حفظ.','No daily scoring saved for this month yet. Scoring is done from the Attendance tab — tick who passed and save.');
  var out=[h(PFGAUGE,{key:'fac',bare:true,empty:EMPTY,title:L('المنشأة','Facility')+' \u00b7 '+ym,pct:Z(fb.pct),rows:null})];
@@ -13028,24 +13068,48 @@ function PFDAYBLOCK06(ds,no,empId){
  return {pct:r.pct,rows:rows};
 }
 
+
+/* ===== x91: مقام واحد للكل — يوم بيدخل في المقام بس لو الفرع فتح فيه وليه تقييم ===== */
+function PFATTST07(empId,facNo,d){try{
+ var b=PFRD('attapp:a.'+String(d).slice(0,7)+'.'+(+facNo||0),{})||{},day=+String(d).slice(8,10);
+ for(var s0=0;s0<4;s0++){var v=b[empId+'.'+day+'.'+s0];if(v==null||v==='')continue;var c=String(v).split(',')[0].charAt(0).toUpperCase();if(/[A-Z]/.test(c))return c}
+}catch(e){}return ''}
+function PFDENALL06(ym){try{
+ var ck=String(ym)+'|'+PFTODAY()+'|'+String((localStorage.getItem(PFFDKEY07)||'').length);
+ if(window.__pfd91&&window.__pfd91.k===ck)return window.__pfd91.v;
+ var cfg=PFRD('attapp:cfg.v2',{clinics:[]})||{},cl=(cfg.clinics||[]),emps=(PFRD('attapp:emp.v2',{list:[]}).list||[]);
+ var md=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate(),today=PFTODAY(),bS={},bN={},facV=[],ws={};
+ for(var bi=1;bi<=cl.length;bi++){var set={};try{(PFWORKDAYS07(ym+'-01',ym+'-31',bi)||[]).forEach(function(d){set[d]=1})}catch(e){}ws[bi]=set}
+ for(var d=1;d<=md;d++){
+  var ds=ym+'-'+(d<10?'0'+d:''+d);if(ds>today)break;
+  var vals=[],ks=[];
+  for(var b2=1;b2<=cl.length;b2++){
+   if(!ws[b2][ds])continue;
+   var sum=0,cnt=0;
+   for(var ei=0;ei<emps.length;ei++){
+    var e=emps[ei];if(!e||!PFLINK06(e,b2,ds,ds))continue;
+    var st=PFATTST07(e.id,b2,ds);if(st==='L'||st==='A')continue;
+    var r=null;try{r=PFDAYSCORE07(e.id,ds,[b2])}catch(x1){r=null}
+    if(!r||!r.any||r.pct==null)continue;
+    sum+=r.pct;cnt++;
+   }
+   if(cnt>0){vals.push(sum/cnt);ks.push(b2)}
+  }
+  if(!ks.length)continue;
+  ks.forEach(function(b3,i3){bS[b3]=(bS[b3]||0)+vals[i3];bN[b3]=(bN[b3]||0)+1});
+  facV.push(vals.reduce(function(a,b4){return a+b4},0)/vals.length);
+ }
+ var br={};Object.keys(bS).forEach(function(b5){br[b5]=bN[b5]?Math.round(bS[b5]/bN[b5]*100)/100:null});
+ var out={branch:br,branchDays:bN,fac:facV.length?Math.round(facV.reduce(function(a,b6){return a+b6},0)/facV.length*100)/100:null,facDays:facV.length};
+ window.__pfd91={k:ck,v:out};return out;
+}catch(e91){return {branch:{},branchDays:{},fac:null,facDays:0}}}
+try{window.__pf91=function(emp,ym){var cfg=PFRD('attapp:cfg.v2',{}),no=PFCLINK(cfg,emp,ym);var q=PFLIVE06(emp,ym,no,cfg);var ev=PFEVAL07(emp,ym+'-01',ym+'-31');return {card:ev.monthPct,scored:ev.months[ym]&&ev.months[ym].scored,div:ev.months[ym]&&ev.months[ym].days,live:q&&q.pct,pay:q&&q.pay,den:q&&q.den.elapsed,cov:q&&q.covered,low:q&&q.low,den91:PFDENALL06(ym)}}}catch(e0){}
 function PFMONTHBLOCK06_OLD06(ym,no,empId){
- var cfg=PFRD('attapp:cfg.v2',{}),acc=PFBLOCKACC06(),facs=PFFACSCOPE06(cfg,no),br=[];
- var emps=(PFRD('attapp:emp.v2',{list:[]}).list||[]);
- facs.forEach(function(fn){
-  var f=PFFAC06((cfg.clinics||[])[fn-1]);if(!f)return;
-  var sum=0,cnt=0;
-  emps.forEach(function(e){
-   if(!e||(empId&&e.id!==empId)||!PFLINK06(e,fn,ym+'-01',ym+'-31'))return;
-   var q=null;try{q=PFLIVE06(e.id,ym,fn,cfg,true)}catch(x){q=null}
-   if(!q||q.pct==null)return;
-   sum+=q.pct;cnt++;
-   (q.parts||[]).forEach(function(a){if(!a||a.rate==null)return;acc.add(a.id,a.name,+a.weight||0,(+a.rate)*(+a.weight||0))});
-  });
-  if(cnt>0)br.push(sum/cnt);
- });
- var out=acc.out();
- /* x90: الفرع = متوسط نسب موظفيه، والمنشأة = متوسط نسب الفروع (مش متوسط الموظفين مباشرة) */
- out.pct=br.length?Math.round(br.reduce(function(a,b){return a+b},0)/br.length*10)/10:null;
+ /* x91: الفرع = مجموع نسبه اليومية ÷ عدد أيام فتحه، والمنشأة = مجموع نسبها اليومية ÷ أيام اشتغال الفروع */
+ var den=PFDENALL06(ym),out={rows:[]};
+ out.pct=(no?den.branch[no]:den.fac);
+ if(out.pct==null)out.pct=null;
+ out.days=(no?den.branchDays[no]:den.facDays)||0;
  return out;
 }
 function PFMONTHBLOCK06(ym,no,empId){
