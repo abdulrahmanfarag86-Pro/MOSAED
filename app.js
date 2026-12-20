@@ -655,8 +655,22 @@ function PFEVAL07(empId,from,to){
 }
 var PFFDKEY07='attapp:perffacday.v1';
 try{window.__pfdbg70=function(emp,from,to){var per=PFCPERIOD63(emp);var f=from||per.from,t=to||per.to;var facs=PFFACEMPS07(emp);var days=PFWORKDAYS07(f,t,facs[0]||0);var sum=PFSUMDAYS63(emp,days);var r=PFCRANGE63(emp,f,t);return {period:per,facs:facs,days:days.slice(0,4),nDays:days.length,sum:sum,r:r}}}catch(e){}
-function PFFACDAY07(){var o=PFRD(PFFDKEY07,{rows:{}});if(!o.rows)o.rows={};return o}
-function PFFDROW07(day,fac,emp){var o=PFFACDAY07();return (o.rows||{})[JSON.stringify([day,fac,emp])]||null}
+function PFFACDAY07(){var raw='';try{raw=String(localStorage.getItem(PFFDKEY07)||'')}catch(e){}
+ if(window.__pffdc07&&window.__pffdc07.raw===raw)return window.__pffdc07.o;
+ var o={rows:{}};try{o=PFRD(PFFDKEY07,{rows:{}})}catch(e){}if(!o.rows)o.rows={};
+ var de={};try{Object.keys(o.rows).forEach(function(k){var r=o.rows[k];if(!r)return;var d=r.period||r.day;if(!d||r.emp==null)return;var kk=String(d).slice(0,10)+'|'+r.emp;(de[kk]||(de[kk]=[])).push(r)})}catch(e){}
+ window.__pffdc07={raw:raw,o:o,de:de};return o}
+/* x76: a row may be stored under the facility key ('k1') or its number (1); accept both */
+function PFFDROW07(day,fac,emp){
+ var o=PFFACDAY07(),rows=o.rows||{},r=rows[JSON.stringify([day,fac,emp])]||null;if(r)return r;
+ var l=(window.__pffdc07&&window.__pffdc07.de||{})[String(day).slice(0,10)+'|'+emp]||[];
+ if(!l.length)return null;
+ var cand=[String(fac)];
+ try{var cl=(PFRD('attapp:cfg.v2',{}).clinics||[]);var n=+fac;
+  if(n>0&&cl[n-1]&&cl[n-1].key)cand.push(String(cl[n-1].key));
+  cl.forEach(function(c,i){if(c&&String(c.key||('c'+c.id))===String(fac))cand.push(String(i+1))})}catch(e){}
+ for(var i=0;i<l.length;i++){for(var j=0;j<cand.length;j++){if(String(l[i].fac)===cand[j])return l[i]}}
+ return l.length===1?l[0]:null}
 function PFFACEMPS07(empId){
  try{
   var emps=PFRD('attapp:emp.v2',{list:[]}).list||[],em=null,out=[];
@@ -1552,7 +1566,7 @@ function PFDAYBLOCK06_OLD06(ds,no,empId){
    if(!e||(empId&&e.id!==empId)||!PFLINK06(e,fn,ds,ds))return;
    var row=PFREC06(PFDAYKEY06,ds,f,e.id);
    /* v9-0-75: the daily screen saves into the older per-(employee, day) store, so the day view reads it too */
-   var lrow=null;try{var al=(PFROWS().list||[]);for(var i7=0;i7<al.length;i7++){var r7=al[i7];if(r7&&r7.emp===e.id&&r7.date===ds&&(!r7.fac||r7.fac===f)){lrow=r7;break}}}catch(x7){}
+   var lrow=null;try{if(!(window.__pfmigok07&&window.__pfmigok07())){var al=(PFROWS().list||[]);for(var i7=0;i7<al.length;i7++){var r7=al[i7];if(r7&&r7.emp===e.id&&r7.date===ds&&(!r7.fac||r7.fac===f)){lrow=r7;break}}}}catch(x7){}
    crit.forEach(function(c){
     if(!PFON(c,ds))return;
     if(!PFCRITON(e.id,c.id))return;
@@ -3164,12 +3178,13 @@ function PPCARDDONUT(empId){
   PPDONCSS();
   var _per63=PFCPERIOD63(empId);
   var r=PFCRANGE63(empId,_per63.from,_per63.to);
-  if(!r||r.pct==null||!r.evals||!r.det||!r.det.length){
-   return El.createElement('div',{className:'emp-donut emp-donut-none','aria-hidden':'false'},El.createElement('span',{className:'emp-donut-none-t'},'مفيش تقييمات في الفترة دي'));
-  }
-  return El.createElement('div',{className:'emp-donut','aria-hidden':'true'},
-   El.createElement('div',{className:'emp-donut-s'},
-    El.createElement(PFGAUGE,{pct:r.pct,rows:[]})));
+   var _lb63=PFPLABEL63(_per63);
+   if(!r||r.pct==null||!r.evals||!r.det||!r.det.length){
+    return El.createElement('div',{className:'emp-donut emp-donut-none','aria-hidden':'false'},[El.createElement('span',{key:'t',className:'emp-donut-none-t'},'مفيش تقييمات'),El.createElement('div',{key:'p',className:'emp-donut-per'},_lb63)]);
+   }
+   return El.createElement('div',{className:'emp-donut','aria-hidden':'true'},[
+    El.createElement('div',{key:'s',className:'emp-donut-s'},El.createElement(PFGAUGE,{pct:r.pct,rows:[]})),
+    El.createElement('div',{key:'p',className:'emp-donut-per'},_lb63)]);
  }catch(e){return null}
 }
 try{window.__mpCardDonut=PPCARDDONUT}catch(e){}
@@ -9298,7 +9313,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x74';
+ var BUILD='v9-0-91-x76';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -11992,8 +12007,22 @@ function PFEVAL07(empId,from,to){
  return {months:months,monthPct:lastMonthPct,lastDay:lastDay,yearPct:yearPct,det:det,workdays:days.length,scored:months[String(to).slice(0,7)]?months[String(to).slice(0,7)].scored:0};
 }
 var PFFDKEY07='attapp:perffacday.v1';
-function PFFACDAY07(){var o=PFRD(PFFDKEY07,{rows:{}});if(!o.rows)o.rows={};return o}
-function PFFDROW07(day,fac,emp){var o=PFFACDAY07();return (o.rows||{})[JSON.stringify([day,fac,emp])]||null}
+function PFFACDAY07(){var raw='';try{raw=String(localStorage.getItem(PFFDKEY07)||'')}catch(e){}
+ if(window.__pffdc07&&window.__pffdc07.raw===raw)return window.__pffdc07.o;
+ var o={rows:{}};try{o=PFRD(PFFDKEY07,{rows:{}})}catch(e){}if(!o.rows)o.rows={};
+ var de={};try{Object.keys(o.rows).forEach(function(k){var r=o.rows[k];if(!r)return;var d=r.period||r.day;if(!d||r.emp==null)return;var kk=String(d).slice(0,10)+'|'+r.emp;(de[kk]||(de[kk]=[])).push(r)})}catch(e){}
+ window.__pffdc07={raw:raw,o:o,de:de};return o}
+/* x76: a row may be stored under the facility key ('k1') or its number (1); accept both */
+function PFFDROW07(day,fac,emp){
+ var o=PFFACDAY07(),rows=o.rows||{},r=rows[JSON.stringify([day,fac,emp])]||null;if(r)return r;
+ var l=(window.__pffdc07&&window.__pffdc07.de||{})[String(day).slice(0,10)+'|'+emp]||[];
+ if(!l.length)return null;
+ var cand=[String(fac)];
+ try{var cl=(PFRD('attapp:cfg.v2',{}).clinics||[]);var n=+fac;
+  if(n>0&&cl[n-1]&&cl[n-1].key)cand.push(String(cl[n-1].key));
+  cl.forEach(function(c,i){if(c&&String(c.key||('c'+c.id))===String(fac))cand.push(String(i+1))})}catch(e){}
+ for(var i=0;i<l.length;i++){for(var j=0;j<cand.length;j++){if(String(l[i].fac)===cand[j])return l[i]}}
+ return l.length===1?l[0]:null}
 function PFFACEMPS07(empId){
  try{
   var emps=PFRD('attapp:emp.v2',{list:[]}).list||[],em=null,out=[];
@@ -12889,7 +12918,7 @@ function PFDAYBLOCK06_OLD06(ds,no,empId){
    if(!e||(empId&&e.id!==empId)||!PFLINK06(e,fn,ds,ds))return;
    var row=PFREC06(PFDAYKEY06,ds,f,e.id);
    /* v9-0-75: the daily screen saves into the older per-(employee, day) store, so the day view reads it too */
-   var lrow=null;try{var al=(PFROWS().list||[]);for(var i7=0;i7<al.length;i7++){var r7=al[i7];if(r7&&r7.emp===e.id&&r7.date===ds&&(!r7.fac||r7.fac===f)){lrow=r7;break}}}catch(x7){}
+   var lrow=null;try{if(!(window.__pfmigok07&&window.__pfmigok07())){var al=(PFROWS().list||[]);for(var i7=0;i7<al.length;i7++){var r7=al[i7];if(r7&&r7.emp===e.id&&r7.date===ds&&(!r7.fac||r7.fac===f)){lrow=r7;break}}}}catch(x7){}
    crit.forEach(function(c){
     if(!PFON(c,ds))return;
     if(!PFCRITON(e.id,c.id))return;
@@ -14385,12 +14414,13 @@ function PPCARDDONUT(empId){
   PPDONCSS();
   var _per63=PFCPERIOD63(empId);
   var r=PFCRANGE63(empId,_per63.from,_per63.to);
-  if(!r||r.pct==null||!r.evals||!r.det||!r.det.length){
-   return El.createElement('div',{className:'emp-donut emp-donut-none','aria-hidden':'false'},El.createElement('span',{className:'emp-donut-none-t'},'مفيش تقييمات في الفترة دي'));
-  }
-  return El.createElement('div',{className:'emp-donut','aria-hidden':'true'},
-   El.createElement('div',{className:'emp-donut-s'},
-    El.createElement(PFGAUGE,{pct:r.pct,rows:[]})));
+   var _lb63=PFPLABEL63(_per63);
+   if(!r||r.pct==null||!r.evals||!r.det||!r.det.length){
+    return El.createElement('div',{className:'emp-donut emp-donut-none','aria-hidden':'false'},[El.createElement('span',{key:'t',className:'emp-donut-none-t'},'مفيش تقييمات'),El.createElement('div',{key:'p',className:'emp-donut-per'},_lb63)]);
+   }
+   return El.createElement('div',{className:'emp-donut','aria-hidden':'true'},[
+    El.createElement('div',{key:'s',className:'emp-donut-s'},El.createElement(PFGAUGE,{pct:r.pct,rows:[]})),
+    El.createElement('div',{key:'p',className:'emp-donut-per'},_lb63)]);
  }catch(e){return null}
 }
 try{window.__mpCardDonut=PPCARDDONUT}catch(e){}
@@ -15329,4 +15359,153 @@ function tag(){if(tagging)return;tagging=true;try{
 try{document.addEventListener('click',function(ev){var h=ev.target&&ev.target.closest?ev.target.closest('.pf-boxh'):null;if(!h)return;ev.preventDefault();ev.stopPropagation();
  var i=+h.getAttribute('data-pfbox');OPEN=(OPEN===i?-1:i);paint()},true)}catch(e){}
 var n=0,t=setInterval(function(){n++;tag();if(n>25)clearInterval(t)},700);
+}catch(e){}})();
+/* ===== x75b: explicit "save" button in احتساب قيم الأداء and the card tab ===== */
+(function(){try{if(document.getElementById('mp-pfsave-x75b'))return;var st=document.createElement('style');st.id='mp-pfsave-x75b';
+st.textContent='#pf06-settings .pf-save75{display:none;margin:10px 0 2px}'+'#pf06-settings .pf-save75.on{display:block}'+
+'#pf06-settings .pf-save75 button{min-height:40px;padding:0 18px;border:0;border-radius:12px;background:#31accc;color:#fff;font:700 13px Alexandria,Tahoma,sans-serif;cursor:pointer}'+
+'#pf06-settings .pf-save75 .pf-svmsg{display:inline-block;margin-inline-start:10px;font-size:12.5px}'+
+'#pf06-settings .pf-save75 .pf-svmsg.bad{color:#b4361f}'+'#pf06-settings .pf-save75 .pf-svmsg.ok{color:#1c7f56}';
+document.head.appendChild(st);
+function targets(){var out=[],h=document.getElementById('pf06-settings');if(!h)return out;
+ var s1=h.querySelector(':scope>section:nth-of-type(1)');if(s1)out.push(s1);
+ var ss=h.querySelectorAll(':scope>section');if(ss[3])out.push(ss[3]);
+ return out}
+function lab(el){try{var p=el.closest('label');if(p){var sp=p.querySelector('span');if(sp&&sp.textContent.trim())return sp.textContent.trim()}
+ var pv=el.previousElementSibling;if(pv&&pv.textContent.trim())return pv.textContent.trim().slice(0,24)}catch(e){}return ''}
+function make(sec){
+ if(sec.querySelector('.pf-save75'))return;
+ var b=document.createElement('div');b.className='pf-save75';b.setAttribute('dir','rtl');
+ var btn=document.createElement('button');btn.type='button';btn.textContent='حفظ';
+ var msg=document.createElement('span');msg.className='pf-svmsg';
+ b.appendChild(btn);b.appendChild(msg);
+ btn.addEventListener('click',function(){
+  var inputs=sec.querySelectorAll('input:not([type=hidden]),select');var bad=[];
+  for(var i=0;i<inputs.length;i++){var el=inputs[i];if(el.disabled)continue;
+   if(el.tagName==='SELECT'){if(!String(el.value||'').trim())bad.push((lab(el)||'قائمة')+': مفيش اختيار');continue}
+   var v=String(el.value||'').trim();
+   if(v===''){bad.push((lab(el)||('خانة '+(i+1)))+': فاضية');continue}
+   if(!/^[0-9]+([.][0-9]+)?$/.test(v)||!(+v>0)){bad.push((lab(el)||('خانة '+(i+1)))+': '+v+' مش رقم صالح')}
+  }
+  if(bad.length){msg.className='pf-svmsg bad';msg.textContent='مش هينفع يحفظ: '+bad.slice(0,3).join(' · ');return}
+  for(var j=0;j<inputs.length;j++){try{var e2=inputs[j];if(e2.tagName==='INPUT'){e2.dispatchEvent(new Event('input',{bubbles:true}))}e2.dispatchEvent(new Event('change',{bubbles:true}));if(e2.blur)e2.blur()}catch(e){}}
+  msg.className='pf-svmsg ok';msg.textContent='اتحفظ';
+  [250,600,1100].forEach(function(d){setTimeout(function(){try{var m=sec.querySelector('.pf-save75 .pf-svmsg');if(m){m.className='pf-svmsg ok';m.textContent='اتحفظ'}}catch(e){}},d)});
+  setTimeout(function(){try{var m=sec.querySelector('.pf-save75 .pf-svmsg');if(m)m.textContent='';var bb=sec.querySelector('.pf-save75');if(bb)bb.classList.remove('on')}catch(e){}},2000);
+ });
+ sec.appendChild(b);
+ if(!sec.getAttribute('data-pfsw')){sec.setAttribute('data-pfsw','1');
+  var show=function(){try{b.classList.add('on')}catch(e){}};
+  sec.addEventListener('input',function(ev){var t=ev.target;if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'))show()},true);
+  sec.addEventListener('change',function(ev){var t=ev.target;if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'))show()},true);
+ }
+}
+function boot(){try{targets().forEach(make)}catch(e){}}
+var n=0,t=setInterval(function(){n++;boot();if(n>90)clearInterval(t)},700);
+try{var pend=0,mo=new MutationObserver(function(){if(pend)return;pend=1;setTimeout(function(){pend=0;boot()},400)});mo.observe(document.body,{childList:true,subtree:true})}catch(e){}
+}catch(e){}})();
+/* ===== x76: one-time migration attapp:perfd.v1 -> attapp:perffacday.v1 (old kept as backup) ===== */
+(function(){try{
+var FLAG='attapp:perfmig.v1';
+function rd(k,d){try{var v=localStorage.getItem(k);if(v==null)return d;var o=JSON.parse(v);return o==null?d:o}catch(e){return d}}
+function wr(k,o){try{localStorage.setItem(k,JSON.stringify(o));return 1}catch(e){return 0}}
+function facKey(c){return c?(String(c.key||('c'+c.id))):''}
+window.__pfmigok07=function(){var st=rd(FLAG,null);return !!(st&&st.ok)};
+function mig(){
+ var st=rd(FLAG,null);if(st&&st.ok)return st;
+ var res={ok:false,at:'',rows:0,days:0,from:'',to:'',skipped:0,err:'',shown:false};
+ try{
+  var old=(rd('attapp:perfd.v1',{list:[]}).list)||[];
+  var marks=(rd('attapp:perfdays.v1',{days:{}}).days)||{};
+  var store=rd('attapp:perffacday.v1',{rows:{}});if(!store.rows)store.rows={};
+  var cl=(rd('attapp:cfg.v2',{}).clinics)||[];
+  var crit=[];try{crit=(PFCRIT().list||[])}catch(e){crit=[]}
+  var emps=(rd('attapp:emp.v2',{list:[]}).list)||[];
+  var seen={};
+  old.forEach(function(r){
+   if(!r||r.emp==null)return;
+   var day=String(r.date||'').slice(0,10);
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return;
+   seen[day]=1;
+   var fac=r.fac||((marks[day]||{}).fac)||'';
+   if(!fac){
+    var em=null;emps.forEach(function(x){if(x&&x.id===r.emp)em=x});
+    if(em&&em.links){for(var i=0;i<em.links.length;i++){var L=em.links[i];
+     if(L&&L.c&&(!L.start||L.start<=day)&&(!L.end||L.end>=day)){fac=facKey(cl[+L.c-1])||(+L.c);break}}}
+   }
+   if(!fac)fac=facKey(cl[0])||1;
+   var id=JSON.stringify([day,fac,r.emp]);
+   if(store.rows[id]){res.skipped++;return}
+   var sc={};
+   crit.forEach(function(c){if(!c||c.id==null)return;
+    try{if(typeof PFON==='function'&&!PFON(c,day))return}catch(e){return}
+    try{if(typeof PFCRITON==='function'&&!PFCRITON(r.emp,c.id))return}catch(e){}
+    sc[c.id]=!(Array.isArray(r.miss)&&r.miss.some(function(x){return x&&x.id===c.id}))});
+   store.rows[id]={period:day,fac:fac,emp:r.emp,scores:sc,note:r.note||'',at:r.at||'',by:r.by||'',src:'mig76'};
+   res.rows++;
+  });
+  var ds=Object.keys(seen).sort();
+  res.days=ds.length;res.from=ds[0]||'';res.to=ds[ds.length-1]||'';
+  res.at=(typeof PFNOW==='function')?PFNOW():new Date().toISOString();
+  if(res.rows)wr('attapp:perffacday.v1',store);
+  res.ok=true;
+ }catch(e){res.ok=false;res.err=String((e&&e.message)||e).slice(0,140)}
+ wr(FLAG,res);
+ return res;
+}
+var M=mig();
+window.__pfmig07=M;
+if(M&&M.ok&&M.rows>0){try{if(!sessionStorage.getItem('attapp:perfmig.reload')){sessionStorage.setItem('attapp:perfmig.reload','1');location.reload();}}catch(e){}}
+function banner(){
+ var st=rd(FLAG,null);if(!st)return;
+ var bad=!st.ok;
+ if(!bad&&!(st.rows>0))return;
+ var host=document.getElementById('pf06-settings');if(!host)return;
+ var txt;
+ if(bad){txt='الهجرة من المخزن القديم فشلت'+(st.err?(' · '+st.err):'')+' — التقييمات القديمة لسه موجودة ومش مقروءة، ومش هنعرض صفر بدل بياناتك.'}
+ else{txt='اتنقل '+st.rows+' تقييم من المخزن القديم ('+st.days+' يوم'+(st.from?(' من '+String(st.from).slice(0,10)+' لـ '+String(st.to).slice(0,10)):'')+')'+(st.skipped?(' · '+st.skipped+' كان موجود بالفعل في الجديد'):'')}
+ var ex=document.getElementById('pf-mig76');
+ if(ex){if(ex.getAttribute('data-txt')===txt)return;ex.parentNode.removeChild(ex)}
+ var box=document.createElement('div');box.id='pf-mig76';box.setAttribute('dir','rtl');box.setAttribute('data-txt',txt);
+ box.style.cssText='margin:8px 0;padding:10px 12px;border-radius:12px;font:600 12.5px Alexandria,Tahoma,sans-serif;line-height:1.6;'+(bad?'background:#fdeceb;color:#8f2b18;border:1px solid #f3c6bd;':'background:#eaf7f1;color:#1c6b4c;border:1px solid #bfe6d4;');
+ box.textContent=txt;
+ host.insertBefore(box,host.firstChild);
+}
+banner();
+var n76=0,t76=setInterval(function(){n76++;banner();if(n76>40)clearInterval(t76)},700);
+try{var pend76=0,mo76=new MutationObserver(function(){if(pend76)return;pend76=1;setTimeout(function(){pend76=0;banner()},400)});mo76.observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{if(M&&M.ok&&M.rows>0&&!M.shown){
+ var s0=rd(FLAG,null);
+ setTimeout(function(){try{
+  if(document.getElementById('pf-migtoast'))return;
+  var t=document.createElement('div');t.id='pf-migtoast';t.setAttribute('dir','rtl');
+  t.style.cssText='position:fixed;z-index:99999;bottom:16px;left:12px;right:12px;max-width:420px;margin:0 auto;padding:12px 14px;border-radius:14px;background:#0f7a55;color:#fff;font:600 13px/1.7 Alexandria,Tahoma,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center';
+  t.textContent='اتنقل '+M.rows+' تقييم من المخزن القديم ('+M.days+' يوم من '+String(M.from).slice(0,10)+' لـ '+String(M.to).slice(0,10)+') — الأرقام رجعت على الكروت.';
+  document.body.appendChild(t);
+  setTimeout(function(){try{t.style.transition='opacity .6s';t.style.opacity='0';setTimeout(function(){try{t.remove()}catch(e){}},700)}catch(e){}},9000);
+ }catch(e){}},1200);
+ if(s0&&!s0.shown){s0.shown=true;wr(FLAG,s0)}
+}}catch(e){}
+}catch(e){}})();
+/* ===== x76: card period label + branch strip raised ===== */
+(function(){try{
+var arM=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var enM=['January','February','March','April','May','June','July','August','September','October','November','December'];
+window.PFPLABEL63=function(per){
+ var isEn=false;try{isEn=(JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}').lang==='en')}catch(e){}
+ per=per||{};var ym=String(per.ym||'').slice(0,7),y=ym.slice(0,4),m=+ym.slice(5,7)||0;
+ if(per.p==='today')return isEn?'Today':'تقييم اليوم';
+ if(per.p==='year')return (isEn?'Year ':'تقييم ')+y;
+ var nm=(isEn?enM[m-1]:arM[m-1])||'';
+ return (isEn?'Month ':'تقييم شهر ')+nm+' '+y;
+};
+if(!document.getElementById('x76-ui-css')){
+ var st=document.createElement('style');st.id='x76-ui-css';
+ st.textContent=
+ '.emp-donut .emp-donut-per{position:absolute;top:77px;inset-inline-end:0;width:68px;text-align:center;font:600 8px/1.3 Alexandria,Tahoma,sans-serif;color:#5b7480;letter-spacing:0;pointer-events:none;white-space:normal}'+
+ '.gc-card:has(.emp-donut)>.att-chip{top:108px!important}'+
+ '.gc-card.pf-best:has(.emp-donut)>.att-chip{top:133px!important}'+
+ '.att-banner .att-branchlayer{bottom:40px!important}';
+ document.head.appendChild(st);
+}
 }catch(e){}})();
