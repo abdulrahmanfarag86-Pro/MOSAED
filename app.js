@@ -631,7 +631,7 @@ function PFDAYSCORE07(empId,d,facs){
   if(ok===true){got+=w;any=true}else if(ok===false){any=true}
   det.push({id:c.id,name:c.name,pay:c.pay,w:w,s:(ok===true?w:0)});
  });
- return {pct:wsum>0?(got/wsum*100):null,wsum:wsum,got:got,any:any,det:det};
+ return {pct:wsum>0?(got/10):null,wsum:wsum,got:got,any:any,det:det};
 }
 try{window.__pfdbg72=function(emp,ym){var b=PFMONTHBLOCK06(ym,0,emp);var d=PFDAYBLOCK06(PFTODAY(),0,emp);var y=PFYEARBLOCK06(String(ym).slice(0,4),0,emp);return {month:b,day:d,year:y}}}catch(e){}
 try{window.__pfdbg73=function(emp,ym){var f=PFFACEMPS07(emp);var wd=PFWORKDAYS07(ym+'-01',ym+'-31',f[0]||0);var ev=PFEVAL07(emp,ym+'-01',ym+'-31');return {facs:f,wdN:wd.length,wd:wd.slice(0,3),months:Object.keys(ev.months),mp:ev.monthPct,detN:ev.det.length}}}catch(e){}
@@ -648,7 +648,8 @@ function PFEVAL07(empId,from,to){
    if(r.any)ev++;
    r.det.forEach(function(x){var o=accDet[x.id]||(accDet[x.id]={id:x.id,name:x.name,pay:x.pay,w:0,s:0});o.w+=x.w;o.s+=x.s});
   });
-  var den=PFZEROMISS07?ds.length:scored;
+  var _mdw=0;try{_mdw=PFWORK(PFRD('attapp:cfg.v2',{}),ym,empId)||0}catch(e0){_mdw=0}
+  var den=PFZEROMISS07?(_mdw>0?_mdw:ds.length):scored;
   var mp=den>0?Math.round(sum/den*10)/10:null;
   months[ym]={pct:mp,days:den,scored:scored,evals:ev,sum:sum};
   if(mp!=null){sumM+=mp;nM++}
@@ -974,6 +975,7 @@ function PFDEN06(cfg,ym,no){
 function PFLIVE06(emp,ym,no,cfg,disp){
  var D06=(disp!==false);
  var f=PFFAC06(cfg.clinics[no-1]);if(!f)return null;
+ var _MDW=0;try{_MDW=PFWORK(cfg,ym,emp)||0}catch(e0){_MDW=0}/* x89: مقام الشهر من إعداد أيام عمل المنشأة */
  var days=PFROWS06(PFDAYKEY06,ym,f,emp),m=PFREC06(PFMONTHKEY06,ym,f,emp),crit=PFMONTHCRIT06(ym),den=PFDEN06(cfg,ym,no),dc={},coverage=PFRD(PFCFGKEY06,{}),min=+coverage.minCoverage||80,nd=0,nm=0,md=0,sd=0,sdM=0,sm=0,wd=0,wm=0,dp=0,mp=0,hasD=false,hasM=false,parts=[],wdR=0;
  var oldDays=PFDAYS().days||{},oldBy={};
  var T06=PFTODAY();
@@ -994,7 +996,8 @@ function PFLIVE06(emp,ym,no,cfg,disp){
    Object.keys(oldBy).forEach(function(d){if(!isWork(d)||map[d]||!PFON(c,d))return;var row=oldBy[d],marker=oldDays[d];if((!row.miss||!row.miss.length)&&!(marker&&(marker.fac?marker.fac===f:D06)&&Array.isArray(marker.emp)&&marker.emp.indexOf(emp)>=0))return;var vv=PFSAVEDBOOL07(row,c.id,true);if(vv!==true&&vv!==false)return;seen++;if(vv===true)hits++;dc[d]=1});
   }
   var r=seen?hits/seen:null,mdays=PFEMPMDAYS06(emp,no,den.set||[]),mden=0;
-  if(!isM){for(var mi=0;mi<mdays.length;mi++){if(mdays[mi]<=T06&&PFON(c,mdays[mi]))mden++}}
+  if(!isM){for(var mi=0;mi<mdays.length;mi++){if(mdays[mi]<=T06&&PFON(c,mdays[mi]))mden++}
+   if(_MDW>0)mden=_MDW}
   /* the month figure is measured against the month's working days: an unscored day counts as zero,
      so a partly scored month cannot reach the minimum on the strength of a few days. */
   var rM=isM?r:(seen>0&&mden>0?hits/mden:null);
@@ -1011,8 +1014,8 @@ function PFLIVE06(emp,ym,no,cfg,disp){
 
  var zero=PFRD(PFCURKEY06,{}).by||{},ov=zero[PFENTRY06(ym,f,emp)]||{};
  var em=(PFRD('attapp:emp.v2',{list:[]}).list||[]).find(function(x){return x&&x.id===emp}),on=typeof ov.on==='boolean'?ov.on:!PFOFFM(em,ym),isZero=typeof ov.zero==='boolean'?ov.zero:!!(em&&em.perfZero&&em.perfZero[ym]);
- var basis=PFBASIS06(),dayPct=(wdR>0)?V(sd/wdR*100):null;
- var anySeen=parts.some(function(p){return p.seen>0}),pctM=(anySeen&&weight)?V((sdM+sm)/weight*100):null;
+ var basis=PFBASIS06(),dayPct=(wdR>0)?V(sd/10):null;
+ var anySeen=parts.some(function(p){return p.seen>0}),pctM=(anySeen&&weight)?V((sdM+sm)/10):null;
  var pctV=(basis==='day')?dayPct:pctM,pfit=PFPERFITEMS06(emp,ym,no),minPct=PFMINPCT06(),pbase=pfit.amt,bsrc='',bpay=null;
  if(!on)bsrc='off';
  else if(isZero){bpay=0;bsrc='zero'}
@@ -1020,7 +1023,7 @@ function PFLIVE06(emp,ym,no,cfg,disp){
  else if(!(pbase>0))bsrc='no-item';
  else if(!(pctV>=minPct))bsrc='pct-low';
  else {bpay=V(pbase*pctV/100);bsrc='pct'}
- return {fac:f,emp:emp,ym:ym,pct:pctM,dailyPct:anySeen&&wd?V(sdM/wd*100):null,monthlyPct:monthlyReady&&wm?V(sm/wm*100):null,seenAny:anySeen,ready:ready,nd:nd,nm:nm,md:md,covered:covered,den:den,coverage:cp,min:min,policy:policy,low:low,parts:parts,on:on,zero:isZero,pay:bpay,paySrc:bsrc,payBase:pbase,payPct:pctV,minPct:minPct,payBasis:basis,payDayPct:dayPct,payLow:low,payItems:pfit.n,legacyPay:on?(isZero?0:total):null,dayPay:dailyPay==null?null:V(dailyPay),monthPay:monthPay==null?null:V(monthPay)};
+ return {fac:f,emp:emp,ym:ym,pct:pctM,dailyPct:anySeen&&wd?V(sdM/10):null,monthlyPct:monthlyReady&&wm?V(sm/10):null,seenAny:anySeen,ready:ready,nd:nd,nm:nm,md:md,covered:covered,den:den,coverage:cp,min:min,policy:policy,low:low,parts:parts,on:on,zero:isZero,pay:bpay,paySrc:bsrc,payBase:pbase,payPct:pctV,minPct:minPct,payBasis:basis,payDayPct:dayPct,payLow:low,payItems:pfit.n,legacyPay:on?(isZero?0:total):null,dayPay:dailyPay==null?null:V(dailyPay),monthPay:monthPay==null?null:V(monthPay)};
 }
 function PFRESULT06(emp,ym,no,cfg){
  var cl=(PFRD('attapp:cl.v2',{m:{}}).m||{})[ym],cut=cl&&cl.cc&&cl.cc[no]&&cl.cc[no].performance,closed=CLP(cl,no);
@@ -1058,10 +1061,15 @@ function PFCLINK(cfg,empId,ym){
 }window.__pfBoot=PERFBREATH;
 
 function PFWORK(cfg,ym,empId){
- var r=PFRULE(cfg),cur=PFTODAY().slice(0,7),md=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();
+ /* x89: واحد لمقام الشهر — إعداد أيام عمل المنشأة زي ما هو معرّف: عدد ثابت، أو أيام عمل الشهر الفعلية */
+ var cur=PFTODAY().slice(0,7),md=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();
  var el=(ym===cur)?new Date().getDate():(ym<cur?md:0);
- if(r.mode==='fixed'){return ym===cur?Math.max(1,Math.round(r.days*el/md)):r.days}
- var c=PFCLINK(cfg,empId,ym),cl=(cfg.clinics||[])[c-1],ds=(cl&&cl.days)||[];
+ var cc=(cfg&&cfg.calc)||{},base=(+cc.days>0)?+cc.days:26;
+ var c=PFCLINK(cfg,empId,ym),cl=(cfg.clinics||[])[c-1]||{},lk=null;
+ try{var lst=PFRD('attapp:emp.v2',{list:[]}).list||[];for(var i0=0;i0<lst.length;i0++){if(lst[i0]&&lst[i0].id===empId){var LK=lst[i0].links||[];for(var j0=0;j0<LK.length;j0++){if(+LK[j0].c===+c){lk=LK[j0];break}}break}}}catch(e0){}
+ var basis=(lk&&lk.dayBasis)||cl.dayBasis||(cc.mode==='clinic'?'clinic':'fixed');
+ if(basis==='fixed'){var fd=(lk&&lk.fixedDays)||cl.fixedDays,fx=(+fd>0)?+fd:base;return ym===cur?Math.max(1,Math.round(fx*el/md)):fx}
+ var ds=(cl.days||[]);
  if(!ds.length)return ym===cur?Math.max(1,Math.round(30*el/md)):30;
  var n=0;for(var d=1;d<=el;d++){var wd=new Date(+ym.slice(0,4),+ym.slice(5,7)-1,d).getDay();if(ds.indexOf(wd)>=0)n++}
  return n;
@@ -1105,7 +1113,7 @@ function PFCALC(empId,ym){
  var chg='';
  crit.forEach(function(c){[c.startAt,c.endedAt].forEach(function(d){var t=d?String(d).slice(0,10):'';if(t&&t.slice(0,7)===ym&&(!chg||t>chg))chg=t})});
  var notEval=(days.length===0);
- return {ach:Math.round(ach*10)/10,poss:Math.round(poss*10)/10,evals:evN,pct:poss>0?Math.round(ach/poss*1000)/10:null,
+ return {ach:Math.round(ach*10)/10,poss:Math.round(poss*10)/10,evals:evN,pct:(poss>0&&den>0)?Math.round(ach/10/den*10)/10:null,
   pay:(ok&&hasPay)?Math.round(payRaw*100)/100:null,payRaw:hasPay?Math.round(payRaw*100)/100:null,det:det,
   low:!ok,cov:days.length,covTot:den,denTot:denTot,covPct:covPct,minC:minC,chg:chg,days:days.length,den:den,rule:PFRULE(cfg).mode,notEval:notEval};
 }
@@ -1505,7 +1513,7 @@ function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)
     var cd0=cdef(a.id);
     if(a.pay!=null){t.earned+=(+a.pay||0);if(cd0&&cd0.pay!=null)t.mtot+=(+cd0.pay||0)}
    });
-   if(any&&W>0){sum+=S/W*100;cnt++}
+   if(any&&W>0){sum+=S/10;cnt++}
   });
   order.sort(function(a,b){return a.id-b.id});
   var WT=0;order.forEach(function(x){WT+=x.w});
@@ -1558,35 +1566,31 @@ function PFBLOCKACC06(){
     if(wp==null){try{var cd0=(PFCRIT().list||[]).filter(function(c){return c&&c.id===t.id})[0];if(cd0)wp=Math.round(PFW(cd0))/10}catch(e){}}
     return {id:t.id,name:t.name,pct:t.w>0?Math.round(t.s/t.w*1000)/10:null,wp:wp};
    });
-   return {pct:W>0?Math.round(S/W*1000)/10:null,rows:rows};
+   return {pct:W>0?Math.round(S/10*10)/10:null,rows:rows};
   }
  };
 }
 function PFFACSCOPE06(cfg,no){var out=[],n=(cfg.clinics||[]).length;if(no)return [no];for(var i=1;i<=n;i++)out.push(i);return out}
 function PFDAYBLOCK06_OLD06(ds,no,empId){
- var cfg=PFRD('attapp:cfg.v2',{}),ym=String(ds).slice(0,7),acc=PFBLOCKACC06(),facs=PFFACSCOPE06(cfg,no);
- var crit=(PFCRIT().list||[]).filter(function(c){return c&&c.active&&!c.endedAt});
+ var cfg=PFRD('attapp:cfg.v2',{}),facs=PFFACSCOPE06(cfg,no),acc=PFBLOCKACC06(),br=[];
  var emps=(PFRD('attapp:emp.v2',{list:[]}).list||[]);
  facs.forEach(function(fn){
   var f=PFFAC06((cfg.clinics||[])[fn-1]);if(!f)return;
+  var sum=0,cnt=0;
   emps.forEach(function(e){
    if(!e||(empId&&e.id!==empId)||!PFLINK06(e,fn,ds,ds))return;
-   var row=PFREC06(PFDAYKEY06,ds,f,e.id);
-   /* v9-0-75: the daily screen saves into the older per-(employee, day) store, so the day view reads it too */
-   var lrow=null;try{if(!(window.__pfmigok07&&window.__pfmigok07())){var al=(PFROWS().list||[]);for(var i7=0;i7<al.length;i7++){var r7=al[i7];if(r7&&r7.emp===e.id&&r7.date===ds&&(!r7.fac||r7.fac===f)){lrow=r7;break}}}}catch(x7){}
-   crit.forEach(function(c){
-    if(!PFON(c,ds))return;
-    if(!PFCRITON(e.id,c.id))return;
-    var isM=false;try{isM=PFCHOICES06(c.id,f,ym).mode==='monthly'}catch(x){}
-    if(isM)return;
-    var v=row&&row.scores?row.scores[c.id]:undefined;
-    if(v!==true&&v!==false&&lrow)v=PFSAVEDBOOL07(lrow,c.id,true);
-    if(v!==true&&v!==false)return;
-    var w0=+PFW(c)||0;acc.add(c.id,c.name,w0,v?w0:0);
-   });
+   var r=null;try{r=PFDAYSCORE07(e.id,ds,[fn])}catch(x0){r=null}
+   /* x90: «شغال النهارده» = عليه علامة محفوظة لليوم ده؛ اللي مالوش علامة ميدخلش في المقام */
+   if(!r||!r.any)return;
+   sum+=r.pct;cnt++;
+   r.det.forEach(function(x){var w0=+x.w||0;if(w0>0)acc.add(x.id,x.name,w0,+x.s||0)});
   });
+  if(cnt>0)br.push(sum/cnt);
  });
- return acc.out();
+ var out=acc.out();
+ /* x90: الفرع = متوسط نسب موظفينه النهارده، والمنشأة = متوسط نسب الفروع */
+ out.pct=br.length?Math.round(br.reduce(function(a,b){return a+b},0)/br.length*10)/10:null;
+ return out;
 }
 
 function PFDAYBLOCK06(ds,no,empId){
@@ -1597,18 +1601,24 @@ function PFDAYBLOCK06(ds,no,empId){
 }
 
 function PFMONTHBLOCK06_OLD06(ym,no,empId){
- var cfg=PFRD('attapp:cfg.v2',{}),acc=PFBLOCKACC06(),facs=PFFACSCOPE06(cfg,no);
+ var cfg=PFRD('attapp:cfg.v2',{}),acc=PFBLOCKACC06(),facs=PFFACSCOPE06(cfg,no),br=[];
  var emps=(PFRD('attapp:emp.v2',{list:[]}).list||[]);
  facs.forEach(function(fn){
   var f=PFFAC06((cfg.clinics||[])[fn-1]);if(!f)return;
+  var sum=0,cnt=0;
   emps.forEach(function(e){
    if(!e||(empId&&e.id!==empId)||!PFLINK06(e,fn,ym+'-01',ym+'-31'))return;
    var q=null;try{q=PFLIVE06(e.id,ym,fn,cfg,true)}catch(x){q=null}
-   if(!q||!q.parts)return;
-   q.parts.forEach(function(a){if(!a||a.rate==null)return;acc.add(a.id,a.name,+a.weight||0,(+a.rate)*(+a.weight||0))});
+   if(!q||q.pct==null)return;
+   sum+=q.pct;cnt++;
+   (q.parts||[]).forEach(function(a){if(!a||a.rate==null)return;acc.add(a.id,a.name,+a.weight||0,(+a.rate)*(+a.weight||0))});
   });
+  if(cnt>0)br.push(sum/cnt);
  });
- return acc.out();
+ var out=acc.out();
+ /* x90: الفرع = متوسط نسب موظفيه، والمنشأة = متوسط نسب الفروع (مش متوسط الموظفين مباشرة) */
+ out.pct=br.length?Math.round(br.reduce(function(a,b){return a+b},0)/br.length*10)/10:null;
+ return out;
 }
 
 function PFMONTHBLOCK06(ym,no,empId){
@@ -9380,7 +9390,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x88';
+ var BUILD='v9-0-91-x90';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -12051,7 +12061,7 @@ function PFDAYSCORE07(empId,d,facs){
   if(ok===true){got+=w;any=true}else if(ok===false){any=true}
   det.push({id:c.id,name:c.name,pay:c.pay,w:w,s:(ok===true?w:0)});
  });
- return {pct:wsum>0?(got/wsum*100):null,wsum:wsum,got:got,any:any,det:det};
+ return {pct:wsum>0?(got/10):null,wsum:wsum,got:got,any:any,det:det};
 }
 try{window.__pfdbg72=function(emp,ym){var b=PFMONTHBLOCK06(ym,0,emp);var d=PFDAYBLOCK06(PFTODAY(),0,emp);var y=PFYEARBLOCK06(String(ym).slice(0,4),0,emp);return {month:b,day:d,year:y}}}catch(e){}
 try{window.__pfdbg73=function(emp,ym){var f=PFFACEMPS07(emp);var wd=PFWORKDAYS07(ym+'-01',ym+'-31',f[0]||0);var ev=PFEVAL07(emp,ym+'-01',ym+'-31');return {facs:f,wdN:wd.length,wd:wd.slice(0,3),months:Object.keys(ev.months),mp:ev.monthPct,detN:ev.det.length}}}catch(e){}
@@ -12068,7 +12078,8 @@ function PFEVAL07(empId,from,to){
    if(r.any)ev++;
    r.det.forEach(function(x){var o=accDet[x.id]||(accDet[x.id]={id:x.id,name:x.name,pay:x.pay,w:0,s:0});o.w+=x.w;o.s+=x.s});
   });
-  var den=PFZEROMISS07?ds.length:scored;
+  var _mdw=0;try{_mdw=PFWORK(PFRD('attapp:cfg.v2',{}),ym,empId)||0}catch(e0){_mdw=0}
+  var den=PFZEROMISS07?(_mdw>0?_mdw:ds.length):scored;
   var mp=den>0?Math.round(sum/den*10)/10:null;
   months[ym]={pct:mp,days:den,scored:scored,evals:ev,sum:sum};
   if(mp!=null){sumM+=mp;nM++}
@@ -12393,6 +12404,7 @@ function PFDEN06(cfg,ym,no){
 function PFLIVE06(emp,ym,no,cfg,disp){
  var D06=(disp!==false);
  var f=PFFAC06(cfg.clinics[no-1]);if(!f)return null;
+ var _MDW=0;try{_MDW=PFWORK(cfg,ym,emp)||0}catch(e0){_MDW=0}/* x89: مقام الشهر من إعداد أيام عمل المنشأة */
  var days=PFROWS06(PFDAYKEY06,ym,f,emp),m=PFREC06(PFMONTHKEY06,ym,f,emp),crit=PFMONTHCRIT06(ym),den=PFDEN06(cfg,ym,no),dc={},coverage=PFRD(PFCFGKEY06,{}),min=+coverage.minCoverage||80,nd=0,nm=0,md=0,sd=0,sdM=0,sm=0,wd=0,wm=0,dp=0,mp=0,hasD=false,hasM=false,parts=[],wdR=0;
  var oldDays=PFDAYS().days||{},oldBy={};
  var T06=PFTODAY();
@@ -12413,7 +12425,8 @@ function PFLIVE06(emp,ym,no,cfg,disp){
    Object.keys(oldBy).forEach(function(d){if(!isWork(d)||map[d]||!PFON(c,d))return;var row=oldBy[d],marker=oldDays[d];if((!row.miss||!row.miss.length)&&!(marker&&(marker.fac?marker.fac===f:D06)&&Array.isArray(marker.emp)&&marker.emp.indexOf(emp)>=0))return;var vv=PFSAVEDBOOL07(row,c.id,true);if(vv!==true&&vv!==false)return;seen++;if(vv===true)hits++;dc[d]=1});
   }
   var r=seen?hits/seen:null,mdays=PFEMPMDAYS06(emp,no,den.set||[]),mden=0;
-  if(!isM){for(var mi=0;mi<mdays.length;mi++){if(mdays[mi]<=T06&&PFON(c,mdays[mi]))mden++}}
+  if(!isM){for(var mi=0;mi<mdays.length;mi++){if(mdays[mi]<=T06&&PFON(c,mdays[mi]))mden++}
+   if(_MDW>0)mden=_MDW}
   /* the month figure is measured against the month's working days: an unscored day counts as zero,
      so a partly scored month cannot reach the minimum on the strength of a few days. */
   var rM=isM?r:(seen>0&&mden>0?hits/mden:null);
@@ -12430,8 +12443,8 @@ function PFLIVE06(emp,ym,no,cfg,disp){
 
  var zero=PFRD(PFCURKEY06,{}).by||{},ov=zero[PFENTRY06(ym,f,emp)]||{};
  var em=(PFRD('attapp:emp.v2',{list:[]}).list||[]).find(function(x){return x&&x.id===emp}),on=typeof ov.on==='boolean'?ov.on:!PFOFFM(em,ym),isZero=typeof ov.zero==='boolean'?ov.zero:!!(em&&em.perfZero&&em.perfZero[ym]);
- var basis=PFBASIS06(),dayPct=(wdR>0)?V(sd/wdR*100):null;
- var anySeen=parts.some(function(p){return p.seen>0}),pctM=(anySeen&&weight)?V((sdM+sm)/weight*100):null;
+ var basis=PFBASIS06(),dayPct=(wdR>0)?V(sd/10):null;
+ var anySeen=parts.some(function(p){return p.seen>0}),pctM=(anySeen&&weight)?V((sdM+sm)/10):null;
  var pctV=(basis==='day')?dayPct:pctM,pfit=PFPERFITEMS06(emp,ym,no),minPct=PFMINPCT06(),pbase=pfit.amt,bsrc='',bpay=null;
  if(!on)bsrc='off';
  else if(isZero){bpay=0;bsrc='zero'}
@@ -12439,7 +12452,7 @@ function PFLIVE06(emp,ym,no,cfg,disp){
  else if(!(pbase>0))bsrc='no-item';
  else if(!(pctV>=minPct))bsrc='pct-low';
  else {bpay=V(pbase*pctV/100);bsrc='pct'}
- return {fac:f,emp:emp,ym:ym,pct:pctM,dailyPct:anySeen&&wd?V(sdM/wd*100):null,monthlyPct:monthlyReady&&wm?V(sm/wm*100):null,seenAny:anySeen,ready:ready,nd:nd,nm:nm,md:md,covered:covered,den:den,coverage:cp,min:min,policy:policy,low:low,parts:parts,on:on,zero:isZero,pay:bpay,paySrc:bsrc,payBase:pbase,payPct:pctV,minPct:minPct,payBasis:basis,payDayPct:dayPct,payLow:low,payItems:pfit.n,legacyPay:on?(isZero?0:total):null,dayPay:dailyPay==null?null:V(dailyPay),monthPay:monthPay==null?null:V(monthPay)};
+ return {fac:f,emp:emp,ym:ym,pct:pctM,dailyPct:anySeen&&wd?V(sdM/10):null,monthlyPct:monthlyReady&&wm?V(sm/10):null,seenAny:anySeen,ready:ready,nd:nd,nm:nm,md:md,covered:covered,den:den,coverage:cp,min:min,policy:policy,low:low,parts:parts,on:on,zero:isZero,pay:bpay,paySrc:bsrc,payBase:pbase,payPct:pctV,minPct:minPct,payBasis:basis,payDayPct:dayPct,payLow:low,payItems:pfit.n,legacyPay:on?(isZero?0:total):null,dayPay:dailyPay==null?null:V(dailyPay),monthPay:monthPay==null?null:V(monthPay)};
 }
 function PFRESULT06(emp,ym,no,cfg){
  var cl=(PFRD('attapp:cl.v2',{m:{}}).m||{})[ym],cut=cl&&cl.cc&&cl.cc[no]&&cl.cc[no].performance,closed=CLP(cl,no);
@@ -12477,10 +12490,15 @@ function PFCLINK(cfg,empId,ym){
 }window.__pfBoot=PERFBREATH;
 
 function PFWORK(cfg,ym,empId){
- var r=PFRULE(cfg),cur=PFTODAY().slice(0,7),md=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();
+ /* x89: واحد لمقام الشهر — إعداد أيام عمل المنشأة زي ما هو معرّف: عدد ثابت، أو أيام عمل الشهر الفعلية */
+ var cur=PFTODAY().slice(0,7),md=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();
  var el=(ym===cur)?new Date().getDate():(ym<cur?md:0);
- if(r.mode==='fixed'){return ym===cur?Math.max(1,Math.round(r.days*el/md)):r.days}
- var c=PFCLINK(cfg,empId,ym),cl=(cfg.clinics||[])[c-1],ds=(cl&&cl.days)||[];
+ var cc=(cfg&&cfg.calc)||{},base=(+cc.days>0)?+cc.days:26;
+ var c=PFCLINK(cfg,empId,ym),cl=(cfg.clinics||[])[c-1]||{},lk=null;
+ try{var lst=PFRD('attapp:emp.v2',{list:[]}).list||[];for(var i0=0;i0<lst.length;i0++){if(lst[i0]&&lst[i0].id===empId){var LK=lst[i0].links||[];for(var j0=0;j0<LK.length;j0++){if(+LK[j0].c===+c){lk=LK[j0];break}}break}}}catch(e0){}
+ var basis=(lk&&lk.dayBasis)||cl.dayBasis||(cc.mode==='clinic'?'clinic':'fixed');
+ if(basis==='fixed'){var fd=(lk&&lk.fixedDays)||cl.fixedDays,fx=(+fd>0)?+fd:base;return ym===cur?Math.max(1,Math.round(fx*el/md)):fx}
+ var ds=(cl.days||[]);
  if(!ds.length)return ym===cur?Math.max(1,Math.round(30*el/md)):30;
  var n=0;for(var d=1;d<=el;d++){var wd=new Date(+ym.slice(0,4),+ym.slice(5,7)-1,d).getDay();if(ds.indexOf(wd)>=0)n++}
  return n;
@@ -12524,7 +12542,7 @@ function PFCALC(empId,ym){
  var chg='';
  crit.forEach(function(c){[c.startAt,c.endedAt].forEach(function(d){var t=d?String(d).slice(0,10):'';if(t&&t.slice(0,7)===ym&&(!chg||t>chg))chg=t})});
  var notEval=(days.length===0);
- return {ach:Math.round(ach*10)/10,poss:Math.round(poss*10)/10,evals:evN,pct:poss>0?Math.round(ach/poss*1000)/10:null,
+ return {ach:Math.round(ach*10)/10,poss:Math.round(poss*10)/10,evals:evN,pct:(poss>0&&den>0)?Math.round(ach/10/den*10)/10:null,
   pay:(ok&&hasPay)?Math.round(payRaw*100)/100:null,payRaw:hasPay?Math.round(payRaw*100)/100:null,det:det,
   low:!ok,cov:days.length,covTot:den,denTot:denTot,covPct:covPct,minC:minC,chg:chg,days:days.length,den:den,rule:PFRULE(cfg).mode,notEval:notEval};
 }
@@ -12924,7 +12942,7 @@ function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)
     var cd0=cdef(a.id);
     if(a.pay!=null){t.earned+=(+a.pay||0);if(cd0&&cd0.pay!=null)t.mtot+=(+cd0.pay||0)}
    });
-   if(any&&W>0){sum+=S/W*100;cnt++}
+   if(any&&W>0){sum+=S/10;cnt++}
   });
   order.sort(function(a,b){return a.id-b.id});
   var WT=0;order.forEach(function(x){WT+=x.w});
@@ -12977,35 +12995,31 @@ function PFBLOCKACC06(){
     if(wp==null){try{var cd0=(PFCRIT().list||[]).filter(function(c){return c&&c.id===t.id})[0];if(cd0)wp=Math.round(PFW(cd0))/10}catch(e){}}
     return {id:t.id,name:t.name,pct:t.w>0?Math.round(t.s/t.w*1000)/10:null,wp:wp};
    });
-   return {pct:W>0?Math.round(S/W*1000)/10:null,rows:rows};
+   return {pct:W>0?Math.round(S/10*10)/10:null,rows:rows};
   }
  };
 }
 function PFFACSCOPE06(cfg,no){var out=[],n=(cfg.clinics||[]).length;if(no)return [no];for(var i=1;i<=n;i++)out.push(i);return out}
 function PFDAYBLOCK06_OLD06(ds,no,empId){
- var cfg=PFRD('attapp:cfg.v2',{}),ym=String(ds).slice(0,7),acc=PFBLOCKACC06(),facs=PFFACSCOPE06(cfg,no);
- var crit=(PFCRIT().list||[]).filter(function(c){return c&&c.active&&!c.endedAt});
+ var cfg=PFRD('attapp:cfg.v2',{}),facs=PFFACSCOPE06(cfg,no),acc=PFBLOCKACC06(),br=[];
  var emps=(PFRD('attapp:emp.v2',{list:[]}).list||[]);
  facs.forEach(function(fn){
   var f=PFFAC06((cfg.clinics||[])[fn-1]);if(!f)return;
+  var sum=0,cnt=0;
   emps.forEach(function(e){
    if(!e||(empId&&e.id!==empId)||!PFLINK06(e,fn,ds,ds))return;
-   var row=PFREC06(PFDAYKEY06,ds,f,e.id);
-   /* v9-0-75: the daily screen saves into the older per-(employee, day) store, so the day view reads it too */
-   var lrow=null;try{if(!(window.__pfmigok07&&window.__pfmigok07())){var al=(PFROWS().list||[]);for(var i7=0;i7<al.length;i7++){var r7=al[i7];if(r7&&r7.emp===e.id&&r7.date===ds&&(!r7.fac||r7.fac===f)){lrow=r7;break}}}}catch(x7){}
-   crit.forEach(function(c){
-    if(!PFON(c,ds))return;
-    if(!PFCRITON(e.id,c.id))return;
-    var isM=false;try{isM=PFCHOICES06(c.id,f,ym).mode==='monthly'}catch(x){}
-    if(isM)return;
-    var v=row&&row.scores?row.scores[c.id]:undefined;
-    if(v!==true&&v!==false&&lrow)v=PFSAVEDBOOL07(lrow,c.id,true);
-    if(v!==true&&v!==false)return;
-    var w0=+PFW(c)||0;acc.add(c.id,c.name,w0,v?w0:0);
-   });
+   var r=null;try{r=PFDAYSCORE07(e.id,ds,[fn])}catch(x0){r=null}
+   /* x90: «شغال النهارده» = عليه علامة محفوظة لليوم ده؛ اللي مالوش علامة ميدخلش في المقام */
+   if(!r||!r.any)return;
+   sum+=r.pct;cnt++;
+   r.det.forEach(function(x){var w0=+x.w||0;if(w0>0)acc.add(x.id,x.name,w0,+x.s||0)});
   });
+  if(cnt>0)br.push(sum/cnt);
  });
- return acc.out();
+ var out=acc.out();
+ /* x90: الفرع = متوسط نسب موظفينه النهارده، والمنشأة = متوسط نسب الفروع */
+ out.pct=br.length?Math.round(br.reduce(function(a,b){return a+b},0)/br.length*10)/10:null;
+ return out;
 }
 function PFDAYBLOCK06(ds,no,empId){
  if(!empId)return PFDAYBLOCK06_OLD06(ds,no,empId);
@@ -13015,18 +13029,24 @@ function PFDAYBLOCK06(ds,no,empId){
 }
 
 function PFMONTHBLOCK06_OLD06(ym,no,empId){
- var cfg=PFRD('attapp:cfg.v2',{}),acc=PFBLOCKACC06(),facs=PFFACSCOPE06(cfg,no);
+ var cfg=PFRD('attapp:cfg.v2',{}),acc=PFBLOCKACC06(),facs=PFFACSCOPE06(cfg,no),br=[];
  var emps=(PFRD('attapp:emp.v2',{list:[]}).list||[]);
  facs.forEach(function(fn){
   var f=PFFAC06((cfg.clinics||[])[fn-1]);if(!f)return;
+  var sum=0,cnt=0;
   emps.forEach(function(e){
    if(!e||(empId&&e.id!==empId)||!PFLINK06(e,fn,ym+'-01',ym+'-31'))return;
    var q=null;try{q=PFLIVE06(e.id,ym,fn,cfg,true)}catch(x){q=null}
-   if(!q||!q.parts)return;
-   q.parts.forEach(function(a){if(!a||a.rate==null)return;acc.add(a.id,a.name,+a.weight||0,(+a.rate)*(+a.weight||0))});
+   if(!q||q.pct==null)return;
+   sum+=q.pct;cnt++;
+   (q.parts||[]).forEach(function(a){if(!a||a.rate==null)return;acc.add(a.id,a.name,+a.weight||0,(+a.rate)*(+a.weight||0))});
   });
+  if(cnt>0)br.push(sum/cnt);
  });
- return acc.out();
+ var out=acc.out();
+ /* x90: الفرع = متوسط نسب موظفيه، والمنشأة = متوسط نسب الفروع (مش متوسط الموظفين مباشرة) */
+ out.pct=br.length?Math.round(br.reduce(function(a,b){return a+b},0)/br.length*10)/10:null;
+ return out;
 }
 function PFMONTHBLOCK06(ym,no,empId){
  if(!empId)return PFMONTHBLOCK06_OLD06(ym,no,empId);
@@ -15586,7 +15606,7 @@ if(!document.getElementById('x76-ui-css')){
  document.head.appendChild(st);
 }
 
-/* ---------- v9-0-91-x88: «فريق العمل» — فريق النظام له تبويبه في لوحة مدير النظام ---------- */
+/* ---------- v9-0-91-x90: «فريق العمل» — فريق النظام له تبويبه في لوحة مدير النظام ---------- */
 X.tm_tab=['فريق العمل','Work team'];
 var __admRenderX84=admRender;
 admRender=function(errTxt){
