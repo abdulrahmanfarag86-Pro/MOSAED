@@ -831,16 +831,41 @@ st.textContent='.pfbest64{position:absolute;top:0;left:50%;transform:translateX(
 '#root .att-card.mp-nohov>div:not([class]){margin:3px 0 0!important}'+
 '@media (prefers-reduced-motion: reduce){.pfbest64:after{animation:none;display:none}}';
 document.head.appendChild(st)}catch(e){}})();
-/* x104: دايرة الأداء فوق في زاوية الكارت وفوق شارة «أفضل أداء» · وبادج الحالة في نص الكارت من تحت */
+/* x107d: على الديسكتوب — عمود واحد متوسّط، مفيش تمدّد ولا قطع */
+(function(){try{if(document.getElementById('xm-x107d'))return;var st=document.createElement('style');st.id='xm-x107d';
+st.textContent='@media (min-width:820px){'+
+'html,body{overflow-x:hidden!important;max-width:100%!important}'+
+'#root{max-width:820px!important;margin-left:auto!important;margin-right:auto!important;padding-left:16px!important;padding-right:16px!important;box-sizing:border-box!important;overflow-x:clip!important}'+
+'#root .att-card,#root .pg-open,#root #pf06-settings,#root .pf06-fields,#root .pf-histrow,#root .set-head,#root .pf06-bar{max-width:100%!important;box-sizing:border-box!important;width:100%!important}'+
+'#root .pf06-fields{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;align-items:end!important}'+
+'#root .pf06-fields .pf06-control{min-width:0!important;width:100%!important}'+
+'#root .pf06-fields .pf-in{width:100%!important;max-width:100%!important;min-width:0!important}'+
+'#root .pf-btns{display:flex!important;flex-wrap:wrap!important;gap:8px!important}'+
+'#root .set-card{max-width:100%!important;box-sizing:border-box!important}'+
+'}'+
+'@media (min-width:1100px){#root{max-width:900px!important}}';
+document.head.appendChild(st)}catch(e){}})();
+/* x104/x107: كارت الموظف كوحدة واحدة — كل عنصر جوه الحدود، والدايرة شمال فوق جوه الكارت */
 (function(){try{if(document.getElementById('xm-x104'))return;var st=document.createElement('style');st.id='xm-x104';
-st.textContent='#root .gc-card{position:relative}'+
-'#root .gc-card{overflow:visible!important}'+'#root .gc-card .gc-job{padding-inline-start:74px!important}'+'#root .gc-card .gc-av{margin-top:36px!important}'+'#root .gc-card .emp-donut{top:-6px!important;right:-6px!important;left:auto!important;inset-inline-end:auto!important;inset-inline-start:auto!important;z-index:7!important}'+
-'#root .gc-card.pf-best .emp-donut{top:-6px!important;right:-6px!important;left:auto!important;z-index:7!important}'+
-'#root .gc-card>.att-chip{position:absolute!important;left:0!important;right:0!important;top:auto!important;bottom:10px!important;transform:none!important;margin:0 auto!important;width:max-content!important;max-width:calc(100% - 16px);z-index:3!important}'+
-'#root .gc-card{padding-bottom:48px!important}'+
-'#root .gc-card strong.gc-name{white-space:nowrap!important;display:block!important;text-align:center;line-height:1.6;overflow:visible;position:relative;inset-inline-end:34px}'+
-'#root .gc-card .gc-name .gc-catx{display:inline-flex!important;width:auto!important;max-width:100%!important;white-space:nowrap;align-items:center;gap:3px;vertical-align:middle;margin:0!important;margin-inline-start:6px!important;padding:1px 5px!important;font-size:9.5px!important;font-weight:700}'+
-'#root .gc-card .gc-name .gc-catx svg{width:11px!important;height:11px!important;flex:none}';
+st.textContent='#root .gc-card{position:relative!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:5px!important;padding:120px 10px 44px!important;min-height:284px!important;box-sizing:border-box!important}'+
+'#root .gc-card .emp-donut{position:absolute!important;inset-inline-start:auto!important;inset-inline-end:auto!important;right:auto!important;top:10px!important;left:10px!important;width:56px!important;height:56px!important;z-index:5!important;overflow:visible!important}'+
+'#root .gc-card.pf-best{padding-top:120px!important}'+
+'#root .gc-card.pf-best .emp-donut{inset-inline-start:auto!important;inset-inline-end:auto!important;right:auto!important;top:10px!important;left:10px!important}'+
+'#root .gc-card.pf-best>.att-chip{top:auto!important;bottom:9px!important}'+
+'#root .gc-card .pfbest64{position:absolute!important;top:10px!important;left:auto!important;right:10px!important;transform:none!important;z-index:2!important;border-radius:10px!important;max-width:calc(100% - 92px)!important;overflow:hidden!important;text-overflow:ellipsis}'+
+'#root .gc-card .gc-job{order:0!important;width:100%!important;margin:0!important;padding:0!important;justify-content:center!important;text-align:center!important}'+
+'#root .gc-card .gc-av{margin:0!important;flex:none}'+
+'#root .gc-card strong.gc-name{white-space:nowrap!important;display:block!important;text-align:center;line-height:1.6;width:100%!important;overflow:hidden;text-overflow:ellipsis}'+
+'#root .gc-card .gc-name .gc-catx{display:inline-flex!important;width:auto!important;white-space:nowrap;align-items:center;gap:3px;vertical-align:middle;margin:0!important;margin-inline-start:6px!important;padding:1px 5px!important;font-size:9.5px!important;font-weight:700}'+
+'#root .gc-card .gc-name .gc-catx svg{width:11px!important;height:11px!important;flex:none}'+
+'#root .gc-card .gc-tags{justify-content:center!important;flex-wrap:wrap!important}'+
+'#root .gc-card>.att-chip{position:absolute!important;left:0!important;right:0!important;top:auto!important;bottom:9px!important;transform:none!important;margin:0 auto!important;width:max-content!important;max-width:calc(100% - 20px);z-index:3!important}';
+document.head.appendChild(st)}catch(e){}})();
+/* x107: أيقونات التبويبات الرئيسية في الرئيسية ٧٥٪ من مقاسها، والنص والمسافات متوازنة معاها */
+(function(){try{if(document.getElementById('xm-x107'))return;var st=document.createElement('style');st.id='xm-x107';
+st.textContent='#root .att-seg .gi,#root .att-seg svg{width:16.5px!important;height:16.5px!important}'+
+'#root .att-seg{font-size:11px!important;padding:5px 1px!important;line-height:1.25!important}'+
+'#root .att-seg>*{gap:0!important}';
 document.head.appendChild(st)}catch(e){}})();
 /* x96: مساحة بيضاء تحت المحتوى عشان زرار «العودة لأعلى» والشريط السفلي ميتغطّوش آخر صف */
 (function(){try{if(document.getElementById('xm-pad96'))return;var st=document.createElement('style');st.id='xm-pad96';
@@ -9382,7 +9407,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x106';
+ var BUILD='v9-0-91-x107';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -12256,13 +12281,19 @@ document.head.appendChild(st)}catch(e){}})();
 /* x104: دايرة الأداء فوق في زاوية الكارت وفوق شارة «أفضل أداء» · وبادج الحالة في نص الكارت من تحت */
 (function(){try{if(document.getElementById('xm-x104'))return;var st=document.createElement('style');st.id='xm-x104';
 st.textContent='#root .gc-card{position:relative}'+
-'#root .gc-card{overflow:visible!important}'+'#root .gc-card .gc-job{padding-inline-start:74px!important}'+'#root .gc-card .gc-av{margin-top:36px!important}'+'#root .gc-card .emp-donut{top:-6px!important;right:-6px!important;left:auto!important;inset-inline-end:auto!important;inset-inline-start:auto!important;z-index:7!important}'+
-'#root .gc-card.pf-best .emp-donut{top:-6px!important;right:-6px!important;left:auto!important;z-index:7!important}'+
+'#root .gc-card{overflow:visible!important}'+'#root .gc-card .gc-av{margin-top:36px!important}'+'#root .gc-card .gc-job{padding-inline-end:72px!important}'+'#root .gc-card .emp-donut{top:0!important;inset-inline-end:0!important;inset-inline-start:auto!important;right:auto!important;left:auto!important;z-index:7!important}'+
+'#root .gc-card.pf-best .emp-donut{top:0!important;inset-inline-end:0!important;z-index:7!important}'+
 '#root .gc-card>.att-chip{position:absolute!important;left:0!important;right:0!important;top:auto!important;bottom:10px!important;transform:none!important;margin:0 auto!important;width:max-content!important;max-width:calc(100% - 16px);z-index:3!important}'+
 '#root .gc-card{padding-bottom:48px!important}'+
 '#root .gc-card strong.gc-name{white-space:nowrap!important;display:block!important;text-align:center;line-height:1.6;overflow:visible;position:relative;inset-inline-end:34px}'+
 '#root .gc-card .gc-name .gc-catx{display:inline-flex!important;width:auto!important;max-width:100%!important;white-space:nowrap;align-items:center;gap:3px;vertical-align:middle;margin:0!important;margin-inline-start:6px!important;padding:1px 5px!important;font-size:9.5px!important;font-weight:700}'+
 '#root .gc-card .gc-name .gc-catx svg{width:11px!important;height:11px!important;flex:none}';
+document.head.appendChild(st)}catch(e){}})();
+/* x107: أيقونات التبويبات الرئيسية في الرئيسية ٧٥٪ من مقاسها، والنص والمسافات متوازنة معاها */
+(function(){try{if(document.getElementById('xm-x107'))return;var st=document.createElement('style');st.id='xm-x107';
+st.textContent='#root .att-seg .gi,#root .att-seg svg{width:16.5px!important;height:16.5px!important}'+
+'#root .att-seg{font-size:11px!important;padding:5px 1px!important;line-height:1.25!important}'+
+'#root .att-seg>*{gap:0!important}';
 document.head.appendChild(st)}catch(e){}})();
 /* x96: مساحة بيضاء تحت المحتوى عشان زرار «العودة لأعلى» والشريط السفلي ميتغطّوش آخر صف */
 (function(){try{if(document.getElementById('xm-pad96'))return;var st=document.createElement('style');st.id='xm-pad96';
