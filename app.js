@@ -847,6 +847,12 @@ st.textContent='.pfbest64{position:absolute;top:0;left:50%;transform:translateX(
 '#root .att-card.mp-nohov>div:not([class]){margin:3px 0 0!important}'+
 '@media (prefers-reduced-motion: reduce){.pfbest64:after{animation:none;display:none}}';
 document.head.appendChild(st)}catch(e){}})();
+/* x96: مساحة بيضاء تحت المحتوى عشان زرار «العودة لأعلى» والشريط السفلي ميتغطّوش آخر صف */
+(function(){try{if(document.getElementById('xm-pad96'))return;var st=document.createElement('style');st.id='xm-pad96';
+st.textContent='#root .att-card.mp-nohov{padding-bottom:92px!important}'+
+'@media (max-height:640px){#root .att-card.mp-nohov{padding-bottom:72px!important}}'+
+'#root .pf-ov,#root #xm-perf{padding-bottom:8px}';
+document.head.appendChild(st)}catch(e){}})();
 function PFSETTINGS06(){
  var h=El.createElement,q=Nt(),L=q.tr,ym=PFSTARTMONTH06(),can=PFADMIN06(),tick=El.useState(0),note=El.useState(''),fac=(q.cfg.clinics||[]).filter(Boolean);
  /* x74: the auth overlay can load after this screen renders; re-render once so permission-gated controls unlock */
@@ -991,9 +997,7 @@ function PFLIVE06(emp,ym,no,cfg,disp){
  var f=PFFAC06(cfg.clinics[no-1]);if(!f)return null;
  var _MDW=0;try{_MDW=PFWORK(cfg,ym,emp)||0}catch(e0){_MDW=0}/* x89: مقام الشهر من إعداد أيام عمل المنشأة */
  var days=PFROWS06(PFDAYKEY06,ym,f,emp),m=PFREC06(PFMONTHKEY06,ym,f,emp),crit=PFMONTHCRIT06(ym),den=PFDEN06(cfg,ym,no),dc={},coverage=PFRD(PFCFGKEY06,{}),min=+coverage.minCoverage||80,nd=0,nm=0,md=0,sd=0,sdM=0,sm=0,wd=0,wm=0,dp=0,mp=0,hasD=false,hasM=false,parts=[],wdR=0;
- var oldDays=PFDAYS().days||{},oldBy={};
- var T06=PFTODAY();
- PFROWS().list.forEach(function(r){if(r&&r.emp===emp&&String(r.date).slice(0,7)===ym&&String(r.date)<=T06&&(r.fac?r.fac===f:D06))oldBy[r.date]=r});
+ var T06=PFTODAY();/* x96: مفيش قراءة من المخزن القديم — التقييم من perffacday بس */
  var map={};days.forEach(function(r){if(String(r.period)<=T06)map[r.period]=r.scores||{}});
  /* x55: a day the facility does not work (weekly off day or a holiday) is not part of the month at all.
     A row saved on such a day never enters the per-criterion count, so it cannot raise or lower anyone. */
@@ -1001,9 +1005,7 @@ function PFLIVE06(emp,ym,no,cfg,disp){
  var isWork=function(d){return !den.set||!den.set.length||WS[d]===1};
  var _scD91=0;/* x93: عدد الأيام اللي الموظف اتقيّم فيها فعلاً — نفس مقام الرقم الكلي */
  try{var _dd91={};Object.keys(map).forEach(function(d){if(!isWork(d))return;var o=map[d]||{};for(var k91 in o){if(o[k91]===true||o[k91]===false){_dd91[d]=1;break}}});
-  Object.keys(oldBy).forEach(function(d){if(!isWork(d)||_dd91[d]||map[d])return;var row91=oldBy[d];if(!row91)return;var sc91=row91.scores||{};for(var k92 in sc91){if(sc91[k92]===true||sc91[k92]===false){_dd91[d]=1;break}}});
   _scD91=Object.keys(_dd91).length}catch(e91){}
- Object.keys(oldDays).forEach(function(d){var x=oldDays[d];if(d.slice(0,7)===ym&&d<=T06&&x&&(x.fac?x.fac===f:D06)&&Array.isArray(x.emp)&&x.emp.indexOf(emp)>=0&&!map[d]&&!oldBy[d])oldBy[d]={date:d,miss:[]}});
  crit.forEach(function(c){
   if(!PFCRITON(emp,c.id))return;
   var isM=PFCHOICES06(c.id,f,ym).mode==='monthly',hits=0,seen=0,w=PFW(c),v;
@@ -1011,7 +1013,6 @@ function PFLIVE06(emp,ym,no,cfg,disp){
   else{
    nd++;
    Object.keys(map).forEach(function(d){if(!isWork(d)||!PFON(c,d))return;var v=map[d][c.id];if(v===true||v===false){seen++;if(v)hits++;dc[d]=1}});
-   Object.keys(oldBy).forEach(function(d){if(!isWork(d)||map[d]||!PFON(c,d))return;var row=oldBy[d],marker=oldDays[d];if((!row.miss||!row.miss.length)&&!(marker&&(marker.fac?marker.fac===f:D06)&&Array.isArray(marker.emp)&&marker.emp.indexOf(emp)>=0))return;var vv=PFSAVEDBOOL07(row,c.id,true);if(vv!==true&&vv!==false)return;seen++;if(vv===true)hits++;dc[d]=1});
   }
   var r=seen?hits/seen:null,mdays=PFEMPMDAYS06(emp,no,den.set||[]),mden=0;
   if(!isM){for(var mi=0;mi<mdays.length;mi++){if(mdays[mi]<=T06&&PFON(c,mdays[mi]))mden++}
@@ -1465,24 +1466,7 @@ function PFHOME53(p){
  var emps=list.filter(function(e){return e&&e.status==='A'});
 /* v9-0-60: the home block also reads the older daily rows (attapp:perfd.v1, written before the per-facility store),
    so a month scored on an older build is not shown as empty. Additive: only used when the current store has no rate. */
-function legacyParts(emp,no){
- try{
-  var f=PFFAC06(cfg.clinics[no-1]);if(!f)return null;
-  var rows=(PFROWS().list||[]),by={},i;
-  var T53=PFTODAY();
-  for(i=0;i<rows.length;i++){var r=rows[i];if(!r||r.emp!==emp||String(r.date||'').slice(0,7)!==ym||String(r.date)>T53)continue;if(r.fac&&r.fac!==f)continue;if(!r.scores||typeof r.scores!=='object')continue;if(!by[r.date])by[r.date]=r.scores}
-  var crit=PFMONTHCRIT06(ym),parts=[];
-  crit.forEach(function(c){
-   if(!PFCRITON(emp,c.id))return;
-   var seen=0,hits=0;
-   Object.keys(by).forEach(function(d){if(!PFON(c,d))return;var v=by[d][c.id];if(v===true||v===false){seen++;if(v)hits++}});
-   if(!seen)return;
-   var rate=hits/seen;
-   parts.push({id:c.id,name:c.name,weight:PFW(c),seen:seen,hits:hits,rate:rate,pay:(c.pay!=null)?rate*(+c.pay||0):null});
-  });
-  return parts.length?{parts:parts}:null
- }catch(x){return null}
-}
+function legacyParts(emp,no){return null;/* x96: مفيش قراءة من المخزن القديم */}
 
 function cdef(id){for(var i=0;i<crits.length;i++){if(crits[i]&&crits[i].id===id)return crits[i]}return null}
  function r1(x){return Math.round(x*10)/10}
@@ -9402,7 +9386,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x95';
+ var BUILD='v9-0-91-x96';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -12288,6 +12272,12 @@ st.textContent='.pfbest64{position:absolute;top:0;left:50%;transform:translateX(
 '#root .att-card.mp-nohov>div:not([class]){margin:3px 0 0!important}'+
 '@media (prefers-reduced-motion: reduce){.pfbest64:after{animation:none;display:none}}';
 document.head.appendChild(st)}catch(e){}})();
+/* x96: مساحة بيضاء تحت المحتوى عشان زرار «العودة لأعلى» والشريط السفلي ميتغطّوش آخر صف */
+(function(){try{if(document.getElementById('xm-pad96'))return;var st=document.createElement('style');st.id='xm-pad96';
+st.textContent='#root .att-card.mp-nohov{padding-bottom:92px!important}'+
+'@media (max-height:640px){#root .att-card.mp-nohov{padding-bottom:72px!important}}'+
+'#root .pf-ov,#root #xm-perf{padding-bottom:8px}';
+document.head.appendChild(st)}catch(e){}})();
 function PFSETTINGS06(){
  var h=El.createElement,q=Nt(),L=q.tr,ym=PFSTARTMONTH06(),can=PFADMIN06(),tick=El.useState(0),note=El.useState(''),fac=(q.cfg.clinics||[]).filter(Boolean);
  /* x74: the auth overlay can load after this screen renders; re-render once so permission-gated controls unlock */
@@ -12432,9 +12422,7 @@ function PFLIVE06(emp,ym,no,cfg,disp){
  var f=PFFAC06(cfg.clinics[no-1]);if(!f)return null;
  var _MDW=0;try{_MDW=PFWORK(cfg,ym,emp)||0}catch(e0){_MDW=0}/* x89: مقام الشهر من إعداد أيام عمل المنشأة */
  var days=PFROWS06(PFDAYKEY06,ym,f,emp),m=PFREC06(PFMONTHKEY06,ym,f,emp),crit=PFMONTHCRIT06(ym),den=PFDEN06(cfg,ym,no),dc={},coverage=PFRD(PFCFGKEY06,{}),min=+coverage.minCoverage||80,nd=0,nm=0,md=0,sd=0,sdM=0,sm=0,wd=0,wm=0,dp=0,mp=0,hasD=false,hasM=false,parts=[],wdR=0;
- var oldDays=PFDAYS().days||{},oldBy={};
- var T06=PFTODAY();
- PFROWS().list.forEach(function(r){if(r&&r.emp===emp&&String(r.date).slice(0,7)===ym&&String(r.date)<=T06&&(r.fac?r.fac===f:D06))oldBy[r.date]=r});
+ var T06=PFTODAY();/* x96: مفيش قراءة من المخزن القديم — التقييم من perffacday بس */
  var map={};days.forEach(function(r){if(String(r.period)<=T06)map[r.period]=r.scores||{}});
  /* x55: a day the facility does not work (weekly off day or a holiday) is not part of the month at all.
     A row saved on such a day never enters the per-criterion count, so it cannot raise or lower anyone. */
@@ -12442,9 +12430,7 @@ function PFLIVE06(emp,ym,no,cfg,disp){
  var isWork=function(d){return !den.set||!den.set.length||WS[d]===1};
  var _scD91=0;/* x93: عدد الأيام اللي الموظف اتقيّم فيها فعلاً — نفس مقام الرقم الكلي */
  try{var _dd91={};Object.keys(map).forEach(function(d){if(!isWork(d))return;var o=map[d]||{};for(var k91 in o){if(o[k91]===true||o[k91]===false){_dd91[d]=1;break}}});
-  Object.keys(oldBy).forEach(function(d){if(!isWork(d)||_dd91[d]||map[d])return;var row91=oldBy[d];if(!row91)return;var sc91=row91.scores||{};for(var k92 in sc91){if(sc91[k92]===true||sc91[k92]===false){_dd91[d]=1;break}}});
   _scD91=Object.keys(_dd91).length}catch(e91){}
- Object.keys(oldDays).forEach(function(d){var x=oldDays[d];if(d.slice(0,7)===ym&&d<=T06&&x&&(x.fac?x.fac===f:D06)&&Array.isArray(x.emp)&&x.emp.indexOf(emp)>=0&&!map[d]&&!oldBy[d])oldBy[d]={date:d,miss:[]}});
  crit.forEach(function(c){
   if(!PFCRITON(emp,c.id))return;
   var isM=PFCHOICES06(c.id,f,ym).mode==='monthly',hits=0,seen=0,w=PFW(c),v;
@@ -12452,7 +12438,6 @@ function PFLIVE06(emp,ym,no,cfg,disp){
   else{
    nd++;
    Object.keys(map).forEach(function(d){if(!isWork(d)||!PFON(c,d))return;var v=map[d][c.id];if(v===true||v===false){seen++;if(v)hits++;dc[d]=1}});
-   Object.keys(oldBy).forEach(function(d){if(!isWork(d)||map[d]||!PFON(c,d))return;var row=oldBy[d],marker=oldDays[d];if((!row.miss||!row.miss.length)&&!(marker&&(marker.fac?marker.fac===f:D06)&&Array.isArray(marker.emp)&&marker.emp.indexOf(emp)>=0))return;var vv=PFSAVEDBOOL07(row,c.id,true);if(vv!==true&&vv!==false)return;seen++;if(vv===true)hits++;dc[d]=1});
   }
   var r=seen?hits/seen:null,mdays=PFEMPMDAYS06(emp,no,den.set||[]),mden=0;
   if(!isM){for(var mi=0;mi<mdays.length;mi++){if(mdays[mi]<=T06&&PFON(c,mdays[mi]))mden++}
@@ -15533,7 +15518,7 @@ function wr(k,o){try{localStorage.setItem(k,JSON.stringify(o));return 1}catch(e)
 function facKey(c){return c?(String(c.key||('c'+c.id))):''}
 window.__pfmigok07=function(){var st=rd(FLAG,null);return !!(st&&st.ok)};
 function mig(){
- var st=rd(FLAG,null);if(st&&st.ok)return st;
+ var st=rd(FLAG,null);/* x96: بنكمّل أي صفوف قديمة لسه ما اتنسختش للمخزن الجديد (idempotent) */
  var res={ok:false,at:'',rows:0,days:0,from:'',to:'',skipped:0,err:'',shown:false};
  try{
   var old=(rd('attapp:perfd.v1',{list:[]}).list)||[];
