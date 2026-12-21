@@ -1096,66 +1096,30 @@ function PFWORK(cfg,ym,empId){
  return n;
 }
 function PFCALC(empId,ym){
+ /* x95: مفيش حساب تاني — نسبة الموظف من PFEVAL07 والفلوس من PFLIVE06 */
  var snap=PFRD('attapp:perfsnap.v1',{m:{}});
  if(snap&&snap.m&&snap.m[ym]&&snap.m[ym].emp&&snap.m[ym].emp[empId])return snap.m[ym].emp[empId];
- var dd=PFDAYS().days||{};
- var today0=PFTODAY();var all=Object.keys(dd).filter(function(d){return String(d).slice(0,7)===ym&&String(d)<=today0}).sort();
- /* a day counts for this employee only if he was in the evaluated list of that day */
- var days=all.filter(function(d){var sv=dd[d];if(!sv||!sv.emp||!sv.emp.length)return true;return sv.emp.indexOf(empId)>=0});
- var rows=PFROWS().list.filter(function(r){return r&&r.emp===empId&&String(r.date).slice(0,7)===ym&&String(r.date)<=today0});
- var byDate={};rows.forEach(function(r){byDate[r.date]=r});
- var crit=PFCRIT().list,ach=0,poss=0,per={},evN=0,scD=0;
- days.forEach(function(d){
-  var row=byDate[d],miss={},anySc=false;
-  if(row&&row.miss)row.miss.forEach(function(m){if(m&&m.id!=null)miss[m.id]=1});
-  crit.forEach(function(c){
-   if(!PFON(c,d))return;if(!PFCRITON(empId,c.id))return;var achieved=PFSAVEDBOOL07(row,c.id,true);if(achieved===null)return;
-   var mx=PFW(c);poss+=mx;evN++;anySc=true;
-   per[c.id]=per[c.id]||{s:0,m:0,name:c.name,pay:c.pay,id:c.id};
-   per[c.id].m+=mx;
-   if(achieved){ach+=mx;per[c.id].s+=mx}
-  });
-  if(anySc)scD++;/* x91 */
- });
- var payRaw=0,hasPay=false;
- for(var k in per){var q=per[k];if(q.pay!=null&&q.m>0){hasPay=true;payRaw+=q.s/q.m*(+q.pay||0)}}
- /* x94: مفيش مسار فلوس تاني — المكافأة من نفس دالة الأداء الواحدة */
- var _cfg94=PFRD('attapp:cfg.v2',{}),_no94=0,_live94=null;
- try{_no94=PFCLINK(_cfg94,empId,ym);_live94=PFLIVE06(empId,ym,_no94,_cfg94)}catch(e94){_live94=null}
- var _pay94=(_live94&&_live94.pay!=null)?_live94.pay:null;
- var det=[];for(var kk in per){var qq=per[kk];det.push({id:qq.id,name:qq.name,w:qq.m,s:qq.s,pay:qq.pay,money:(qq.pay!=null&&qq.m>0)?Math.round(qq.s/qq.m*(+qq.pay||0)*100)/100:null})}
- det.sort(function(a,b){return a.id-b.id});
- var cfg=PFRD('attapp:cfg.v2',{}),pc=PFRD('attapp:perfcfg.v1',{minCoverage:80});
- var minC=(+pc.minCoverage||80);
- var den=PFWORK(cfg,ym,empId);
- var mdT=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();
- var denTot=(function(){var r0=PFRULE(cfg);if(r0.mode==='fixed')return (+r0.days>0?+r0.days:30);
-  var c0=PFCLINK(cfg,empId,ym),cl0=(cfg.clinics||[])[c0-1],ds0=(cl0&&cl0.days)||[];
-  if(!ds0.length)return mdT;var n0=0;
-  for(var d0=1;d0<=mdT;d0++){var w0=new Date(+ym.slice(0,4),+ym.slice(5,7)-1,d0).getDay();if(ds0.indexOf(w0)>=0)n0++}
-  return n0})();
- var covPct=den>0?Math.round(days.length/den*1000)/10:0;
- var ok=den>0&&covPct>=minC;
- var chg='';
- crit.forEach(function(c){[c.startAt,c.endedAt].forEach(function(d){var t=d?String(d).slice(0,10):'';if(t&&t.slice(0,7)===ym&&(!chg||t>chg))chg=t})});
- var notEval=(days.length===0);
- return {ach:Math.round(ach*10)/10,poss:Math.round(poss*10)/10,evals:evN,pct:(poss>0&&scD>0)?Math.round(ach/10/scD*100)/100:null,/* x91: رقم العرض على أيام التقييم */ denScored:scD,
-  pay:_pay94,payRaw:_pay94,det:det,
-  low:!ok,cov:days.length,covTot:den,denTot:denTot,covPct:covPct,minC:minC,chg:chg,days:days.length,den:den,rule:PFRULE(cfg).mode,notEval:notEval};
+ var ev=PFEVAL07(empId,ym+'-01',ym+'-31'),m=(ev.months&&ev.months[ym])||{pct:null,days:0,scored:0,evals:0,sum:0};
+ var cfg=PFRD('attapp:cfg.v2',{}),no=0,live=null;
+ try{no=PFCLINK(cfg,empId,ym);live=PFLIVE06(empId,ym,no,cfg)}catch(e){live=null}
+ var W=0,S=0;(ev.det||[]).forEach(function(d){W+=(+d.w||0);S+=(+d.s||0)});
+ return {ach:Math.round(S*10)/10,poss:Math.round(W*10)/10,evals:(m.evals||0),pct:(m.pct==null?null:m.pct),
+  pay:(live?live.pay:null),payRaw:(live?live.pay:null),det:ev.det,low:false,
+  cov:(m.scored||0),covTot:0,covPct:null,minC:0,chg:'',
+  days:(m.scored||0),den:(m.scored||0),denTot:0,rule:'',notEval:!(m.scored>0)};
 }
 /* v8-5-100: one cell per day of the month — a saved day carries its own score, an unsaved day is grey
    and does not count. Reads the same per-(employee, day) rows PFCALC uses, so the strip can never
    disagree with the month number. */
 function PFDAYCELLS(empId,ym){
- var dd=PFDAYS().days||{},rows=PFROWS().list,crit=PFCRIT().list,byDate={},out=[];
- rows.forEach(function(r){if(r&&r.emp===empId&&String(r.date).slice(0,7)===ym)byDate[r.date]=r});
- var md=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();
+ /* x95: خلايا الأيام بتقرأ نفس مخزن التقييم ونفس معادلة اليوم (PFDAYSCORE07) */
+ var facs=PFFACEMPS07(empId),out=[],md=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate(),today=PFTODAY();
  for(var d=1;d<=md;d++){
-  var ds=ym+'-'+PFP2(d),sv=dd[ds],row=byDate[ds],miss={},poss=0,ach=0;
-  var saved=!!sv&&(!sv.emp||!sv.emp.length||sv.emp.indexOf(empId)>=0);
-  if(row&&row.miss)row.miss.forEach(function(m){if(m&&m.id!=null)miss[m.id]=1});
-  crit.forEach(function(c){if(!PFON(c,ds))return;if(!PFCRITON(empId,c.id))return;var yes=PFSAVEDBOOL07(row,c.id,saved);if(yes===null)return;var mx=PFW(c);poss+=mx;if(yes)ach+=mx});
-  out.push({d:ds,n:d,saved:saved,pct:(saved&&poss>0)?Math.round(ach/poss*1000)/10:null,nm:(row&&row.miss)?row.miss.length:0});
+  var ds=ym+'-'+PFP2(d);
+  if(ds>today){out.push({d:ds,n:d,saved:false,pct:null,nm:0});continue}
+  var st=PFATTST07(empId,facs[0]||0,ds);
+  var r=null;if(st!=='L'&&st!=='A'){try{r=PFDAYSCORE07(empId,ds,facs)}catch(e){r=null}}
+  out.push({d:ds,n:d,saved:!!(r&&r.any),pct:(r&&r.pct!=null)?Math.round(r.pct*10)/10:null,nm:0,leave:(st==='L'||st==='A')});
  }
  return out;
 }
@@ -1665,6 +1629,7 @@ function PFDENALL06(ym){try{
  window.__pfd91={k:ck,v:out};return out;
 }catch(e91){return {branch:{},branchDays:{},fac:null,facDays:0}}}
 try{window.__det=function(emp,ym){var ev=PFEVAL07(emp,ym+'-01',ym+'-31');return (ev.det||[]).map(function(d){return {id:d.id,w:d.w,s:d.s,pct:d.w>0?Math.round(d.s/d.w*1000)/10:null}}).concat([{tot:ev.monthPct}])}}catch(e0){}
+try{window.__cells=function(emp,ym){return PFDAYCELLS(emp,ym).filter(function(c){return c.saved}).map(function(c){return [c.d,c.pct]})}}catch(e0){}
 try{window.__pf91=function(emp,ym){var cfg=PFRD('attapp:cfg.v2',{}),no=PFCLINK(cfg,emp,ym);var q=PFLIVE06(emp,ym,no,cfg);var ev=PFEVAL07(emp,ym+'-01',ym+'-31');return {card:ev.monthPct,scored:ev.months[ym]&&ev.months[ym].scored,div:ev.months[ym]&&ev.months[ym].days,live:q&&q.pct,pay:q&&q.pay,den:q&&q.den.elapsed,cov:q&&q.covered,low:q&&q.low,den91:PFDENALL06(ym)}}}catch(e0){}
 function PFMONTHBLOCK06_OLD06(ym,no,empId){
  /* x91: الفرع = مجموع نسبه اليومية ÷ عدد أيام فتحه، والمنشأة = مجموع نسبها اليومية ÷ أيام اشتغال الفروع */
@@ -1763,6 +1728,8 @@ function PFOVERVIEW06(props){
  ]);
  var scopeName=EMPID?(((props&&props.name)||'')+((scopeNo&&names[scopeNo-1])?(' \u00b7 '+names[scopeNo-1]):'')):(no?(names[no-1]||''):L('الكل','All'));
  var head=(mode==='day'?anchor:(mode==='year'?year:ym))+' \u00b7 '+scopeName;
+ /* x95: مدخلات الحساب ظاهرة تحت العنوان — عدد أيام التقييم ووزن اليوم */
+ if(mode==='month'&&EMPID){try{var _ev95=PFEVAL07(EMPID,ym+'-01',ym+'-31'),_m95=(_ev95.months&&_ev95.months[ym])||{},_W95=0;(_ev95.det||[]).forEach(function(x95){_W95+=(+x95.w||0)});var _n95=(_m95.scored||0),_w95=_n95?Math.round(_W95/_n95/10*10)/10:0;head+=' \u00b7 '+L('اتقيّم في ','evaluated ')+_n95+L(' يوم',' days')+' \u00b7 '+L('وزن اليوم ','day weight ')+_w95+'%'}catch(e95){}}
  if(mode==='year')head=head+' \u00b7 '+L('متوسط ','average of ')+(b.months||0)+' '+L('شهور','months');
  var rows=(b.rows||[]);
  var EMPTY=(mode==='day')?L('مفيش تقييم مسجّل في اليوم ده.','No scoring saved for this day.'):(mode==='year'?L('مفيش شهور متقيّمة في السنة دي.','No evaluated months in this year.'):L('مفيش تقييم مسجّل في الشهر ده.','No scoring saved for this month.'));
@@ -9435,7 +9402,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x94';
+ var BUILD='v9-0-91-x95';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -12570,66 +12537,30 @@ function PFWORK(cfg,ym,empId){
  return n;
 }
 function PFCALC(empId,ym){
+ /* x95: مفيش حساب تاني — نسبة الموظف من PFEVAL07 والفلوس من PFLIVE06 */
  var snap=PFRD('attapp:perfsnap.v1',{m:{}});
  if(snap&&snap.m&&snap.m[ym]&&snap.m[ym].emp&&snap.m[ym].emp[empId])return snap.m[ym].emp[empId];
- var dd=PFDAYS().days||{};
- var today0=PFTODAY();var all=Object.keys(dd).filter(function(d){return String(d).slice(0,7)===ym&&String(d)<=today0}).sort();
- /* a day counts for this employee only if he was in the evaluated list of that day */
- var days=all.filter(function(d){var sv=dd[d];if(!sv||!sv.emp||!sv.emp.length)return true;return sv.emp.indexOf(empId)>=0});
- var rows=PFROWS().list.filter(function(r){return r&&r.emp===empId&&String(r.date).slice(0,7)===ym&&String(r.date)<=today0});
- var byDate={};rows.forEach(function(r){byDate[r.date]=r});
- var crit=PFCRIT().list,ach=0,poss=0,per={},evN=0,scD=0;
- days.forEach(function(d){
-  var row=byDate[d],miss={},anySc=false;
-  if(row&&row.miss)row.miss.forEach(function(m){if(m&&m.id!=null)miss[m.id]=1});
-  crit.forEach(function(c){
-   if(!PFON(c,d))return;if(!PFCRITON(empId,c.id))return;var achieved=PFSAVEDBOOL07(row,c.id,true);if(achieved===null)return;
-   var mx=PFW(c);poss+=mx;evN++;anySc=true;
-   per[c.id]=per[c.id]||{s:0,m:0,name:c.name,pay:c.pay,id:c.id};
-   per[c.id].m+=mx;
-   if(achieved){ach+=mx;per[c.id].s+=mx}
-  });
-  if(anySc)scD++;/* x91 */
- });
- var payRaw=0,hasPay=false;
- for(var k in per){var q=per[k];if(q.pay!=null&&q.m>0){hasPay=true;payRaw+=q.s/q.m*(+q.pay||0)}}
- /* x94: مفيش مسار فلوس تاني — المكافأة من نفس دالة الأداء الواحدة */
- var _cfg94=PFRD('attapp:cfg.v2',{}),_no94=0,_live94=null;
- try{_no94=PFCLINK(_cfg94,empId,ym);_live94=PFLIVE06(empId,ym,_no94,_cfg94)}catch(e94){_live94=null}
- var _pay94=(_live94&&_live94.pay!=null)?_live94.pay:null;
- var det=[];for(var kk in per){var qq=per[kk];det.push({id:qq.id,name:qq.name,w:qq.m,s:qq.s,pay:qq.pay,money:(qq.pay!=null&&qq.m>0)?Math.round(qq.s/qq.m*(+qq.pay||0)*100)/100:null})}
- det.sort(function(a,b){return a.id-b.id});
- var cfg=PFRD('attapp:cfg.v2',{}),pc=PFRD('attapp:perfcfg.v1',{minCoverage:80});
- var minC=(+pc.minCoverage||80);
- var den=PFWORK(cfg,ym,empId);
- var mdT=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();
- var denTot=(function(){var r0=PFRULE(cfg);if(r0.mode==='fixed')return (+r0.days>0?+r0.days:30);
-  var c0=PFCLINK(cfg,empId,ym),cl0=(cfg.clinics||[])[c0-1],ds0=(cl0&&cl0.days)||[];
-  if(!ds0.length)return mdT;var n0=0;
-  for(var d0=1;d0<=mdT;d0++){var w0=new Date(+ym.slice(0,4),+ym.slice(5,7)-1,d0).getDay();if(ds0.indexOf(w0)>=0)n0++}
-  return n0})();
- var covPct=den>0?Math.round(days.length/den*1000)/10:0;
- var ok=den>0&&covPct>=minC;
- var chg='';
- crit.forEach(function(c){[c.startAt,c.endedAt].forEach(function(d){var t=d?String(d).slice(0,10):'';if(t&&t.slice(0,7)===ym&&(!chg||t>chg))chg=t})});
- var notEval=(days.length===0);
- return {ach:Math.round(ach*10)/10,poss:Math.round(poss*10)/10,evals:evN,pct:(poss>0&&scD>0)?Math.round(ach/10/scD*100)/100:null,/* x91: رقم العرض على أيام التقييم */ denScored:scD,
-  pay:_pay94,payRaw:_pay94,det:det,
-  low:!ok,cov:days.length,covTot:den,denTot:denTot,covPct:covPct,minC:minC,chg:chg,days:days.length,den:den,rule:PFRULE(cfg).mode,notEval:notEval};
+ var ev=PFEVAL07(empId,ym+'-01',ym+'-31'),m=(ev.months&&ev.months[ym])||{pct:null,days:0,scored:0,evals:0,sum:0};
+ var cfg=PFRD('attapp:cfg.v2',{}),no=0,live=null;
+ try{no=PFCLINK(cfg,empId,ym);live=PFLIVE06(empId,ym,no,cfg)}catch(e){live=null}
+ var W=0,S=0;(ev.det||[]).forEach(function(d){W+=(+d.w||0);S+=(+d.s||0)});
+ return {ach:Math.round(S*10)/10,poss:Math.round(W*10)/10,evals:(m.evals||0),pct:(m.pct==null?null:m.pct),
+  pay:(live?live.pay:null),payRaw:(live?live.pay:null),det:ev.det,low:false,
+  cov:(m.scored||0),covTot:0,covPct:null,minC:0,chg:'',
+  days:(m.scored||0),den:(m.scored||0),denTot:0,rule:'',notEval:!(m.scored>0)};
 }
 /* v8-5-100: one cell per day of the month — a saved day carries its own score, an unsaved day is grey
    and does not count. Reads the same per-(employee, day) rows PFCALC uses, so the strip can never
    disagree with the month number. */
 function PFDAYCELLS(empId,ym){
- var dd=PFDAYS().days||{},rows=PFROWS().list,crit=PFCRIT().list,byDate={},out=[];
- rows.forEach(function(r){if(r&&r.emp===empId&&String(r.date).slice(0,7)===ym)byDate[r.date]=r});
- var md=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();
+ /* x95: خلايا الأيام بتقرأ نفس مخزن التقييم ونفس معادلة اليوم (PFDAYSCORE07) */
+ var facs=PFFACEMPS07(empId),out=[],md=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate(),today=PFTODAY();
  for(var d=1;d<=md;d++){
-  var ds=ym+'-'+PFP2(d),sv=dd[ds],row=byDate[ds],miss={},poss=0,ach=0;
-  var saved=!!sv&&(!sv.emp||!sv.emp.length||sv.emp.indexOf(empId)>=0);
-  if(row&&row.miss)row.miss.forEach(function(m){if(m&&m.id!=null)miss[m.id]=1});
-  crit.forEach(function(c){if(!PFON(c,ds))return;if(!PFCRITON(empId,c.id))return;var yes=PFSAVEDBOOL07(row,c.id,saved);if(yes===null)return;var mx=PFW(c);poss+=mx;if(yes)ach+=mx});
-  out.push({d:ds,n:d,saved:saved,pct:(saved&&poss>0)?Math.round(ach/poss*1000)/10:null,nm:(row&&row.miss)?row.miss.length:0});
+  var ds=ym+'-'+PFP2(d);
+  if(ds>today){out.push({d:ds,n:d,saved:false,pct:null,nm:0});continue}
+  var st=PFATTST07(empId,facs[0]||0,ds);
+  var r=null;if(st!=='L'&&st!=='A'){try{r=PFDAYSCORE07(empId,ds,facs)}catch(e){r=null}}
+  out.push({d:ds,n:d,saved:!!(r&&r.any),pct:(r&&r.pct!=null)?Math.round(r.pct*10)/10:null,nm:0,leave:(st==='L'||st==='A')});
  }
  return out;
 }
@@ -13138,6 +13069,7 @@ function PFDENALL06(ym){try{
  window.__pfd91={k:ck,v:out};return out;
 }catch(e91){return {branch:{},branchDays:{},fac:null,facDays:0}}}
 try{window.__det=function(emp,ym){var ev=PFEVAL07(emp,ym+'-01',ym+'-31');return (ev.det||[]).map(function(d){return {id:d.id,w:d.w,s:d.s,pct:d.w>0?Math.round(d.s/d.w*1000)/10:null}}).concat([{tot:ev.monthPct}])}}catch(e0){}
+try{window.__cells=function(emp,ym){return PFDAYCELLS(emp,ym).filter(function(c){return c.saved}).map(function(c){return [c.d,c.pct]})}}catch(e0){}
 try{window.__pf91=function(emp,ym){var cfg=PFRD('attapp:cfg.v2',{}),no=PFCLINK(cfg,emp,ym);var q=PFLIVE06(emp,ym,no,cfg);var ev=PFEVAL07(emp,ym+'-01',ym+'-31');return {card:ev.monthPct,scored:ev.months[ym]&&ev.months[ym].scored,div:ev.months[ym]&&ev.months[ym].days,live:q&&q.pct,pay:q&&q.pay,den:q&&q.den.elapsed,cov:q&&q.covered,low:q&&q.low,den91:PFDENALL06(ym)}}}catch(e0){}
 function PFMONTHBLOCK06_OLD06(ym,no,empId){
  /* x91: الفرع = مجموع نسبه اليومية ÷ عدد أيام فتحه، والمنشأة = مجموع نسبها اليومية ÷ أيام اشتغال الفروع */
@@ -13234,6 +13166,8 @@ function PFOVERVIEW06(props){
  ]);
  var scopeName=EMPID?(((props&&props.name)||'')+((scopeNo&&names[scopeNo-1])?(' \u00b7 '+names[scopeNo-1]):'')):(no?(names[no-1]||''):L('الكل','All'));
  var head=(mode==='day'?anchor:(mode==='year'?year:ym))+' \u00b7 '+scopeName;
+ /* x95: مدخلات الحساب ظاهرة تحت العنوان — عدد أيام التقييم ووزن اليوم */
+ if(mode==='month'&&EMPID){try{var _ev95=PFEVAL07(EMPID,ym+'-01',ym+'-31'),_m95=(_ev95.months&&_ev95.months[ym])||{},_W95=0;(_ev95.det||[]).forEach(function(x95){_W95+=(+x95.w||0)});var _n95=(_m95.scored||0),_w95=_n95?Math.round(_W95/_n95/10*10)/10:0;head+=' \u00b7 '+L('اتقيّم في ','evaluated ')+_n95+L(' يوم',' days')+' \u00b7 '+L('وزن اليوم ','day weight ')+_w95+'%'}catch(e95){}}
  if(mode==='year')head=head+' \u00b7 '+L('متوسط ','average of ')+(b.months||0)+' '+L('شهور','months');
  var rows=(b.rows||[]);
  var EMPTY=(mode==='day')?L('مفيش تقييم مسجّل في اليوم ده.','No scoring saved for this day.'):(mode==='year'?L('مفيش شهور متقيّمة في السنة دي.','No evaluated months in this year.'):L('مفيش تقييم مسجّل في الشهر ده.','No scoring saved for this month.'));
