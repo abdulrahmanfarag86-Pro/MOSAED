@@ -929,16 +929,24 @@ function PFSCORE06(p){p=p||{};PERFCSS();
   try{pfToast(L('حفظ أداء يوم ','Saved daily performance ')+period+' · '+n+' '+L('موظف','employees'))}catch(x2){}
   sb[1](function(x){return x+1});
  }
- var tm={ach:0,poss:0},modN=0;
+ /* x97: إجمالي الفريق = متوسط نسب الموظفين اللي اتقيّموا النهاردة — نفس القاعدة */
+ var tm={n:0,sum:0,leave:0,miss:0},modN=0;
  list.forEach(function(e){
   var id4=PFENTRY06(period,f.key,e.id),sv4=PFREC06(k,period,f.key,e.id),d4=so[0][id4]||{},ch4=d4.scores||(sv4&&sv4.scores)||{};
-  crit.forEach(function(c){var b4=PFBASEV10(c.id,f.key,e.id,ym);var eff4=sv4?((ch4[c.id]===undefined?b4:ch4[c.id])===true):false;var w4=PFW(c);tm.poss+=w4;if(eff4)tm.ach+=w4});if(d4.scores&&(!sv4||JSON.stringify(PFDFLT06(crit,d4.scores,monthly))!==JSON.stringify(sv4.scores||{})))modN++;
+  var st4='';try{st4=PFATTST07(e.id,f.no,period)}catch(x4){}
+  if(st4==='L'||st4==='A'){tm.leave++;return}
+  var got4=0,ws4=0,any4=false;
+  crit.forEach(function(c){var b4=PFBASEV10(c.id,f.key,e.id,ym);var eff4=sv4?((ch4[c.id]===undefined?b4:ch4[c.id])===true):false;var has4=!!sv4||(ch4[c.id]===true||ch4[c.id]===false);var w4=PFW(c);ws4+=w4;if(eff4){got4+=w4;any4=true}else if(has4){any4=true}});
+  if(!any4){tm.miss++;return}
+  tm.n++;tm.sum+=(ws4>0?got4/10:0);
+  if(d4.scores&&(!sv4||JSON.stringify(PFDFLT06(crit,d4.scores,monthly))!==JSON.stringify(sv4.scores||{})))modN++;
  });
- var tmPct=tm.poss>0?Math.round(tm.ach/tm.poss*1000)/10:null;
+ var tmPct=tm.n>0?Math.round(tm.sum/tm.n*100)/100:null;
  try{window.__pfDirtyN=modN||0}catch(e){}
  var totBox=h('div',{key:'t',className:'pf-sum'},[
   h('div',{key:'h',className:'pf-sumh'},[L('إجمالي الفريق','Team total'),h('span',{key:'s'},period)]),
-  h('div',{key:'n',className:'pf-sumn'},[h('b',{key:'a'},String(Math.round(tm.ach)/10)),h('span',{key:'b'},L('من','of')),h('em',{key:'c'},String(Math.round(tm.poss)/10)),h('span',{key:'d'},L('درجة · ','points · ')),h('b',{key:'e'},tmPct==null?'—':(tmPct+'%'))]),
+  h('div',{key:'n',className:'pf-sumn'},[h('b',{key:'e'},tmPct==null?'—':(tmPct+'%')),h('span',{key:'d'},L(' متوسط ',' average of ')),h('em',{key:'c'},String(tm.n)),h('span',{key:'b'},L(' موظف',' employees'))]),
+  h('div',{key:'bn',className:'pf-note'},L('دخل ','Counted ')+tm.n+L(' · أجازة/غياب ','· leave/absent ')+tm.leave+L(' · مش متقيّم ','· not scored ')+tm.miss),
   (!can&&!closed)?h('div',{key:'ro',className:'pf-hist',style:{color:'#a2570c'}},L('حسابك ما عندوش صلاحية تسجيل الأداء، فالشاشة دي للعرض بس.','This account cannot record performance, so this screen is read-only.')):null,
   !closed?h('div',{key:'b',className:'pf-btns'},[h('button',{key:'s',type:'button',disabled:!can,className:'pf-btn pr',onClick:saveAll},L('حفظ اليوم لكل الفريق','Save the day for the whole team')+(modN?(' \xB7 '+modN+' '+L('معدّل','changed')):''))]):null,
   !closed?h('div',{key:'tb',className:'pf-hist'},L('الزرار ده بيسجّل اليوم لكل الفريق على آخر تعديل لكل موظف.','This button records the day for every employee, using the latest edit of each.')):null
@@ -1937,7 +1945,7 @@ function PERFEV(p){p=p||{};
  function tog(id,cid){var _k=dkey(id);var cur=Object.assign({},state(id));cur[cid]=cur[cid]?0:1;var o=Object.assign({},draft);o[_k]=cur;setDraft(o);PFTOUCH[_k]=1;setMsg('');setBad(false)}
  function flashSaved(keys){var stamp=Date.now();setFl(function(prev){var next=Object.assign({},prev);keys.forEach(function(k){next[k]=stamp});return next});setTimeout(function(){setFl(function(prev){var next=Object.assign({},prev);keys.forEach(function(k){if(next[k]===stamp)delete next[k]});return next})},2900)}
  function dayTot(id){var m=state(id),ach=0,poss=0,n=0;act.forEach(function(c){var mx=PFW(c);poss+=mx;if(m[c.id]){ach+=mx;n++}});return {ach:ach,poss:poss,n:n,pct:poss>0?Math.round(ach/poss*1000)/10:null}}
- function team(){var ach=0,poss=0;staff.forEach(function(e){var t=dayTot(e.id);ach+=t.ach;poss+=t.poss});return {ach:ach,poss:poss,pct:poss>0?Math.round(ach/poss*1000)/10:null}}
+ function team(){var n=0,sum=0;staff.forEach(function(e){var t=dayTot(e.id);if(!t||!t.poss)return;n++;sum+=t.ach/10});return {n:n,sum:sum,pct:n>0?Math.round(sum/n*100)/100:null}}
  function save(){
   if(closed){setMsg(L('الشهر ده مقفل. افتحه من الرواتب لو محتاج تعدّل.','This month is closed. Reopen it in Payroll to edit.'));setBad(true);return}
   var o=PFROWS(),dd=PFDAYS(),who=PFWHO(),n=0,at=PFNOW();
@@ -2041,8 +2049,7 @@ function PERFEV(p){p=p||{};
  var totBox=h('div',{key:'t',className:'pf-sum'},[
   h('div',{key:'h',className:'pf-sumh'},[L('إجمالي الفريق','Team total'),h('span',{key:'s'},day)]),
   h('div',{key:'n',className:'pf-sumn'},[
-   h('b',{key:'a'},String(Math.round(tm.ach)/10)),h('span',{key:'b'},L('من','of')),h('em',{key:'c'},String(Math.round(tm.poss)/10)),
-   h('span',{key:'d'},L('درجة · ','points · ')),h('b',{key:'e'},tm.pct==null?'—':(tm.pct+'%'))
+   h('b',{key:'e'},tm.pct==null?'—':(tm.pct+'%')),h('span',{key:'d'},L(' متوسط ',' average of ')),h('em',{key:'c'},String(tm.n)),h('span',{key:'b'},L(' موظف',' employees'))
   ]),
   !closed?h('div',{key:'b',className:'pf-btns'},[h('button',{key:'s',type:'button',className:'pf-btn pr',onClick:save},L('حفظ اليوم لكل الفريق','Save the day for the whole team'))]):null,
   !closed?h('div',{key:'tb',className:'pf-hist'},L('الزرار ده بيسجّل اليوم لكل الفريق على آخر تعديل لكل موظف.','This button records the day for every employee, using the latest edit of each.')):null
@@ -9386,7 +9393,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x96';
+ var BUILD='v9-0-91-x97';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -12354,16 +12361,24 @@ function PFSCORE06(p){p=p||{};PERFCSS();
   try{pfToast(L('حفظ أداء يوم ','Saved daily performance ')+period+' · '+n+' '+L('موظف','employees'))}catch(x2){}
   sb[1](function(x){return x+1});
  }
- var tm={ach:0,poss:0},modN=0;
+ /* x97: إجمالي الفريق = متوسط نسب الموظفين اللي اتقيّموا النهاردة — نفس القاعدة */
+ var tm={n:0,sum:0,leave:0,miss:0},modN=0;
  list.forEach(function(e){
   var id4=PFENTRY06(period,f.key,e.id),sv4=PFREC06(k,period,f.key,e.id),d4=so[0][id4]||{},ch4=d4.scores||(sv4&&sv4.scores)||{};
-  crit.forEach(function(c){var b4=PFBASEV10(c.id,f.key,e.id,ym);var eff4=sv4?((ch4[c.id]===undefined?b4:ch4[c.id])===true):false;var w4=PFW(c);tm.poss+=w4;if(eff4)tm.ach+=w4});if(d4.scores&&(!sv4||JSON.stringify(PFDFLT06(crit,d4.scores,monthly))!==JSON.stringify(sv4.scores||{})))modN++;
+  var st4='';try{st4=PFATTST07(e.id,f.no,period)}catch(x4){}
+  if(st4==='L'||st4==='A'){tm.leave++;return}
+  var got4=0,ws4=0,any4=false;
+  crit.forEach(function(c){var b4=PFBASEV10(c.id,f.key,e.id,ym);var eff4=sv4?((ch4[c.id]===undefined?b4:ch4[c.id])===true):false;var has4=!!sv4||(ch4[c.id]===true||ch4[c.id]===false);var w4=PFW(c);ws4+=w4;if(eff4){got4+=w4;any4=true}else if(has4){any4=true}});
+  if(!any4){tm.miss++;return}
+  tm.n++;tm.sum+=(ws4>0?got4/10:0);
+  if(d4.scores&&(!sv4||JSON.stringify(PFDFLT06(crit,d4.scores,monthly))!==JSON.stringify(sv4.scores||{})))modN++;
  });
- var tmPct=tm.poss>0?Math.round(tm.ach/tm.poss*1000)/10:null;
+ var tmPct=tm.n>0?Math.round(tm.sum/tm.n*100)/100:null;
  try{window.__pfDirtyN=modN||0}catch(e){}
  var totBox=h('div',{key:'t',className:'pf-sum'},[
   h('div',{key:'h',className:'pf-sumh'},[L('إجمالي الفريق','Team total'),h('span',{key:'s'},period)]),
-  h('div',{key:'n',className:'pf-sumn'},[h('b',{key:'a'},String(Math.round(tm.ach)/10)),h('span',{key:'b'},L('من','of')),h('em',{key:'c'},String(Math.round(tm.poss)/10)),h('span',{key:'d'},L('درجة · ','points · ')),h('b',{key:'e'},tmPct==null?'—':(tmPct+'%'))]),
+  h('div',{key:'n',className:'pf-sumn'},[h('b',{key:'e'},tmPct==null?'—':(tmPct+'%')),h('span',{key:'d'},L(' متوسط ',' average of ')),h('em',{key:'c'},String(tm.n)),h('span',{key:'b'},L(' موظف',' employees'))]),
+  h('div',{key:'bn',className:'pf-note'},L('دخل ','Counted ')+tm.n+L(' · أجازة/غياب ','· leave/absent ')+tm.leave+L(' · مش متقيّم ','· not scored ')+tm.miss),
   (!can&&!closed)?h('div',{key:'ro',className:'pf-hist',style:{color:'#a2570c'}},L('حسابك ما عندوش صلاحية تسجيل الأداء، فالشاشة دي للعرض بس.','This account cannot record performance, so this screen is read-only.')):null,
   !closed?h('div',{key:'b',className:'pf-btns'},[h('button',{key:'s',type:'button',disabled:!can,className:'pf-btn pr',onClick:saveAll},L('حفظ اليوم لكل الفريق','Save the day for the whole team')+(modN?(' \xB7 '+modN+' '+L('معدّل','changed')):''))]):null,
   !closed?h('div',{key:'tb',className:'pf-hist'},L('الزرار ده بيسجّل اليوم لكل الفريق على آخر تعديل لكل موظف.','This button records the day for every employee, using the latest edit of each.')):null
@@ -13378,7 +13393,7 @@ function PERFEV(p){p=p||{};
  function tog(id,cid){var _k=dkey(id);var cur=Object.assign({},state(id));cur[cid]=cur[cid]?0:1;var o=Object.assign({},draft);o[_k]=cur;setDraft(o);PFTOUCH[_k]=1;setMsg('');setBad(false)}
  function flashSaved(keys){var stamp=Date.now();setFl(function(prev){var next=Object.assign({},prev);keys.forEach(function(k){next[k]=stamp});return next});setTimeout(function(){setFl(function(prev){var next=Object.assign({},prev);keys.forEach(function(k){if(next[k]===stamp)delete next[k]});return next})},2900)}
  function dayTot(id){var m=state(id),ach=0,poss=0,n=0;act.forEach(function(c){var mx=PFW(c);poss+=mx;if(m[c.id]){ach+=mx;n++}});return {ach:ach,poss:poss,n:n,pct:poss>0?Math.round(ach/poss*1000)/10:null}}
- function team(){var ach=0,poss=0;staff.forEach(function(e){var t=dayTot(e.id);ach+=t.ach;poss+=t.poss});return {ach:ach,poss:poss,pct:poss>0?Math.round(ach/poss*1000)/10:null}}
+ function team(){var n=0,sum=0;staff.forEach(function(e){var t=dayTot(e.id);if(!t||!t.poss)return;n++;sum+=t.ach/10});return {n:n,sum:sum,pct:n>0?Math.round(sum/n*100)/100:null}}
  function save(){
   if(closed){setMsg(L('الشهر ده مقفل. افتحه من الرواتب لو محتاج تعدّل.','This month is closed. Reopen it in Payroll to edit.'));setBad(true);return}
   var o=PFROWS(),dd=PFDAYS(),who=PFWHO(),n=0,at=PFNOW();
@@ -13482,8 +13497,7 @@ function PERFEV(p){p=p||{};
  var totBox=h('div',{key:'t',className:'pf-sum'},[
   h('div',{key:'h',className:'pf-sumh'},[L('إجمالي الفريق','Team total'),h('span',{key:'s'},day)]),
   h('div',{key:'n',className:'pf-sumn'},[
-   h('b',{key:'a'},String(Math.round(tm.ach)/10)),h('span',{key:'b'},L('من','of')),h('em',{key:'c'},String(Math.round(tm.poss)/10)),
-   h('span',{key:'d'},L('درجة · ','points · ')),h('b',{key:'e'},tm.pct==null?'—':(tm.pct+'%'))
+   h('b',{key:'e'},tm.pct==null?'—':(tm.pct+'%')),h('span',{key:'d'},L(' متوسط ',' average of ')),h('em',{key:'c'},String(tm.n)),h('span',{key:'b'},L(' موظف',' employees'))
   ]),
   !closed?h('div',{key:'b',className:'pf-btns'},[h('button',{key:'s',type:'button',className:'pf-btn pr',onClick:save},L('حفظ اليوم لكل الفريق','Save the day for the whole team'))]):null,
   !closed?h('div',{key:'tb',className:'pf-hist'},L('الزرار ده بيسجّل اليوم لكل الفريق على آخر تعديل لكل موظف.','This button records the day for every employee, using the latest edit of each.')):null
