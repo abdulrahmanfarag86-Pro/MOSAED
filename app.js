@@ -399,7 +399,7 @@ function PFNOTESET(empId,day,txt){var o=PFROWS(),ix=-1;
  for(var i=0;i<o.list.length;i++){var r=o.list[i];if(r&&r.emp===empId&&r.date===day){ix=i;break}}
  if(ix>=0){o.list[ix].note=txt||''}else if((txt||'').trim()){o.list.push({id:'pe_'+empId+'_'+day,emp:empId,date:day,miss:[],at:PFNOW(),by:PFWHO(),note:txt})}
  PFWR('attapp:perfd.v1',o)}
-function PFSAVEDBOOL07(row,cid,legacy){if(row&&row.scores&&typeof row.scores==='object')return typeof row.scores[cid]==='boolean'?row.scores[cid]:null;if(!legacy)return null;return !(row&&Array.isArray(row.miss)&&row.miss.some(function(x){return x&&x.id===cid}));}
+function PFSAVEDBOOL07(row,cid,legacy){if(row&&row.scores&&typeof row.scores==='object'&&typeof row.scores[cid]==='boolean')return row.scores[cid];if(row&&Array.isArray(row.miss))return !row.miss.some(function(x){return x&&x.id===cid});if(row&&row.scores&&typeof row.scores==='object')return null;return null;}
 function PFDAYS(){var o=PFRD('attapp:perfdays.v1',{days:{}});if(!o.days)o.days={};return o}
 /* a criterion counts on a date inside its own effective window */
 function PFON(c,d){var s=c.startAt?String(c.startAt).slice(0,10):'';var e=c.endedAt?String(c.endedAt).slice(0,10):'';
@@ -1067,7 +1067,7 @@ function PFWRITE06(p,fac,no,emp,scores,note,monthly){
  return PFPUT06(k,Object.assign({},o,{rows:rows}));
 }
 function PFDATEROW06(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)}
-function PFDFLT06(crit,m,monthly){var o={};(crit||[]).forEach(function(c){var v=m?(m[c.id]===true?true:(m[c.id]===false?false:null)):null;if(v===null){if(!monthly)o[c.id]=true}else o[c.id]=v});return o}
+function PFDFLT06(crit,m,monthly){var o={};var hasRow=!!(m&&typeof m==='object');var sc=(hasRow&&m.scores&&typeof m.scores==='object')?m.scores:null;var mi=(hasRow&&Array.isArray(m.miss))?m.miss:null;(crit||[]).forEach(function(c){var v=null;if(sc&&typeof sc[c.id]==='boolean')v=sc[c.id];else if(mi)v=!mi.some(function(x){return x&&x.id===c.id});if(v===null){if(monthly)return;o[c.id]=hasRow?false:true;}else o[c.id]=v});return o}
 function PFSCORE06(p){p=p||{};PERFCSS();
  var q=Nt(),h=El.createElement,L=q.tr,initial=PFTODAY(),sd=El.useState(initial),day=p.pageDay||sd[0],ym=day.slice(0,7),sm=El.useState(p.monthlyOnly?'monthly':'daily'),monthly=!p.pageDay&&sm[0]==='monthly',sf=El.useState(''),so=El.useState({}),sn=El.useState(''),sb=El.useState(0),sl=El.useState(false),sx=El.useState({}),xp=sx[0],setXp=sx[1],sfac=El.useState(0),facPick=sfac[0],setFacPick=sfac[1],sed=El.useState({}),edt=sed[0],edS=sed[1];
  El.useEffect(function(){sn[1]('')},[day]);
@@ -1096,7 +1096,7 @@ function PFSCORE06(p){p=p||{};PERFCSS();
   if(closed)return;
   var n=0;
   list.forEach(function(e){
-   var id2=PFENTRY06(period,f.key,e.id),sv2=PFREC06(k,period,f.key,e.id),d2=so[0][id2]||{},ch2=PFDFLT06(crit,d2.scores||(sv2&&sv2.scores),monthly),nt2=d2.note==null?(sv2&&sv2.note)||'':d2.note;
+   var id2=PFENTRY06(period,f.key,e.id),sv2=PFREC06(k,period,f.key,e.id),d2=so[0][id2]||{},ch2=PFDFLT06(crit,d2.scores||sv2||null,monthly),nt2=d2.note==null?(sv2&&sv2.note)||'':d2.note;
    if(save(e,ch2,nt2,sv2,true))n++;
   });
   if(!n&&list.length){sn[1](L('ما اتحفظش حاجة — ','Nothing was saved — ')+(PFEDIT()?L('اليوم أو الشهر مقفول.','the day or month is closed.'):L('حسابك ما عندوش صلاحية تسجيل الأداء.','this account cannot record performance.')));return}
@@ -1127,7 +1127,7 @@ function PFSCORE06(p){p=p||{};PERFCSS();
   !closed?h('div',{key:'tb',className:'pf-hist'},L('الزرار ده بيسجّل اليوم لكل الفريق على آخر تعديل لكل موظف.','This button records the day for every employee, using the latest edit of each.')):null
  ]);
  var items=list.map(function(e){
-  var id=PFENTRY06(period,f.key,e.id),saved=PFREC06(k,period,f.key,e.id),d=so[0][id]||{},choices=PFDFLT06(crit,d.scores||(saved&&saved.scores),monthly),note=d.note==null?(saved&&saved.note)||'':d.note;
+  var id=PFENTRY06(period,f.key,e.id),saved=PFREC06(k,period,f.key,e.id),d=so[0][id]||{},choices=PFDFLT06(crit,d.scores||saved||null,monthly),note=d.note==null?(saved&&saved.note)||'':d.note;
   function set(x){so[1](function(prev){var out=Object.assign({},prev);out[id]=Object.assign({},out[id]||{},x);return out})}
   var open=!!xp[id],editing=!!edt[id];
   var hit=0,poss=0,ach=0;
@@ -9768,7 +9768,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x117';
+ var BUILD='v9-0-91-x122';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -12206,7 +12206,7 @@ function PFNOTESET(empId,day,txt){var o=PFROWS(),ix=-1;
  for(var i=0;i<o.list.length;i++){var r=o.list[i];if(r&&r.emp===empId&&r.date===day){ix=i;break}}
  if(ix>=0){o.list[ix].note=txt||''}else if((txt||'').trim()){o.list.push({id:'pe_'+empId+'_'+day,emp:empId,date:day,miss:[],at:PFNOW(),by:PFWHO(),note:txt})}
  PFWR('attapp:perfd.v1',o)}
-function PFSAVEDBOOL07(row,cid,legacy){if(row&&row.scores&&typeof row.scores==='object')return typeof row.scores[cid]==='boolean'?row.scores[cid]:null;if(!legacy)return null;return !(row&&Array.isArray(row.miss)&&row.miss.some(function(x){return x&&x.id===cid}));}
+function PFSAVEDBOOL07(row,cid,legacy){if(row&&row.scores&&typeof row.scores==='object'&&typeof row.scores[cid]==='boolean')return row.scores[cid];if(row&&Array.isArray(row.miss))return !row.miss.some(function(x){return x&&x.id===cid});if(row&&row.scores&&typeof row.scores==='object')return null;return null;}
 function PFDAYS(){var o=PFRD('attapp:perfdays.v1',{days:{}});if(!o.days)o.days={};return o}
 /* a criterion counts on a date inside its own effective window */
 function PFON(c,d){var s=c.startAt?String(c.startAt).slice(0,10):'';var e=c.endedAt?String(c.endedAt).slice(0,10):'';
@@ -12776,7 +12776,7 @@ function PFWRITE06(p,fac,no,emp,scores,note,monthly){
  return PFPUT06(k,Object.assign({},o,{rows:rows}));
 }
 function PFDATEROW06(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)}
-function PFDFLT06(crit,m,monthly){var o={};(crit||[]).forEach(function(c){var v=m?(m[c.id]===true?true:(m[c.id]===false?false:null)):null;if(v===null){if(!monthly)o[c.id]=true}else o[c.id]=v});return o}
+function PFDFLT06(crit,m,monthly){var o={};var hasRow=!!(m&&typeof m==='object');var sc=(hasRow&&m.scores&&typeof m.scores==='object')?m.scores:null;var mi=(hasRow&&Array.isArray(m.miss))?m.miss:null;(crit||[]).forEach(function(c){var v=null;if(sc&&typeof sc[c.id]==='boolean')v=sc[c.id];else if(mi)v=!mi.some(function(x){return x&&x.id===c.id});if(v===null){if(monthly)return;o[c.id]=hasRow?false:true;}else o[c.id]=v});return o}
 function PFSCORE06(p){p=p||{};PERFCSS();
  var q=Nt(),h=El.createElement,L=q.tr,initial=PFTODAY(),sd=El.useState(initial),day=p.pageDay||sd[0],ym=day.slice(0,7),sm=El.useState(p.monthlyOnly?'monthly':'daily'),monthly=!p.pageDay&&sm[0]==='monthly',sf=El.useState(''),so=El.useState({}),sn=El.useState(''),sb=El.useState(0),sl=El.useState(false),sx=El.useState({}),xp=sx[0],setXp=sx[1],sfac=El.useState(0),facPick=sfac[0],setFacPick=sfac[1],sed=El.useState({}),edt=sed[0],edS=sed[1];
  El.useEffect(function(){sn[1]('')},[day]);
@@ -12805,7 +12805,7 @@ function PFSCORE06(p){p=p||{};PERFCSS();
   if(closed)return;
   var n=0;
   list.forEach(function(e){
-   var id2=PFENTRY06(period,f.key,e.id),sv2=PFREC06(k,period,f.key,e.id),d2=so[0][id2]||{},ch2=PFDFLT06(crit,d2.scores||(sv2&&sv2.scores),monthly),nt2=d2.note==null?(sv2&&sv2.note)||'':d2.note;
+   var id2=PFENTRY06(period,f.key,e.id),sv2=PFREC06(k,period,f.key,e.id),d2=so[0][id2]||{},ch2=PFDFLT06(crit,d2.scores||sv2||null,monthly),nt2=d2.note==null?(sv2&&sv2.note)||'':d2.note;
    if(save(e,ch2,nt2,sv2,true))n++;
   });
   if(!n&&list.length){sn[1](L('ما اتحفظش حاجة — ','Nothing was saved — ')+(PFEDIT()?L('اليوم أو الشهر مقفول.','the day or month is closed.'):L('حسابك ما عندوش صلاحية تسجيل الأداء.','this account cannot record performance.')));return}
@@ -12836,7 +12836,7 @@ function PFSCORE06(p){p=p||{};PERFCSS();
   !closed?h('div',{key:'tb',className:'pf-hist'},L('الزرار ده بيسجّل اليوم لكل الفريق على آخر تعديل لكل موظف.','This button records the day for every employee, using the latest edit of each.')):null
  ]);
  var items=list.map(function(e){
-  var id=PFENTRY06(period,f.key,e.id),saved=PFREC06(k,period,f.key,e.id),d=so[0][id]||{},choices=PFDFLT06(crit,d.scores||(saved&&saved.scores),monthly),note=d.note==null?(saved&&saved.note)||'':d.note;
+  var id=PFENTRY06(period,f.key,e.id),saved=PFREC06(k,period,f.key,e.id),d=so[0][id]||{},choices=PFDFLT06(crit,d.scores||saved||null,monthly),note=d.note==null?(saved&&saved.note)||'':d.note;
   function set(x){so[1](function(prev){var out=Object.assign({},prev);out[id]=Object.assign({},out[id]||{},x);return out})}
   var open=!!xp[id],editing=!!edt[id];
   var hit=0,poss=0,ach=0;
@@ -16617,7 +16617,7 @@ function PFBONUM06(p){
  }catch(e){}
 })();
 
-/* v9-0-91-x117: employee card avatar — double size, own layer above the card, centered and lifted, name below with clear space */
+/* v9-0-91-x122: employee card avatar — double size, own layer above the card, centered and lifted, name below with clear space */
 (function(){
  try{
   if(window.__xmAv117)return; window.__xmAv117=1;
@@ -16644,3 +16644,67 @@ function PFBONUM06(p){
   soon();
  }catch(e){}
 })();
+
+/* v9-0-91-x122: avatar back inside the card (centred), doubled size kept */
+(function(){try{
+ if(document.getElementById('xm-av118-css'))return;
+ var st=document.createElement('style');st.id='xm-av118-css';
+ st.textContent='html body #root .gc-card.xm-avcard{overflow:visible!important;padding-top:80px!important;min-height:auto!important}html body #root .gc-card.xm-avcard .gc-av{position:relative!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important;margin:0 auto!important;width:120px!important;height:120px!important;min-width:120px!important;min-height:120px!important;font-size:38px!important;z-index:30!important;border-radius:50%!important;box-shadow:0 6px 18px rgba(30,86,104,.18),0 0 0 6px #fff!important}html body #root .gc-card.xm-avcard .gc-name{text-align:center!important;margin-top:16px!important}html body #root .gc-card.xm-avcard .emp-donut{top:12px!important;left:10px!important;right:auto!important}html body #root .gc-card.xm-avcard .gc-job{top:12px!important;right:10px!important;left:auto!important;white-space:nowrap!important;max-width:none!important}html body #root .gc-grid{row-gap:20px!important;gap:18px 14px!important}@media (max-width:600px){html body #root .gc-card.xm-avcard{padding-top:74px!important}html body #root .gc-card.xm-avcard .gc-av{width:112px!important;height:112px!important;min-width:112px!important;min-height:112px!important;font-size:34px!important}html body #root .gc-card.xm-avcard .gc-name{margin-top:14px!important}html body #root .gc-card.xm-avcard .emp-donut,html body #root .gc-card.xm-avcard .gc-job{top:10px!important}html body #root .gc-grid{row-gap:16px!important;gap:14px 12px!important}}';
+ (document.head||document.documentElement).appendChild(st);
+}catch(e){}})();
+
+/* v9-0-91-x122: avatar overlaps the card's top edge by ~30px only, size stays doubled */
+(function(){try{
+ if(document.getElementById('xm-av119-css'))return;
+ var st=document.createElement('style');st.id='xm-av119-css';
+ st.textContent='html body #root .gc-card.xm-avcard{overflow:visible!important;padding-top:162px!important;min-height:auto!important}html body #root .gc-card.xm-avcard .gc-av{position:absolute!important;top:-30px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;margin:0!important;width:120px!important;height:120px!important;min-width:120px!important;min-height:120px!important;font-size:38px!important;z-index:30!important;border-radius:50%!important;box-shadow:0 6px 18px rgba(30,86,104,.18),0 0 0 6px #fff!important}html body #root .gc-card.xm-avcard .emp-donut{top:100px!important;left:10px!important;right:auto!important}html body #root .gc-card.xm-avcard .gc-job{top:100px!important;right:10px!important;left:auto!important;white-space:nowrap!important;max-width:none!important}html body #root .gc-card.xm-avcard .gc-name{text-align:center!important;margin-top:0!important}html body #root .gc-grid{row-gap:24px!important;gap:20px 14px!important}@media (max-width:600px){html body #root .gc-card.xm-avcard{padding-top:150px!important}html body #root .gc-card.xm-avcard .gc-av{top:-28px!important;width:112px!important;height:112px!important;min-width:112px!important;min-height:112px!important;font-size:34px!important}html body #root .gc-card.xm-avcard .emp-donut{top:92px!important}html body #root .gc-card.xm-avcard .gc-job{top:92px!important}html body #root .gc-grid{row-gap:20px!important;gap:16px 12px!important}}';
+ (document.head||document.documentElement).appendChild(st);
+}catch(e){}})();
+
+/* v9-0-91-x122: avatar sits inside the card, overlapping the top edge by 30px, spacing of x117 kept */
+(function(){try{
+ if(document.getElementById('xm-av120-css'))return;
+ var st=document.createElement('style');st.id='xm-av120-css';
+ st.textContent='html body #root .gc-card.xm-avcard{overflow:visible!important;padding-top:172px!important;min-height:342px!important}html body #root .gc-card.xm-avcard .gc-av{position:absolute!important;top:-30px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;margin:0!important;width:120px!important;height:120px!important;min-width:120px!important;min-height:120px!important;font-size:38px!important;z-index:30!important;border-radius:50%!important;box-shadow:0 6px 18px rgba(30,86,104,.18),0 0 0 6px #fff!important}html body #root .gc-card.xm-avcard .emp-donut{top:102px!important;left:10px!important;right:auto!important}html body #root .gc-card.xm-avcard .gc-job{top:102px!important;right:10px!important;left:auto!important;white-space:nowrap!important;max-width:none!important}html body #root .gc-card.xm-avcard .gc-name{text-align:center!important;margin-top:74px!important}html body #root .gc-grid{row-gap:24px!important;gap:20px 14px!important}@media (max-width:600px){html body #root .gc-card.xm-avcard{padding-top:160px!important;min-height:330px!important}html body #root .gc-card.xm-avcard .gc-av{top:-28px!important;width:112px!important;height:112px!important;min-width:112px!important;min-height:112px!important;font-size:34px!important}html body #root .gc-card.xm-avcard .emp-donut{top:94px!important}html body #root .gc-card.xm-avcard .gc-job{top:94px!important}html body #root .gc-card.xm-avcard .gc-name{margin-top:70px!important}html body #root .gc-grid{row-gap:20px!important;gap:16px 12px!important}}';
+ (document.head||document.documentElement).appendChild(st);
+}catch(e){}})();
+
+/* v9-0-91-x122: «الأداء اليومي» tab removed from the performance tab strip (daily scoring stays on the Attendance page) */
+(function(){try{
+ var st=document.createElement('style');st.id='xm-pfd-off';
+ st.textContent='html body .att-subtabs [data-mp-pfd]{display:none!important;visibility:hidden!important;width:0!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;flex:0 0 0!important;overflow:hidden!important}';
+ (document.head||document.documentElement).appendChild(st);
+ function strip(){try{var bs=document.querySelectorAll('.att-subtabs [data-mp-pfd]');for(var i=0;i<bs.length;i++){var b=bs[i];if(b&&b.parentNode)b.parentNode.removeChild(b);}}catch(e){}}
+ setTimeout(strip,700);setTimeout(strip,1600);setTimeout(strip,3200);setTimeout(strip,6000);
+}catch(e){}})();
+
+/* v9-0-91-x122: 430 — roomier gap between the two performance tabs and the icon kept inside the tab */
+(function(){
+ function apply(){
+  try{
+   if(window.innerWidth>600)return;
+   var strips=document.querySelectorAll('.att-subtabs');
+   for(var i=0;i<strips.length;i++){
+    var st=strips[i];
+    st.style.setProperty('gap','16px','important');
+    st.style.setProperty('padding','0 6px','important');
+    var bs=st.querySelectorAll('.att-seg');
+    for(var j=0;j<bs.length;j++){
+     var b=bs[j];
+     b.style.setProperty('padding','12px 20px','important');
+     b.style.setProperty('gap','10px','important');
+     b.style.setProperty('min-height','48px','important');
+     b.style.setProperty('box-sizing','border-box','important');
+     var sv=b.querySelector('svg');
+     if(sv){sv.style.setProperty('margin','0 4px','important');sv.style.setProperty('flex','0 0 auto','important');}
+    }
+   }
+  }catch(e){}
+ }
+ setTimeout(apply,700);setTimeout(apply,1600);setTimeout(apply,3200);setTimeout(apply,6000);
+})();
+
+/* v9-0-91-x122: read-only probe used to verify day scores (no UI, no writes) */
+try{window.__pfDay122=function(emp,d){try{return PFDAYSCORE07(emp,d,PFFACEMPS07(emp))}catch(e){return null}};}catch(e){}
+
+try{window.__pfDflt122=function(crit,row,monthly){return PFDFLT06(crit,row,monthly)};}catch(e){}
