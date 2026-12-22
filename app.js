@@ -769,10 +769,13 @@ function PFCARDUI63(p){
  var bc=PFBADGE64CFG();
  var row3=[ctl(L('شارة أفضل أداء','Best-performer badge'),'pfbadge-mode',sel('pfbadge-mode',bc.mode,[['top',L('أعلى قيمة','Highest only')],['min',L('أعلى من نسبة معينة','At or above a percentage')]],function(v){PFBADGE64SET({mode:v});bump(function(n){return n+1})}))];
  if(bc.mode==='min')row3.push(ctl(L('النسبة %','Percentage %'),'pfbadge-min',h('input',{key:'i',id:'pfbadge-min',type:'number',min:1,max:100,className:'pf-in',style:{width:'84px'},value:String(bc.min),disabled:!can,onChange:function(e){var v=+e.target.value;if(!(v>=1&&v<=100))return;PFBADGE64SET({min:v});bump(function(n){return n+1})}})));
- return h('div',{id:'pfcard63'},[
-  h('div',{key:'r1',className:'pf06-bar',style:{flexWrap:'wrap',gap:'8px',margin:'8px 0'}},row1),
-  h('div',{key:'r2',className:'pf06-bar',style:{flexWrap:'wrap',gap:'8px',margin:'8px 0'}},row2),
-  h('div',{key:'r3',className:'pf06-bar',style:{flexWrap:'wrap',gap:'8px',margin:'8px 0'}},row3)
+ return h('div',{key:'pfcardwrap'},[
+  h('div',{key:'h',className:'xm-cardh'},L('التحكم في مؤشرات الفريق','Team indicators')),
+  h('div',{id:'pfcard63',key:'c'},[
+   h('div',{key:'r1',className:'pf06-bar',style:{flexWrap:'wrap',gap:'8px',margin:'8px 0'}},row1),
+   h('div',{key:'r2',className:'pf06-bar',style:{flexWrap:'wrap',gap:'8px',margin:'8px 0'}},row2),
+   h('div',{key:'r3',className:'pf06-bar',style:{flexWrap:'wrap',gap:'8px',margin:'8px 0'}},row3)
+  ])
  ]);
 }
 /* ===== x66: best-performance badge anchored to the avatar ===== */
@@ -9446,7 +9449,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x110';
+ var BUILD='v9-0-91-x111';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -12255,10 +12258,13 @@ function PFCARDUI63(p){
  var bc=PFBADGE64CFG();
  var row3=[ctl(L('شارة أفضل أداء','Best-performer badge'),'pfbadge-mode',sel('pfbadge-mode',bc.mode,[['top',L('أعلى قيمة','Highest only')],['min',L('أعلى من نسبة معينة','At or above a percentage')]],function(v){PFBADGE64SET({mode:v});bump(function(n){return n+1})}))];
  if(bc.mode==='min')row3.push(ctl(L('النسبة %','Percentage %'),'pfbadge-min',h('input',{key:'i',id:'pfbadge-min',type:'number',min:1,max:100,className:'pf-in',style:{width:'84px'},value:String(bc.min),disabled:!can,onChange:function(e){var v=+e.target.value;if(!(v>=1&&v<=100))return;PFBADGE64SET({min:v});bump(function(n){return n+1})}})));
- return h('div',{id:'pfcard63'},[
-  h('div',{key:'r1',className:'pf06-bar',style:{flexWrap:'wrap',gap:'8px',margin:'8px 0'}},row1),
-  h('div',{key:'r2',className:'pf06-bar',style:{flexWrap:'wrap',gap:'8px',margin:'8px 0'}},row2),
-  h('div',{key:'r3',className:'pf06-bar',style:{flexWrap:'wrap',gap:'8px',margin:'8px 0'}},row3)
+ return h('div',{key:'pfcardwrap'},[
+  h('div',{key:'h',className:'xm-cardh'},L('التحكم في مؤشرات الفريق','Team indicators')),
+  h('div',{id:'pfcard63',key:'c'},[
+   h('div',{key:'r1',className:'pf06-bar',style:{flexWrap:'wrap',gap:'8px',margin:'8px 0'}},row1),
+   h('div',{key:'r2',className:'pf06-bar',style:{flexWrap:'wrap',gap:'8px',margin:'8px 0'}},row2),
+   h('div',{key:'r3',className:'pf06-bar',style:{flexWrap:'wrap',gap:'8px',margin:'8px 0'}},row3)
+  ])
  ]);
 }
 /* ===== x66: best-performance badge anchored to the avatar ===== */
@@ -15692,3 +15698,65 @@ __openTeam0=openTeam;
 openTeam=async function(){if(openTeam.__busy)return;openTeam.__busy=1;try{return await __openTeam0()}finally{openTeam.__busy=0}};
 }catch(e){}})();
 
+/* ===== x111: كروت «تحضير سريع» — ظل خفيف زي كروت إعدادات الأداء + هوفر ناعم 0.18s ===== */
+(function(){try{
+ var st=document.createElement('style');st.id='xm-x111';
+ st.textContent=
+  '#root #xm-qc .xm-qc-c.xm-qc-c{background:#fff!important;border:1px solid #dbe9f0!important;border-radius:16px!important;box-shadow:0 1px 4px rgba(23,80,95,.06)!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease!important}'+
+  '#root #xm-qc .xm-qc-c.xm-qc-c:hover{transform:translateY(-2px)!important;box-shadow:0 10px 24px rgba(30,86,104,.14)!important;border-color:#cfeaf2!important}'+
+  '#root #xm-qc .xm-qc-c.xm-qc-c:active{transform:none!important;box-shadow:0 1px 4px rgba(23,80,95,.06)!important}'+
+  '#root .xm-cardh{font:800 14px Alexandria,Tahoma,sans-serif!important;color:#17505f!important;margin:4px 4px 8px!important;text-align:right!important;line-height:1.6!important}'+
+  '#root #pfcard63{background:#fff!important;border:1px solid #dbe9f0!important;border-radius:16px!important;box-shadow:0 1px 4px rgba(23,80,95,.06)!important;padding:14px 16px 16px!important;margin:10px 0 0!important}'+
+  '#root #pfcard63 .pf06-bar{margin:0 0 10px!important;flex-wrap:wrap!important;gap:10px!important}'+
+  '#root #pfcard63 .pf06-bar:last-child{margin-bottom:0!important}'+
+  '@media (prefers-reduced-motion:reduce){#root #xm-qc .xm-qc-c.xm-qc-c:hover{transform:none!important}}';
+ document.head.appendChild(st);
+}catch(e){}})();
+/* ===== x111: خانة الرقم مقفولة + «تعديل» / «حفظ» ===== */
+(function(){try{
+ var st=document.createElement('style');st.id='xm-x111num';
+ st.textContent=
+  '#root .xm-numlock{display:inline-flex!important;align-items:center!important;gap:8px!important;flex-wrap:nowrap!important;vertical-align:middle!important;min-width:0}'+'#root .xm-numlock input.pf-in{width:auto!important;min-width:76px!important;max-width:120px!important;flex:0 0 auto!important;border:1px solid #cfe9f1!important;border-radius:10px!important;padding:9px 10px!important;min-height:32px!important;font:400 13px Alexandria,Tahoma,sans-serif!important;color:#17323b!important;box-sizing:border-box!important}'+
+  '#root .xm-numlock input.pf-in{transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease!important}'+
+  '#root .xm-numlock input.xm-lockro{background:#f1f7fa!important;color:#5c7784!important;border-color:#dbe9f0!important;cursor:default!important}'+
+  '#root .xm-numlock input:not(.xm-lockro){border-color:#31accc!important;box-shadow:0 0 0 3px rgba(49,172,204,.16)!important;background:#fff!important}'+
+  '#root .xm-numlock .xm-numb{border-radius:999px!important;border:1.5px solid #31accc!important;background:#fff!important;color:#1c7f96!important;font:700 13px/1 Alexandria,Tahoma,sans-serif!important;height:38px!important;min-height:38px!important;padding:0 20px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;cursor:pointer!important;white-space:nowrap!important;box-shadow:none!important;box-sizing:border-box!important}'+
+  '#root .xm-numlock .xm-numb.is-save{background:#31accc!important;color:#fff!important;border-color:#31accc!important;box-shadow:0 3px 10px rgba(49,172,204,.28)!important}'+
+  '#root .xm-numlock .xm-numb:active{filter:brightness(.96)!important}'+
+  '@media (max-width:480px){#root .xm-numlock .xm-numb{padding:0 14px!important;font-size:12.5px!important}}';
+ document.head.appendChild(st);
+}catch(e){}})();
+(function(){
+ var SEL='#pfbadge-min,#pf-mincov,.abs-num';
+ function nset(el,v){try{var d=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value');d.set.call(el,v)}catch(e){el.value=v}}
+ function wire(inp){
+  if(!inp||inp.getAttribute('data-xmnum')||inp.disabled)return;
+  inp.setAttribute('data-xmnum','1');
+  var sib=inp.nextElementSibling;
+  var saveBtn=(sib&&sib.tagName==='BUTTON')?sib:null;
+  var wrap=document.createElement('span');wrap.className='xm-numlock';
+  inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
+  var btn=document.createElement('button');btn.type='button';btn.className='xm-numb';btn.textContent='تعديل';
+  wrap.appendChild(btn);
+  var committing=false;
+  inp.addEventListener('input',function(e){try{if(!inp.readOnly&&!committing)e.stopPropagation()}catch(x){}},true);
+  function lock(){inp.readOnly=true;inp.classList.add('xm-lockro');btn.textContent='تعديل';btn.classList.remove('is-save');if(saveBtn)saveBtn.style.display='none'}
+  function edit(){inp.readOnly=false;inp.classList.remove('xm-lockro');btn.textContent='حفظ';btn.classList.add('is-save');try{inp.focus();inp.select()}catch(e){}}
+  function commit(){
+   committing=true;
+   try{ if(saveBtn){saveBtn.click()}else{nset(inp,inp.value);inp.dispatchEvent(new Event('input',{bubbles:true}))} }catch(e){}
+   committing=false;
+   try{if(typeof OKD==='function')OKD('تم الحفظ')}catch(e){}
+   lock();
+  }
+  btn.addEventListener('click',function(){if(inp.readOnly)edit();else commit()});
+  if(saveBtn)saveBtn.style.display='none';
+  lock();
+ }
+ function sweep(){try{var n=document.querySelectorAll(SEL);for(var i=0;i<n.length;i++)wire(n[i])}catch(e){}}
+ function boot(){sweep();
+  try{var t=0;var mo=new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=0;sweep()},90)});mo.observe(document.body,{childList:true,subtree:true})}catch(e){}
+  setInterval(sweep,1500);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
