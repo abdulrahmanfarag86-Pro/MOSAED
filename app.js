@@ -831,20 +831,7 @@ st.textContent='.pfbest64{position:absolute;top:0;left:50%;transform:translateX(
 '#root .att-card.mp-nohov>div:not([class]){margin:3px 0 0!important}'+
 '@media (prefers-reduced-motion: reduce){.pfbest64:after{animation:none;display:none}}';
 document.head.appendChild(st)}catch(e){}})();
-/* x107d: على الديسكتوب — عمود واحد متوسّط، مفيش تمدّد ولا قطع */
-(function(){try{if(document.getElementById('xm-x107d'))return;var st=document.createElement('style');st.id='xm-x107d';
-st.textContent='@media (min-width:820px){'+
-'html,body{overflow-x:hidden!important;max-width:100%!important}'+
-'#root{max-width:820px!important;margin-left:auto!important;margin-right:auto!important;padding-left:16px!important;padding-right:16px!important;box-sizing:border-box!important;overflow-x:clip!important}'+
-'#root .att-card,#root .pg-open,#root #pf06-settings,#root .pf06-fields,#root .pf-histrow,#root .set-head,#root .pf06-bar{max-width:100%!important;box-sizing:border-box!important;width:100%!important}'+
-'#root .pf06-fields{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;align-items:end!important}'+
-'#root .pf06-fields .pf06-control{min-width:0!important;width:100%!important}'+
-'#root .pf06-fields .pf-in{width:100%!important;max-width:100%!important;min-width:0!important}'+
-'#root .pf-btns{display:flex!important;flex-wrap:wrap!important;gap:8px!important}'+
-'#root .set-card{max-width:100%!important;box-sizing:border-box!important}'+
-'}'+
-'@media (min-width:1100px){#root{max-width:900px!important}}';
-document.head.appendChild(st)}catch(e){}})();
+
 /* x104/x107: كارت الموظف كوحدة واحدة — كل عنصر جوه الحدود، والدايرة شمال فوق جوه الكارت */
 (function(){try{if(document.getElementById('xm-x104'))return;var st=document.createElement('style');st.id='xm-x104';
 st.textContent='#root .gc-card{position:relative!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:5px!important;padding:120px 10px 44px!important;min-height:284px!important;box-sizing:border-box!important}'+
@@ -866,6 +853,10 @@ document.head.appendChild(st)}catch(e){}})();
 st.textContent='#root .att-seg .gi,#root .att-seg svg{width:16.5px!important;height:16.5px!important}'+
 '#root .att-seg{font-size:11px!important;padding:5px 1px!important;line-height:1.25!important}'+
 '#root .att-seg>*{gap:0!important}';
+document.head.appendChild(st)}catch(e){}})();
+/* x108: مسافة صغيرة في آخر الصفحة على الديسكتوب عشان زرار «العودة لأعلى» يبان وميتغطّاش آخر صف */
+(function(){try{if(document.getElementById('xm-x108'))return;var st=document.createElement('style');st.id='xm-x108';
+st.textContent='@media (min-width:820px){#root{padding-bottom:64px!important}}';
 document.head.appendChild(st)}catch(e){}})();
 /* x96: مساحة بيضاء تحت المحتوى عشان زرار «العودة لأعلى» والشريط السفلي ميتغطّوش آخر صف */
 (function(){try{if(document.getElementById('xm-pad96'))return;var st=document.createElement('style');st.id='xm-pad96';
@@ -9407,7 +9398,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x107';
+ var BUILD='v9-0-91-x108';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
