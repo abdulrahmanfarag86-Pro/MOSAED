@@ -8810,7 +8810,7 @@ try{window.__lgAPI={lgEmps:lgEmps,lgEmp:lgEmp,lgGet:lgGet,lgSet:lgSet,lgSetEmp:l
   w.appendChild(b)}
  setInterval(function(){try{var g=document.getElementById('mp-gate');if(!g||g.hidden)return;
   [].forEach.call(g.querySelectorAll('input[type=password]'),decor)}catch(e){}},700);
- var st=document.createElement('style');st.textContent='.xt-pw{position:relative;display:block}.xt-pw input{width:100%;box-sizing:border-box;padding-left:14px!important;padding-right:46px!important}.xt-eye{position:absolute;top:50%;transform:translateY(-50%);right:6px;left:auto;background:none;border:none;cursor:pointer;padding:6px;display:flex;align-items:center;justify-content:center;color:#4f6672;border-radius:10px}.xt-eye:hover{color:#31accc}.xt-eye.on{color:#31accc}';
+ var st=document.createElement('style');st.textContent='.xt-pw{position:relative;display:block}.xt-pw input{width:100%;box-sizing:border-box;padding-inline-start:14px!important;padding-inline-end:46px!important;padding-left:0!important;padding-right:0!important}.xt-eye{position:absolute;top:50%;transform:translateY(-50%);right:6px;left:auto;background:none;border:none;cursor:pointer;padding:6px;display:flex;align-items:center;justify-content:center;color:#4f6672;border-radius:10px}.xt-eye:hover{color:#31accc}.xt-eye.on{color:#31accc}';
  document.head.appendChild(st);
 })();
 (function(){var st=document.createElement('style');st.textContent='.xt-err{border-color:#cf3439!important;box-shadow:0 0 0 1px #cf343933}.xt-errm{color:#cf3439;font-size:12.5px;margin:2px 4px 6px;font-weight:600}';document.head.appendChild(st)})();
@@ -9947,7 +9947,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x173';
+ var BUILD='v9-0-91-x174';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -10302,8 +10302,8 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
  var st=document.createElement('style');st.id='xm-up29';
  st.textContent=
  '#mp-gate .xt-pw{position:relative!important;display:block!important}'+
- '#mp-gate .xt-pw input{padding-right:46px!important}'+
- '#mp-gate .xt-pw .xt-eye{position:absolute!important;top:50%!important;inset-inline-end:7px!important;right:auto!important;left:auto!important;width:32px!important;height:32px!important;min-width:0!important;min-height:0!important;max-width:none!important;padding:0!important;margin:0!important;transform:translateY(-50%)!important;background:#e8f6fa!important;border:1px solid #cfe9f1!important;box-shadow:none!important;color:#0d6f88!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;flex:none!important}'+
+ '#mp-gate .xt-pw input{padding-inline-end:46px!important}'+
+ '#mp-gate .xt-pw .xt-eye{position:absolute!important;top:50%!important;right:auto!important;left:auto!important;inset-inline-start:auto!important;inset-inline-end:7px!important;width:32px!important;height:32px!important;min-width:0!important;min-height:0!important;max-width:none!important;padding:0!important;margin:0!important;transform:translateY(-50%)!important;background:#e8f6fa!important;border:1px solid #cfe9f1!important;box-shadow:none!important;color:#0d6f88!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;flex:none!important}'+
  '#mp-gate .xt-pw .xt-eye svg{width:18px!important;height:18px!important}'+
  '#mp-gate .xt-pw .xt-eye.on{color:#31accc!important}'+
  'html.xm-login .xt-fl{top:auto!important;bottom:52px!important}'+
