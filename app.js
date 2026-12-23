@@ -5592,6 +5592,94 @@ function ovOpen(title,html){ov.hidden=false;ov.dir=dirOf();ov.innerHTML=ovTop(ti
 function ovClose(){ov.hidden=true;ov.innerHTML='';try{document.body.style.removeProperty('overflow');document.body.style.setProperty('overflow-x','hidden','important');document.body.style.setProperty('overflow-y','auto','important');document.documentElement.style.removeProperty('overflow')}catch(x){document.body.style.overflow=''}}
 
 /* ---------------- sign in / sign up (employee or facility owner) ---------------- */
+window.MPREG_DIVS={"مصر":["القاهرة","الإسكندرية","بورسعيد","السويس","دمياط","الدقهلية","الشرقية","القليوبية","كفر الشيخ","الغربية","المنوفية","البحيرة","الإسماعيلية","الجيزة","بني سويف","الفيوم","المنيا","أسيوط","سوهاج","قنا","أسوان","الأقصر","البحر الأحمر","الوادي الجديد","مطروح","شمال سيناء","جنوب سيناء"],"السعودية":["الباحة","تبوك","جازان","الجوف","حائل","الحدود الشمالية","الرياض","الشرقية","عسير","القصيم","المدينة المنورة","مكة المكرمة","نجران"],"الإمارات":["أبوظبي","أم القيوين","دبي","رأس الخيمة","الشارقة","عجمان","الفجيرة"],"الكويت":["الأحمدي","الجهراء","حولي","العاصمة","الفروانية","مبارك الكبير"],"قطر":["أم صلال","الخور والذخيرة","الدوحة","الريان","الشحانية","الشمال","الظعاين","الوكرة"],"البحرين":["الجنوبية","الشمالية","العاصمة","المحرق"],"عُمان":["البريمي","جنوب الباطنة","جنوب الشرقية","الداخلية","شمال الباطنة","شمال الشرقية","الظاهرة","ظفار","مسقط","مسندم","الوسطى"],"الأردن":["إربد","البلقاء","جرش","الزرقاء","الطفيلة","العاصمة","عجلون","العقبة","الكرك","مادبا","معان","المفرق"],"لبنان":["بعلبك الهرمل","البقاع","بيروت","جبل لبنان","الجنوب","الشمال","عكار","النبطية"],"سوريا":["إدلب","الحسكة","حلب","حماة","حمص","درعا","دمشق","دير الزور","الرقة","ريف دمشق","السويداء","طرطوس","القنيطرة","اللاذقية"],"العراق":["أربيل","الأنبار","بابل","البصرة","بغداد","دهوك","ديالى","ذي قار","السليمانية","صلاح الدين","القادسية","كربلاء","كركوك","المثنى","ميسان","النجف","نينوى","واسط"],"فلسطين":["أريحا","بيت لحم","جنين","خان يونس","الخليل","دير البلح","رام الله والبيرة","رفح","سلفيت","شمال غزة","طوباس","طولكرم","غزة","القدس","قلقيلية","نابلس"],"اليمن":["إب","أبين","أمانة العاصمة","البيضاء","تعز","الجوف","حجة","الحديدة","حضرموت","ذمار","ريمة","سقطرى","شبوة","صعدة","صنعاء","الضالع","عدن","عمران","لحج","مأرب","المحويت","المهرة"],"ليبيا":["البطنان","بنغازي","الجبل الأخضر","الجبل الغربي","الجفارة","الجفرة","درنة","الزاوية","سبها","سرت","طرابلس","غات","الكفرة","المرج","مرزق","المرقب","مصراتة","نالوت","النقاط الخمس","الواحات","وادي الحياة","وادي الشاطئ"],"تونس":["أريانة","باجة","بن عروس","بنزرت","تطاوين","توزر","تونس","جندوبة","زغوان","سليانة","سوسة","سيدي بوزيد","صفاقس","قابس","قبلي","القصرين","قفصة","القيروان","الكاف","مدنين","المنستير","منوبة","المهدية","نابل"],"الجزائر":["أدرار","الأغواط","إليزي","أم البواقي","أولاد جلال","باتنة","بجاية","برج باجي مختار","برج بوعريريج","بسكرة","بشار","البليدة","بني عباس","بومرداس","البويرة","البيض","تبسة","تقرت","تلمسان","تمنراست","تندوف","تيارت","تيبازة","تيزي وزو","تيسمسيلت","تيميمون","جانت","الجزائر","الجلفة","جيجل","خنشلة","سطيف","سعيدة","سكيكدة","سوق أهراس","سيدي بلعباس","الشلف","الطارف","عنابة","عين الدفلى","عين تموشنت","عين صالح","عين قزام","غرداية","غليزان","قالمة","قسنطينة","المدية","مستغانم","المسيلة","معسكر","المغير","المنيعة","ميلة","النعامة","الوادي","ورقلة","وهران"],"المغرب":["بني ملال خنيفرة","الداخلة وادي الذهب","الدار البيضاء سطات","درعة تافيلالت","الرباط سلا القنيطرة","سوس ماسة","الشرق","طنجة تطوان الحسيمة","العيون الساقية الحمراء","فاس مكناس","كلميم واد نون","مراكش آسفي"],"السودان":["البحر الأحمر","الجزيرة","جنوب دارفور","جنوب كردفان","الخرطوم","سنار","شرق دارفور","شمال دارفور","شمال كردفان","الشمالية","غرب دارفور","غرب كردفان","القضارف","كسلا","نهر النيل","النيل الأبيض","النيل الأزرق","وسط دارفور"],"موريتانيا":["آدرار","إينشيري","البراكنة","الترارزة","تكانت","تيرس زمور","الحوض الشرقي","الحوض الغربي","داخلت نواذيبو","العصابة","غيديماغا","كوركول","نواكشوط الجنوبية","نواكشوط الشمالية","نواكشوط الغربية"],"الصومال":["أودال","باري","باكول","باي","بنادر","توغدير","جدو","جلجدود","جوبا السفلى","جوبا الوسطى","سناج","شبيلي السفلى","شبيلي الوسطى","صول","مدج","نوجال","هيران","وقويي جالبيد"],"جيبوتي":["أوبوك","تاجورة","جيبوتي","دخيل","عرتا","علي صبيح"],"جزر القمر":["أنجوان","القمر الكبرى","موهيلي"]};
+/* ================= تسجيل المنشآت (x124) ================= */
+var MPREG_ACTS=["صحي وطبي (مستشفى / عيادة / مركز طبي)","صيدلية","معمل تحاليل وأشعة","خدمات ومستلزمات طبية","تجارة — تجزئة وجملة","صناعة وتصنيع","مقاولات وإنشاءات","تسويق عقاري","أغذية ومطاعم","فنادق وإقامة","شحن ونقل وتخزين وتوصيل","تقنية معلومات واتصالات","علوم كمبيوتر وذكاء اصطناعي","خدمات مالية وتأمين","خدمات مهنية — محاسبة / قانون / هندسة / تسويق","خدمات فنية — ميكانيكا / كهرباء / نجارة / ألمنيوم / حدادة","حلاقة — حلاق / صالون","تعليم وتدريب","رياضة وترفيه","زراعة","أخرى"];
+var MPREG_CC=[["مصر","+20"],["السعودية","+966"],["الإمارات","+971"],["الكويت","+965"],["قطر","+974"],["البحرين","+973"],["عُمان","+968"],["الأردن","+962"],["لبنان","+961"],["سوريا","+963"],["العراق","+964"],["فلسطين","+970"],["اليمن","+967"],["ليبيا","+218"],["تونس","+216"],["الجزائر","+213"],["المغرب","+212"],["السودان","+249"],["موريتانيا","+222"],["الصومال","+252"],["جيبوتي","+253"],["جزر القمر","+269"]];
+function mpRegBody(S){
+ mpRegCss();
+ var v=function(k){return S[k]==null?'':String(S[k])};
+ var opts=function(list,cur){return list.map(function(o){return '<option'+(o===cur?' selected':'')+'>'+esc(o)+'</option>'}).join('')};
+ var ccOpts=function(cur){return MPREG_CC.map(function(c){var val=c[1]+' '+c[0];return '<option value="'+esc(val)+'"'+(val===cur?' selected':'')+'>'+esc(c[0]+' '+c[1])+'</option>'}).join('')};
+ var ctry=v('r_ctry')||'مصر';
+ var divs=(window.MPREG_DIVS&&window.MPREG_DIVS[ctry])||[];
+ var phoneRow=function(id,ccId,ph){return '<div class="mp-ph"><select id="'+ccId+'" dir="ltr">'+ccOpts(v(ccId)||'+20 مصر')+'</select><input id="'+id+'" type="tel" dir="ltr" inputmode="numeric" placeholder="'+ph+'" value="'+esc(v(id))+'"></div>'};
+ var h='<label for="r_name">الاسم الرباعي</label><input id="r_name" type="text" autocomplete="name" placeholder="زي ما هو في البطاقة" value="'+esc(v('r_name'))+'"><div class="gt-hint">الاسم رباعي كما هو مدوّن بالرقم القومي</div>'+
+  '<label for="r_bd">تاريخ الميلاد</label><input id="r_bd" type="date" dir="ltr" value="'+esc(v('r_bd'))+'">'+
+  '<label for="r_pp">رقم تليفون صاحب المنشأة</label>'+phoneRow('r_pp','r_ppcc','01xxxxxxxxx')+
+  '<label for="r_em">إيميل صاحب المنشأة</label><input id="r_em" type="email" dir="ltr" autocomplete="email" placeholder="name@example.com" value="'+esc(v('r_em'))+'">'+
+  '<label for="r_fp">رقم تليفون المنشأة</label>'+phoneRow('r_fp','r_fpcc','03xxxxxxxx')+
+  '<label for="r_act">نوع النشاط</label><select id="r_act">'+opts(MPREG_ACTS,v('r_act')||MPREG_ACTS[0])+'</select>'+
+  (v('r_act')==='أخرى'?'<label for="r_actx">اكتب نوع النشاط</label><input id="r_actx" type="text" placeholder="اكتب النشاط بنفسك" value="'+esc(v('r_actx'))+'">':'')+
+  '<label for="r_fac">اسم المنشأة</label><input id="r_fac" type="text" value="'+esc(v('r_fac'))+'">'+
+  '<label for="r_ctry">البلد</label><select id="r_ctry">'+opts(Object.keys(window.MPREG_DIVS||{'مصر':[]}),ctry)+'</select>'+
+  '<label for="r_gov">المحافظة</label><select id="r_gov"><option value="">اختر المحافظة</option>'+opts(divs,v('r_gov'))+'</select>'+
+  '<label for="r_addr">عنوان المنشأة تفصيلي</label><textarea id="r_addr" rows="3" placeholder="الشارع والمنطقة وأقرب علامة">'+esc(v('r_addr'))+'</textarea>'+
+  '<label for="r_pw">الباسوورد</label><input id="r_pw" type="password" dir="ltr" autocomplete="new-password" placeholder="8 أحرف على الأقل">';
+ return h}
+var MPREG_SCR=null;
+function mpRegScreen(kind,reason){
+ try{window.__mpSplashOff&&window.__mpSplashOff();var _sp=document.getElementById('xm-splash');if(_sp)_sp.remove()}catch(e){}
+ MPREG_SCR={kind:kind,reason:reason||''};
+ try{vLogin2.mode='up';vLogin2()}catch(e){}
+}
+function mpRegScrBody(){
+ var S=MPREG_SCR||{kind:'pending',reason:''};
+ var icon,title,body,extra='';
+ if(S.kind==='rejected'){
+  icon='<div class="mp-ri bad"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#9b2c2c" stroke-width="2" stroke-linecap="round"><path d="M12 7v7M12 17.5v.2"/><circle cx="12" cy="12" r="9"/></svg></div>';
+  title='الطلب مرفوض';
+  body='<p class="gt-hint">مدير النظام رفض طلب تسجيل المنشأة. تقدر تتواصل معاه وتقدّم طلب جديد بعد تصحيح البيانات.</p>';
+  if(S.reason)extra='<div class="mp-rj"><b>سبب الرفض</b><span>'+esc(S.reason)+'</span></div>';
+ }else{
+  icon='<div class="mp-ri"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#1f8ea8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg></div>';
+  title='جاري المراجعة';
+  body='<p class="gt-hint">طلبك وصل لمدير النظام، والمراجعة ممكن تاخد لحد ٢٤ ساعة.<br>الرجاء معاودة الدخول في وقت لاحق.</p>';
+ }
+ return '<div class="mp-pend">'+icon+'<h2'+(S.kind==='rejected'?' style="color:#9b2c2c"':'')+'>'+esc(title)+'</h2>'+body+'</div>'+extra;
+}
+function mpRegCss(){if(document.getElementById('mp-reg-css'))return;try{var s=document.createElement('style');s.id='mp-reg-css';s.textContent='#mp-gate .mp-ph{display:flex;gap:8px;align-items:stretch;direction:ltr;margin:0 0 10px;width:100%}html body #mp-gate select{opacity:1!important;pointer-events:auto!important;display:block;width:100%!important;box-sizing:border-box;height:46px;min-height:46px;padding:0 12px;border:1px solid #cfd8dc;border-radius:14px;background:#fff;color:#17323b;font:600 15px/1.4 Alexandria,Tahoma,sans-serif;direction:rtl;text-align:right}html body #mp-gate .mp-ph select{flex:0 0 132px!important;width:132px!important;direction:ltr;text-align:left;padding:0 6px;font-size:13px}#mp-gate .mp-ph input{flex:1 1 auto;min-width:0;margin:0!important;width:auto!important}#mp-gate textarea{display:block;width:100%!important;box-sizing:border-box;min-height:84px;border:1px solid #cfd8dc;border-radius:14px;padding:10px 12px;font:inherit;font-size:15px;background:#fff;color:#17323b;resize:vertical}#mp-gate .mp-pend{text-align:center;padding:6px 2px 2px}#mp-gate .mp-ri{width:64px;height:64px;border-radius:22px;background:#e8f6fa;display:grid;place-items:center;margin:0 auto 12px}#mp-gate .mp-ri.bad{background:#fdeaea}#mp-gate .mp-pend h2{margin:0 0 6px;font-size:19px;color:#1e5668}#mp-gate .mp-rj{background:#fdeaea;border:1.5px solid #f0c9c9;border-radius:14px;padding:12px 14px;margin:10px 0 0;text-align:right}#mp-gate .mp-rj b{display:block;font-size:13px;color:#9b2c2c;margin:0 0 4px}#mp-gate .mp-rj span{font-size:13px;color:#6b2b2b;line-height:1.8}';document.head.appendChild(s)}catch(e){}}
+async function mpRegGo(gate,S,bad,scrollBad,lm,btn){
+ mpRegCss();
+ var g=function(k){return String(S[k]==null?'':S[k]).trim()};
+ var errs=0,first=null;
+ var err=function(id,tx){var el=$('#'+id,gate);if(!el)return;el.classList.add('xt-err');var d=document.createElement('div');d.className='xt-errm';d.textContent=tx;var host=el.parentElement&&el.parentElement.classList.contains('mp-ph')?el.parentElement:el;host.parentNode.insertBefore(d,host.nextSibling);if(!first)first=el;errs++};
+ if(!g('r_name'))err('r_name','هذا الحقل مطلوب');else if(g('r_name').replace(/\s+/g,' ').split(' ').length<4)err('r_name','اكتب الاسم رباعيًا كما في البطاقة');
+ if(!g('r_bd'))err('r_bd','هذا الحقل مطلوب');
+ var pp=digits(g('r_pp')),fp=digits(g('r_fp'));
+ if(!pp)err('r_pp','هذا الحقل مطلوب');else if(pp.length<8||pp.length>15)err('r_pp','اكتب رقم تليفون صحيح بالأرقام فقط');
+ if(!g('r_em'))err('r_em','هذا الحقل مطلوب');else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g('r_em')))err('r_em','صيغة الإيميل غير صحيحة');
+ if(!fp)err('r_fp','هذا الحقل مطلوب');else if(fp.length<8||fp.length>15)err('r_fp','اكتب رقم تليفون صحيح بالأرقام فقط');
+ if(g('r_act')==='أخرى'&&!g('r_actx'))err('r_actx','اكتب نوع النشاط');
+ if(!g('r_fac'))err('r_fac','هذا الحقل مطلوب');
+ if(!g('r_gov'))err('r_gov','اختر المحافظة من القائمة');
+ if(!g('r_addr'))err('r_addr','اكتب العنوان بالتفصيل');
+ if(!S.r_pw)err('r_pw','هذا الحقل مطلوب');else if(String(S.r_pw).length<8)err('r_pw','الباسوورد قصير: 8 أحرف على الأقل');
+ if(errs){if(first){try{first.scrollIntoView({block:'center'})}catch(e){}try{first.focus({preventScroll:true})}catch(e){}}return}
+ if(!(window.MPREG&&MPREG.submit)){lm('er','خدمة التسجيل مش متاحة دلوقتي. جرّب تحديث الصفحة.');return}
+ btn.disabled=true;lm('nt','جاري إرسال الطلب...');
+ var cc=function(id){var el=$('#'+id,gate);return el?String(el.value||'').split(' ')[0]:''};
+ try{
+  await MPREG.submit({
+   owner_name:g('r_name'),owner_birthdate:g('r_bd'),
+   owner_phone:cc('r_ppcc')+' '+g('r_pp'),owner_email:g('r_em'),
+   facility_phone:cc('r_fpcc')+' '+g('r_fp'),
+   facility_activity:g('r_act'),facility_activity_other:g('r_actx'),
+   facility_name:g('r_fac'),country:g('r_ctry')||'مصر',governorate:g('r_gov'),
+   facility_address:g('r_addr'),password:S.r_pw
+  });
+  try{vLogin2.S={}}catch(e){}
+  mpRegScreen('pending');
+ }catch(e2){
+  btn.disabled=false;
+  var m=String((e2&&(e2.message||e2.details||e2.hint))||'');
+  if(/duplicate|unique|23505/i.test(m))lm('er','فيه طلب معلّق بالفعل بنفس الإيميل أو نفس رقم المنشأة. استنى المراجعة أو استخدم بيانات تانية.');
+  else if(/password payload|not configured/i.test(m))lm('er','خدمة التسجيل مش مظبوطة على السيرفر بعد. كلّم مدير النظام.');
+  else lm('er',m||'تعذّر إرسال الطلب. جرّب تاني.');
+ }
+}
+/* ================= نهاية تسجيل المنشآت ================= */
+
 function vLogin2(note){
  var fix=!!vLogin2.fix;
  var mode=(fix?'up':(vLogin2.mode||'in')),kind='owner',S=vLogin2.S||(vLogin2.S={});
@@ -5633,8 +5721,13 @@ function vLogin2(note){
  VE.slow=['الخادم بطيء الآن: حاول مرة أخرى بعد قليل','The server is slow right now: try again shortly'];
  function TMO(pr,ms){return Promise.race([Promise.resolve(pr),new Promise(function(_,rj){setTimeout(function(){rj(new Error('__timeout__'))},ms)})])}
  var body='';
- if(mode==='in'){
+ if(MPREG_SCR){
+  mpRegCss();
+  body=mpRegScrBody();
+ }else if(mode==='in'){
   body=F('em','الاسم الرباعي أو رقم الموبايل',{type:'text',dir:'auto',ac:'username'})+F('pw',t('pass'),{type:'password',dir:'ltr',ac:'current-password'});
+ }else if(!fix){
+  body=mpRegBody(S);
  }else{
   body='<div class="xt-kind"><button type="button" data-k="employee" class="'+(kind==='employee'?'on':'')+'"><span>'+IC2.user+'</span><b>'+esc(x('t_emp'))+'</b><i>'+esc(x('t_emp_d'))+'</i></button><button type="button" data-k="owner" class="'+(kind==='owner'?'on':'')+'"><span>'+IC2.building+'</span><b>'+esc(x('t_own'))+'</b><i>'+esc(x('t_own_d'))+'</i></button></div>'+
    F('s_name',x('f_name'),{hint:x('f_name_h'),ac:'name'})+F('s_wa',x('f_wa'),{type:'tel',dir:'ltr',ac:'tel'})+F('s_em',x('f_em'),{type:'email',dir:'ltr',ac:'email'})+F('s_pw',x('f_pw'),{type:'password',dir:'ltr',ac:'new-password'})+
@@ -5644,17 +5737,18 @@ function vLogin2(note){
     '<label>'+esc(x('f_br'))+'</label><div class="xt-seg"><button type="button" data-b="yes" class="'+(S.s_br==='yes'?'on':'')+'">'+esc(x('yes'))+'</button><button type="button" data-b="no" class="'+(S.s_br==='no'?'on':'')+'">'+esc(x('no'))+'</button></div>')+
    '<label class="gt-chk xt-cons"><input type="checkbox" id="s_cons"'+(S.s_cons?' checked':'')+'><span>'+esc(x('consent'))+'</span></label><details class="xt-priv"><summary>'+esc(x('priv_t'))+'</summary><p>'+esc(x('priv_b'))+'</p></details>';
  }
- frame('<div class="gt-hero"><div class="gt-ic"><img src="'+LOGO_B+'" alt="Mosaed" width="92" height="65"></div><h1>'+esc(t('title'))+'</h1><p>'+esc(t('sub'))+'</p></div><div class="gt-c">'+(fix?'<h3 class="xt-h3">'+esc(x('fix_t'))+'</h3><p class="gt-hint">'+esc(x('fix_d'))+'</p>':'<div class="gt-tabs"><button type="button" class="'+(mode==='in'?'on':'')+'" id="tl">'+esc(t('login'))+'</button><button type="button" class="'+(mode==='up'?'on':'')+'" id="ts">'+esc(x('t_new')||t('signup'))+'</button></div>')+body+'<div id="lm">'+(note||'')+'</div><button class="gt-big" id="go">'+esc(fix?x('fix_go'):(mode==='in'?t('login'):t('signup')))+'</button>'+(fix?'<button class="gt-big gt-alt" id="fix-x" type="button" style="margin-top:8px;background:#e4f3f8;color:#1e5668">'+esc(x('fix_back'))+'</button>':'')+'</div>');
+ frame('<div class="gt-hero"><div class="gt-ic"><img src="'+LOGO_B+'" alt="Mosaed" width="92" height="65"></div><h1>'+esc(t('title'))+'</h1><p>'+esc(t('sub'))+'</p></div><div class="gt-c">'+(MPREG_SCR?'':fix?'<h3 class="xt-h3">'+esc(x('fix_t'))+'</h3><p class="gt-hint">'+esc(x('fix_d'))+'</p>':'<div class="gt-tabs"><button type="button" class="'+(mode==='in'?'on':'')+'" id="tl">'+esc(t('login'))+'</button><button type="button" class="'+(mode==='up'?'on':'')+'" id="ts">'+esc(x('t_new')||t('signup'))+'</button></div>')+body+'<div id="lm">'+(note||'')+'</div><button class="gt-big" id="go">'+esc(MPREG_SCR?'رجوع للدخول':fix?x('fix_go'):(mode==='in'?t('login'):'إرسال الطلب للمراجعة'))+'</button>'+(fix?'<button class="gt-big gt-alt" id="fix-x" type="button" style="margin-top:8px;background:#e4f3f8;color:#1e5668">'+esc(x('fix_back'))+'</button>':'')+'</div>');
  gate.oninput=function(e){var el=e.target;if(el&&el.id)S[el.id]=el.type==='checkbox'?el.checked:el.value};
  gate.onchange=gate.oninput;
  numField($('#s_wa',gate),true);
- var tl2=$('#tl',gate),ts2=$('#ts',gate);if(tl2)tl2.onclick=function(){vLogin2.mode='in';vLogin2()};if(ts2)ts2.onclick=function(){vLogin2.mode='up';vLogin2()};
+ var tl2=$('#tl',gate),ts2=$('#ts',gate);if(tl2)tl2.onclick=function(){MPREG_SCR=null;vLogin2.mode='in';vLogin2()};if(ts2)ts2.onclick=function(){MPREG_SCR=null;vLogin2.mode='up';vLogin2()};
  var fxx=$('#fix-x',gate);if(fxx)fxx.onclick=function(){vLogin2.fix=false;vEmployee2()};
  [].forEach.call(gate.querySelectorAll('.xt-kind button'),function(b){b.onclick=function(){vLogin2.kind=b.getAttribute('data-k');vLogin2()}});
  [].forEach.call(gate.querySelectorAll('.xt-seg button'),function(b){b.onclick=function(){S.s_br=b.getAttribute('data-b');vLogin2()}});
  ['s_gov','s_hgov','s_area','s_harea'].forEach(function(id){var el=$('#'+id,gate);if(el)el.addEventListener('change',function(){setTimeout(vLogin2,0)})});
  var lm=function(c,tx){$('#lm',gate).innerHTML=msg(c,tx)};
  $('#go',gate).onclick=async function(){var b=this;
+  if(MPREG_SCR){MPREG_SCR=null;vLogin2.mode='in';vLogin2();return}
   [].forEach.call(gate.querySelectorAll('.xt-err'),function(x2){x2.classList.remove('xt-err')});
   [].forEach.call(gate.querySelectorAll('.xt-errm'),function(x2){x2.remove()});
   var errs=[],firstBad=null;
@@ -5671,10 +5765,15 @@ function vLogin2(note){
    }
    try{var r=await TMO(sb.auth.signInWithPassword({email:e,password:p}),25000);b.disabled=false;
     if(r.error){var me=mapAuthErr(r.error.message);if(me&&me.f){bad(me.f,me.t);scrollBad()}else lm('er',me?me.t:r.error.message);return}
+    try{var st0=(window.MPREG&&MPREG.state)?await MPREG.state():{state:'none'};
+     if(st0&&st0.state==='pending'){try{await sb.auth.signOut()}catch(e9){}b.disabled=false;mpRegScreen('pending');return}
+     if(st0&&st0.state==='rejected'){try{await sb.auth.signOut()}catch(e9){}b.disabled=false;mpRegScreen('rejected',st0.reason);return}
+    }catch(e8){}
     try{await (window.__mpBootFromCloud&&window.__mpBootFromCloud(e,p))}catch(eb){}
     roleReset();
     var done2=await TMO(route(),35000).then(function(){return true},function(){return false});
     if(!done2){vLogin2(msg('er',ve('slow')));return}}catch(er){b.disabled=false;var me3=mapAuthErr(er&&er.message);lm('er',me3?me3.t:errText(er))}return}
+  if(!fix)return mpRegGo(gate,S,bad,scrollBad,lm,b);
   var g=function(k){return String(S[k]==null?'':S[k]).trim()};
   var nm=g('s_name').replace(/\s+/g,' ');
   if(!nm)bad('s_name',ve('r'));else if(nm.split(' ').length<4)bad('s_name',ve('name4'));
@@ -9768,7 +9867,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x122';
+ var BUILD='v9-0-91-x125';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -10355,7 +10454,7 @@ try{
 (function(){var s=document.createElement('style');s.textContent='.gt-logo{width:auto!important;height:36px!important;background:none!important;border-radius:0!important;padding:0 2px}.gt-logo img{height:34px;width:auto;display:block}.gt-ic{width:auto!important;height:auto!important;min-width:96px;padding:12px 18px;border-radius:22px!important}.gt-ic img{height:60px;width:auto;display:block}#ad-b input:not([type=checkbox]):not([type=file]):not([type=date]){width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #cfe6ee;border-radius:14px;font:inherit;background:#fff;min-height:46px;margin:4px 0 8px}#ad-b input[type=checkbox]{width:20px;height:20px;accent-color:#31accc}';document.head.appendChild(s)})();
 
 logoBoot();pwaBoot();ntBoot();flBoot();bgBoot();sbBoot();amBoot();xmBoot();
-window.__mp44={flPlay:flPlay,route:route,vAdmin:vAdmin,vEmployee2:vEmployee2,vLogin2:vLogin2,openPlans:openPlans,openBonus:openBonus,homeX:homeX,startHome:startHome,loadPlan:loadPlan,payrollEntry:payrollEntry,ov:ov,ovOpen:ovOpen,ovClose:ovClose};
+window.__mp44={flPlay:flPlay,route:route,vAdmin:vAdmin,vEmployee2:vEmployee2,vLogin2:vLogin2,mpRegScreen:mpRegScreen,openPlans:openPlans,openBonus:openBonus,homeX:homeX,startHome:startHome,loadPlan:loadPlan,payrollEntry:payrollEntry,ov:ov,ovOpen:ovOpen,ovClose:ovClose};
 window.__mpgOk=1;(function(){var n=0;(function t(){if(window.supabase||window.__SB_MOCK||n>40){try{mount()}catch(e){release()}return}n++;setTimeout(t,125)})()})()
 window.addEventListener('error',function(ev){if(H.classList.contains('mpg-pending')&&gate.hidden){release()}});
 })();
@@ -16617,7 +16716,7 @@ function PFBONUM06(p){
  }catch(e){}
 })();
 
-/* v9-0-91-x122: employee card avatar — double size, own layer above the card, centered and lifted, name below with clear space */
+/* v9-0-91-x125: employee card avatar — double size, own layer above the card, centered and lifted, name below with clear space */
 (function(){
  try{
   if(window.__xmAv117)return; window.__xmAv117=1;
@@ -16645,7 +16744,7 @@ function PFBONUM06(p){
  }catch(e){}
 })();
 
-/* v9-0-91-x122: avatar back inside the card (centred), doubled size kept */
+/* v9-0-91-x125: avatar back inside the card (centred), doubled size kept */
 (function(){try{
  if(document.getElementById('xm-av118-css'))return;
  var st=document.createElement('style');st.id='xm-av118-css';
@@ -16653,7 +16752,7 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
-/* v9-0-91-x122: avatar overlaps the card's top edge by ~30px only, size stays doubled */
+/* v9-0-91-x125: avatar overlaps the card's top edge by ~30px only, size stays doubled */
 (function(){try{
  if(document.getElementById('xm-av119-css'))return;
  var st=document.createElement('style');st.id='xm-av119-css';
@@ -16661,7 +16760,7 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
-/* v9-0-91-x122: avatar sits inside the card, overlapping the top edge by 30px, spacing of x117 kept */
+/* v9-0-91-x125: avatar sits inside the card, overlapping the top edge by 30px, spacing of x117 kept */
 (function(){try{
  if(document.getElementById('xm-av120-css'))return;
  var st=document.createElement('style');st.id='xm-av120-css';
@@ -16669,7 +16768,7 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
-/* v9-0-91-x122: «الأداء اليومي» tab removed from the performance tab strip (daily scoring stays on the Attendance page) */
+/* v9-0-91-x125: «الأداء اليومي» tab removed from the performance tab strip (daily scoring stays on the Attendance page) */
 (function(){try{
  var st=document.createElement('style');st.id='xm-pfd-off';
  st.textContent='html body .att-subtabs [data-mp-pfd]{display:none!important;visibility:hidden!important;width:0!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;flex:0 0 0!important;overflow:hidden!important}';
@@ -16678,7 +16777,7 @@ function PFBONUM06(p){
  setTimeout(strip,700);setTimeout(strip,1600);setTimeout(strip,3200);setTimeout(strip,6000);
 }catch(e){}})();
 
-/* v9-0-91-x122: 430 — roomier gap between the two performance tabs and the icon kept inside the tab */
+/* v9-0-91-x125: 430 — roomier gap between the two performance tabs and the icon kept inside the tab */
 (function(){
  function apply(){
   try{
@@ -16704,7 +16803,7 @@ function PFBONUM06(p){
  setTimeout(apply,700);setTimeout(apply,1600);setTimeout(apply,3200);setTimeout(apply,6000);
 })();
 
-/* v9-0-91-x122: read-only probe used to verify day scores (no UI, no writes) */
+/* v9-0-91-x125: read-only probe used to verify day scores (no UI, no writes) */
 try{window.__pfDay122=function(emp,d){try{return PFDAYSCORE07(emp,d,PFFACEMPS07(emp))}catch(e){return null}};}catch(e){}
 
 try{window.__pfDflt122=function(crit,row,monthly){return PFDFLT06(crit,row,monthly)};}catch(e){}
