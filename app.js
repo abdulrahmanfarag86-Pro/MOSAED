@@ -5614,6 +5614,7 @@ function mpRegBody(S){
   '<label for="r_fac">اسم المنشأة</label><input id="r_fac" type="text" value="'+esc(v('r_fac'))+'">'+
   '<label for="r_ctry">البلد</label><select id="r_ctry">'+opts(Object.keys(window.MPREG_DIVS||{'مصر':[]}),ctry)+'</select>'+
   '<label for="r_gov">المحافظة</label><select id="r_gov"><option value="">اختر المحافظة</option>'+opts(divs,v('r_gov'))+'</select>'+
+  '<input id="r_govx" type="text" placeholder="اكتب المحافظة" style="display:none" value="'+esc(v('r_govx'))+'">'+
   '<label for="r_addr">عنوان المنشأة تفصيلي</label><textarea id="r_addr" rows="3" placeholder="الشارع والمنطقة وأقرب علامة">'+esc(v('r_addr'))+'</textarea>'+
   '<label for="r_pw">الباسوورد</label><input id="r_pw" type="password" dir="ltr" autocomplete="new-password" placeholder="8 أحرف على الأقل">';
  return h}
@@ -5638,7 +5639,7 @@ function mpRegScrBody(){
  }
  return '<div class="mp-pend">'+icon+'<h2'+(S.kind==='rejected'?' style="color:#9b2c2c"':'')+'>'+esc(title)+'</h2>'+body+'</div>'+extra;
 }
-function mpRegCss(){if(document.getElementById('mp-reg-css'))return;try{var s=document.createElement('style');s.id='mp-reg-css';s.textContent='#mp-gate .mp-ph{display:flex;gap:8px;align-items:stretch;direction:ltr;margin:0 0 10px;width:100%}html body #mp-gate select{opacity:1!important;pointer-events:auto!important;display:block;width:100%!important;box-sizing:border-box;height:46px;min-height:46px;padding:0 12px;border:1px solid #cfd8dc;border-radius:14px;background:#fff;color:#17323b;font:600 15px/1.4 Alexandria,Tahoma,sans-serif;direction:rtl;text-align:right}html body #mp-gate .mp-ph select{flex:0 0 132px!important;width:132px!important;direction:ltr;text-align:left;padding:0 6px;font-size:13px}#mp-gate .mp-ph input{flex:1 1 auto;min-width:0;margin:0!important;width:auto!important}#mp-gate textarea{display:block;width:100%!important;box-sizing:border-box;min-height:84px;border:1px solid #cfd8dc;border-radius:14px;padding:10px 12px;font:inherit;font-size:15px;background:#fff;color:#17323b;resize:vertical}#mp-gate .mp-pend{text-align:center;padding:6px 2px 2px}#mp-gate .mp-ri{width:64px;height:64px;border-radius:22px;background:#e8f6fa;display:grid;place-items:center;margin:0 auto 12px}#mp-gate .mp-ri.bad{background:#fdeaea}#mp-gate .mp-pend h2{margin:0 0 6px;font-size:19px;color:#1e5668}#mp-gate .mp-rj{background:#fdeaea;border:1.5px solid #f0c9c9;border-radius:14px;padding:12px 14px;margin:10px 0 0;text-align:right}#mp-gate .mp-rj b{display:block;font-size:13px;color:#9b2c2c;margin:0 0 4px}#mp-gate .mp-rj span{font-size:13px;color:#6b2b2b;line-height:1.8}';document.head.appendChild(s)}catch(e){}}
+function mpRegCss(){if(document.getElementById('mp-reg-css'))return;try{var s=document.createElement('style');s.id='mp-reg-css';s.textContent='#mp-gate .mp-ph{display:flex;gap:8px;align-items:stretch;direction:ltr;margin:0 0 10px;width:100%}html body #mp-gate select{display:block;width:100%!important;box-sizing:border-box;height:46px;min-height:46px;padding:0 12px;border:1px solid #cfd8dc;border-radius:14px;background:#fff;color:#17323b;font:600 15px/1.4 Alexandria,Tahoma,sans-serif;direction:rtl;text-align:right}html body #mp-gate .mp-ph select{flex:0 0 132px!important;width:132px!important;direction:ltr;text-align:left;padding:0 6px;font-size:13px;border-radius:14px}#mp-gate .mp-ph input{flex:1 1 auto;min-width:0;margin:0!important;width:auto!important}#mp-gate textarea{display:block;width:100%!important;box-sizing:border-box;min-height:84px;border:1px solid #cfd8dc;border-radius:14px;padding:10px 12px;font:inherit;font-size:15px;background:#fff;color:#17323b;resize:vertical}#mp-gate .mp-pend{text-align:center;padding:6px 2px 2px}#mp-gate .mp-ri{width:64px;height:64px;border-radius:22px;background:#e8f6fa;display:grid;place-items:center;margin:0 auto 12px}#mp-gate .mp-ri.bad{background:#fdeaea}#mp-gate .mp-pend h2{margin:0 0 6px;font-size:19px;color:#1e5668}#mp-gate .mp-rj{background:#fdeaea;border:1.5px solid #f0c9c9;border-radius:14px;padding:12px 14px;margin:10px 0 0;text-align:right}#mp-gate .mp-rj b{display:block;font-size:13px;color:#9b2c2c;margin:0 0 4px}#mp-gate .mp-rj span{font-size:13px;color:#6b2b2b;line-height:1.8}';document.head.appendChild(s)}catch(e){}}
 async function mpRegGo(gate,S,bad,scrollBad,lm,btn){
  mpRegCss();
  var g=function(k){return String(S[k]==null?'':S[k]).trim()};
@@ -5652,7 +5653,7 @@ async function mpRegGo(gate,S,bad,scrollBad,lm,btn){
  if(!fp)err('r_fp','هذا الحقل مطلوب');else if(fp.length<8||fp.length>15)err('r_fp','اكتب رقم تليفون صحيح بالأرقام فقط');
  if(g('r_act')==='أخرى'&&!g('r_actx'))err('r_actx','اكتب نوع النشاط');
  if(!g('r_fac'))err('r_fac','هذا الحقل مطلوب');
- if(!g('r_gov'))err('r_gov','اختر المحافظة من القائمة');
+ if(!g('r_gov')&&!g('r_govx')){var gsel=$('#r_gov',gate);var gvis=!!(gsel&&gsel.style.display!=='none');err(gvis?'r_gov':'r_govx',gvis?'اختر المحافظة من القائمة':'اكتب المحافظة')}
  if(!g('r_addr'))err('r_addr','اكتب العنوان بالتفصيل');
  if(!S.r_pw)err('r_pw','هذا الحقل مطلوب');else if(String(S.r_pw).length<8)err('r_pw','الباسوورد قصير: 8 أحرف على الأقل');
  if(errs){if(first){try{first.scrollIntoView({block:'center'})}catch(e){}try{first.focus({preventScroll:true})}catch(e){}}return}
@@ -5665,7 +5666,7 @@ async function mpRegGo(gate,S,bad,scrollBad,lm,btn){
    owner_phone:cc('r_ppcc')+' '+g('r_pp'),owner_email:g('r_em'),
    facility_phone:cc('r_fpcc')+' '+g('r_fp'),
    facility_activity:g('r_act'),facility_activity_other:g('r_actx'),
-   facility_name:g('r_fac'),country:g('r_ctry')||'مصر',governorate:g('r_gov'),
+   facility_name:g('r_fac'),country:g('r_ctry')||'مصر',governorate:(g('r_gov')||g('r_govx')),
    facility_address:g('r_addr'),password:S.r_pw
   });
   try{vLogin2.S={}}catch(e){}
@@ -5746,6 +5747,26 @@ function vLogin2(note){
  [].forEach.call(gate.querySelectorAll('.xt-kind button'),function(b){b.onclick=function(){vLogin2.kind=b.getAttribute('data-k');vLogin2()}});
  [].forEach.call(gate.querySelectorAll('.xt-seg button'),function(b){b.onclick=function(){S.s_br=b.getAttribute('data-b');vLogin2()}});
  ['s_gov','s_hgov','s_area','s_harea'].forEach(function(id){var el=$('#'+id,gate);if(el)el.addEventListener('change',function(){setTimeout(vLogin2,0)})});
+ /* x132: the governorate list follows the chosen country, never a fixed Egypt list */
+ (function(){
+  var cs=$('#r_ctry',gate),gs=$('#r_gov',gate);if(!cs||!gs)return;
+  var tx=$('#r_govx',gate);
+  var fill=function(){
+   var list=(window.MPREG_DIVS&&window.MPREG_DIVS[cs.value])||[];
+   if(!list.length){
+    gs.style.display='none';gs.value='';
+    if(tx){tx.style.display='';try{tx.value=S.r_govx||''}catch(e){}}
+    return;
+   }
+   if(tx){tx.style.display='none';try{tx.value=''}catch(e){}}
+   gs.style.display='';
+   var h='<option value="">اختر المحافظة</option>';
+   for(var i=0;i<list.length;i++)h+='<option'+(list[i]===S.r_gov?' selected':'')+'>'+esc(list[i])+'</option>';
+   gs.innerHTML=h;
+  };
+  cs.addEventListener('change',function(){S.r_gov='';fill();setTimeout(function(){try{var b=gs.__xmBtn;if(b){var lb=b.querySelector('.xm-lb');if(lb)lb.textContent='اختر المحافظة'}}catch(e){}},40)});
+  fill();
+ })();
  var lm=function(c,tx){$('#lm',gate).innerHTML=msg(c,tx)};
  $('#go',gate).onclick=async function(){var b=this;
   if(MPREG_SCR){MPREG_SCR=null;vLogin2.mode='in';vLogin2();return}
@@ -9867,7 +9888,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x127';
+ var BUILD='v9-0-91-x132';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -16542,19 +16563,20 @@ function PFBONUM06(p){
   var CSS=[
    'html body select,html body #root select,html body .xm-modal select,html body #mp-psheet select{opacity:0!important;pointer-events:none!important}',
    '#xm-sellayer{position:fixed;inset:0;z-index:2147483300;pointer-events:none}',
-   '.xm-selbtn{position:fixed;display:inline-flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;margin:0;padding:0 10px;border:1.5px solid #dbe9f0;border-radius:12px;background:#fff;color:#0f5f70;font:700 14px/1 Alexandria,Tahoma,sans-serif;cursor:pointer;text-align:right;direction:rtl;overflow:hidden;pointer-events:auto;box-shadow:none}',
+   '.xm-selbtn{position:fixed;display:inline-flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;margin:0;padding:0 10px;border:1.5px solid #dbe9f0;border-radius:14px;background:#fff;color:#0f5f70;font:700 14px/1 Alexandria,Tahoma,sans-serif;cursor:pointer;text-align:right;direction:rtl;overflow:hidden;pointer-events:auto;box-shadow:none}',
    '.xm-selbtn:focus-visible{outline:none;border-color:#31accc;box-shadow:0 0 0 3px rgba(49,172,204,.18)}',
    '.xm-selbtn .xm-lb{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}',
    '.xm-selbtn .xm-cv{flex:none;width:15px;height:15px;color:#31accc;transition:transform .16s ease}',
    '.xm-selbtn.on .xm-cv{transform:rotate(180deg)}',
    '.xm-selov{position:fixed;inset:0;z-index:2147483301;background:transparent;pointer-events:auto}',
-   '.xm-selpop{position:fixed;z-index:2147483302;background:#fff;border:1px solid #dbe9f0;border-radius:14px;box-shadow:0 16px 36px rgba(24,74,92,.22);padding:6px;overflow:auto;direction:rtl;pointer-events:auto;-webkit-overflow-scrolling:touch}',
-   '.xm-selgrp{font:700 11.5px/1.4 Alexandria,Tahoma,sans-serif;color:#7d99a6;padding:8px 10px 4px}',
+   '.xm-selpop{position:fixed;z-index:2147483302;background:#fff;border:1px solid #dbe9f0;border-radius:16px;overflow:hidden auto;box-shadow:0 16px 36px rgba(24,74,92,.22);padding:6px;overflow:auto;direction:rtl;pointer-events:auto;-webkit-overflow-scrolling:touch}',
+   '.xm-selgrp{font:700 11.5px/1.4 Alexandria,Tahoma,sans-serif;color:#7d99a6;padding:8px 10px 4px;border-radius:10px}',
    '.xm-selopt{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;padding:10px 12px;border:0;background:transparent;border-radius:10px;color:#1c4a58;font:700 13.5px/1.35 Alexandria,Tahoma,sans-serif;text-align:right;cursor:pointer;pointer-events:auto}',
    '.xm-selopt:active,.xm-selopt.hov{background:#eef8fb}',
    '.xm-selopt.sel{background:#31accc;color:#fff}',
    '.xm-selopt.sel .xm-ck{opacity:1}',
    '.xm-selopt .xm-ck{margin-inline-start:auto;flex:none;width:14px;height:14px;opacity:0}',
+   '.xm-selpop .xm-selgrp:first-child{border-top-left-radius:14px;border-top-right-radius:14px}','#root .mp-cls{border-radius:16px}','#root .mp-cls>button:first-child{border-start-start-radius:16px;border-start-end-radius:16px}','#root .mp-cls>button:last-child{border-end-start-radius:16px;border-end-end-radius:16px}',
    '@media (max-width:600px){.xm-selbtn{font-size:13px}.xm-selpop{max-height:52vh}}'
   ].join('');
   var st=document.createElement('style');st.id='xm-seldrop-css';st.textContent=CSS;
@@ -16562,7 +16584,7 @@ function PFBONUM06(p){
   var layer=document.createElement('div');layer.id='xm-sellayer';document.body.appendChild(layer);
   var CK='<svg class="xm-ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
   var CV='<svg class="xm-cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
-  var cur=null,pop=null,ov=null,btns={};
+  var cur=null,pop=null,ov=null,btns={},selPad=null;
   function labelOf(s){var o=s.options[s.selectedIndex];return o?(o.textContent||'').trim():''}
   function visible(el){if(!el)return false;var r=el.getBoundingClientRect();if(r.width<8||r.height<8)return false;var c=getComputedStyle(el);return c.display!=='none'&&c.visibility!=='hidden'}
   function place(b,s){var r=s.getBoundingClientRect();b.style.left=r.left+'px';b.style.top=r.top+'px';b.style.width=r.width+'px';b.style.height=r.height+'px';b.style.fontSize=getComputedStyle(s).fontSize;}
@@ -16589,6 +16611,7 @@ function PFBONUM06(p){
     if(cur){var b=btns[cur.__xmId];if(b)place(b,cur);else close();}
   }
   function close(){
+    if(selPad){try{selPad.remove()}catch(e){};selPad=null}
     if(pop){try{pop.remove()}catch(e){}};if(ov){try{ov.remove()}catch(e){}}
     if(cur&&cur.__xmBtn)cur.__xmBtn.classList.remove('on');
     pop=null;ov=null;cur=null;document.removeEventListener('keydown',keys,true);
@@ -16620,9 +16643,10 @@ function PFBONUM06(p){
     ov=document.createElement('div');ov.className='xm-selov';ov.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();close()});
     document.body.appendChild(ov);
     pop=document.createElement('div');pop.className='xm-selpop';
-    var W=Math.max(160,Math.min(r.width,Math.max(160,window.innerWidth-24)));
+    var VW=window.innerWidth;
+    var W=Math.max(160,Math.min(r.width,Math.max(160,VW-32)));
     pop.style.width=W+'px';
-    pop.style.left=Math.max(8,Math.min(r.left,window.innerWidth-W-8))+'px';
+    pop.style.left=Math.max(12,Math.min(r.left,VW-W-12))+'px';
     items=[];idx=0;
     var selIdx=0;
     [].forEach.call(s.options,function(o,i){
@@ -16639,10 +16663,41 @@ function PFBONUM06(p){
     });
     [].forEach.call(pop.querySelectorAll('.xm-selgrp'),function(h){h.__xmHd=0});
     document.body.appendChild(pop);
-    var ph=pop.scrollHeight;
-    var below=window.innerHeight-r.bottom-10, above=r.top-10;
-    if(ph<=below||below>=above){pop.style.top=(r.bottom+6)+'px';pop.style.maxHeight=Math.max(120,Math.min(ph,below))+'px'}
-    else{var h2=Math.max(120,Math.min(ph,above));pop.style.maxHeight=h2+'px';pop.style.top=(r.top-6-h2)+'px'}
+    /* x132: the option list always opens downward. If the room below the field is
+       shorter than the list, the page first scrolls up to make room under the field
+       (same as the browser does for a native select), then the panel keeps whatever
+       room is left and scrolls inside itself. It never flips above the field. */
+    var ph=pop.scrollHeight, VH=window.innerHeight, M=10;
+    var top2=r.bottom+6, avail=VH-M-top2-14;
+    var want=Math.min(ph,320);
+    if(avail<want){
+      try{
+        var need=want-avail, got=0;
+        var sc=null,n2=s.parentElement;
+        while(n2&&n2!==document.documentElement){
+          var cs2=getComputedStyle(n2);
+          if(/(auto|scroll)/.test(cs2.overflowY)&&n2.scrollHeight>n2.clientHeight+4){sc=n2;break}
+          n2=n2.parentElement;
+        }
+        var isDoc=!sc;
+        var scEl=sc||(document.scrollingElement||document.documentElement);
+        var room=Math.max(0,scEl.scrollHeight-scEl.clientHeight-(isDoc?window.pageYOffset:scEl.scrollTop));
+        if(room>0){var d1=Math.min(need,room);if(isDoc)window.scrollBy(0,d1);else scEl.scrollTop+=d1;got+=d1}
+        if(got<need-2){
+          try{
+            var pad=Math.ceil(need-got)+12;
+            selPad=document.createElement('div');selPad.id='xm-selpad';
+            selPad.style.cssText='height:'+pad+'px;width:1px;pointer-events:none';
+            (isDoc?document.body:scEl).appendChild(selPad);
+            if(isDoc)window.scrollBy(0,need-got);else scEl.scrollTop+=(need-got);
+            got=need;
+          }catch(e3){}
+        }
+        if(got>0){place(b,s);var r2=s.getBoundingClientRect();top2=r2.bottom+6;avail=VH-M-top2-14}
+      }catch(e){}
+    }
+    var h2=Math.min(ph,Math.max(48,avail));
+    pop.style.maxHeight=h2+'px'; pop.style.top=top2+'px';
     mark(true);
     document.addEventListener('keydown',keys,true);
     setTimeout(refresh,30);
@@ -16716,7 +16771,7 @@ function PFBONUM06(p){
  }catch(e){}
 })();
 
-/* v9-0-91-x127: employee card avatar — double size, own layer above the card, centered and lifted, name below with clear space */
+/* v9-0-91-x132: employee card avatar — double size, own layer above the card, centered and lifted, name below with clear space */
 (function(){
  try{
   if(window.__xmAv117)return; window.__xmAv117=1;
@@ -16744,7 +16799,7 @@ function PFBONUM06(p){
  }catch(e){}
 })();
 
-/* v9-0-91-x127: avatar back inside the card (centred), doubled size kept */
+/* v9-0-91-x132: avatar back inside the card (centred), doubled size kept */
 (function(){try{
  if(document.getElementById('xm-av118-css'))return;
  var st=document.createElement('style');st.id='xm-av118-css';
@@ -16752,7 +16807,7 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
-/* v9-0-91-x127: avatar overlaps the card's top edge by ~30px only, size stays doubled */
+/* v9-0-91-x132: avatar overlaps the card's top edge by ~30px only, size stays doubled */
 (function(){try{
  if(document.getElementById('xm-av119-css'))return;
  var st=document.createElement('style');st.id='xm-av119-css';
@@ -16760,7 +16815,7 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
-/* v9-0-91-x127: avatar sits inside the card, overlapping the top edge by 30px, spacing of x117 kept */
+/* v9-0-91-x132: avatar sits inside the card, overlapping the top edge by 30px, spacing of x117 kept */
 (function(){try{
  if(document.getElementById('xm-av120-css'))return;
  var st=document.createElement('style');st.id='xm-av120-css';
@@ -16768,7 +16823,7 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
-/* v9-0-91-x127: «الأداء اليومي» tab removed from the performance tab strip (daily scoring stays on the Attendance page) */
+/* v9-0-91-x132: «الأداء اليومي» tab removed from the performance tab strip (daily scoring stays on the Attendance page) */
 (function(){try{
  var st=document.createElement('style');st.id='xm-pfd-off';
  st.textContent='html body .att-subtabs [data-mp-pfd]{display:none!important;visibility:hidden!important;width:0!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;flex:0 0 0!important;overflow:hidden!important}';
@@ -16777,7 +16832,7 @@ function PFBONUM06(p){
  setTimeout(strip,700);setTimeout(strip,1600);setTimeout(strip,3200);setTimeout(strip,6000);
 }catch(e){}})();
 
-/* v9-0-91-x127: 430 — roomier gap between the two performance tabs and the icon kept inside the tab */
+/* v9-0-91-x132: 430 — roomier gap between the two performance tabs and the icon kept inside the tab */
 (function(){
  function apply(){
   try{
@@ -16803,7 +16858,7 @@ function PFBONUM06(p){
  setTimeout(apply,700);setTimeout(apply,1600);setTimeout(apply,3200);setTimeout(apply,6000);
 })();
 
-/* v9-0-91-x127: read-only probe used to verify day scores (no UI, no writes) */
+/* v9-0-91-x132: read-only probe used to verify day scores (no UI, no writes) */
 try{window.__pfDay122=function(emp,d){try{return PFDAYSCORE07(emp,d,PFFACEMPS07(emp))}catch(e){return null}};}catch(e){}
 
 try{window.__pfDflt122=function(crit,row,monthly){return PFDFLT06(crit,row,monthly)};}catch(e){}
