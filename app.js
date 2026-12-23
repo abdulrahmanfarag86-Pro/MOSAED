@@ -5250,6 +5250,35 @@ function empHomeSlice(e){
   return {pct:pct,rows:rows,at:today};
  }catch(x){return null}
 }
+/* x173: تقييم الموظف يوصل لشاشته لحظة ما المدير يسجّل — نفس المصدر (PFEVAL07) من غير انتظار مزامنة يدوية */
+async function pushEmpHomeAll(){
+ try{
+  if(typeof ORG==='undefined'||!ORG||!ORG.id)return;
+  if(!(ORG.role==='owner'||ORG.role==='manager'))return;
+  var E=emps();if(!E.length)return;
+  var er=await sb.from('employees').select('id,data').eq('org_id',ORG.id);var rows=(er&&er.data)||[];
+  for(var i=0;i<E.length;i++){
+   var e=E[i],row=rows.filter(function(x){return x.data&&String(x.data.pid)===String(e.id)})[0];if(!row)continue;
+   var sl=empHomeSlice(e);if(!sl)continue;
+   var cur=(row.data&&row.data.home)||null;
+   if(cur&&cur.pct===sl.pct&&JSON.stringify(cur.rows)===JSON.stringify(sl.rows))continue;
+   var d=Object.assign({},row.data||{});d.home=sl;
+   try{await sb.from('employees').update({data:d}).eq('id',row.id)}catch(e2){}
+  }
+ }catch(x){}
+}
+(function(){
+ var _last=null;
+ setInterval(function(){
+  try{
+   var raw=String(localStorage.getItem('attapp:perffacday.v1')||'');
+   if(_last===null){_last=raw;return}
+   if(raw===_last)return;
+   _last=raw;
+   pushEmpHomeAll();
+  }catch(e){}
+ },15000);
+})();
 async function syncEmployees(){window.__clinicNoContact=!1;window.__clinicNoExtra=!1;var C=cfg().clinics||[],E=emps(),en=enMap(),em=emails(),VM=viewMap();
  for(var i=0;i<C.length;i++)await ensureClinic(C[i]);
  var cr=await sb.from('clinics').select('id,name').eq('org_id',ORG.id),CL=cr.data||[],er=await sb.from('employees').select('*').eq('org_id',ORG.id),EL=er.data||[];
@@ -5966,7 +5995,10 @@ function vLogin(n){vLogin2(n)}
 async function vEmployee2(){
  show(vLoading);
  var r=await sb.rpc('my_status');if(r.error)return show(function(){vError(errText(r.error))});
- ME=r.data||{};await loadAnn();
+ ME=r.data||{};
+ /* x172: الاسم من صف الموظف لو مفيش ملف شخصي */
+ try{if(!(ME.profile&&String(ME.profile.full_name||'').trim())&&USER&&USER.id){var _n=await sb.from('employees').select('name').eq('user_id',USER.id).limit(1);var _nm=String(((_n&&_n.data&&_n.data[0]&&_n.data[0].name)||'')).trim();if(_nm){window.__mpDispName=_nm;try{localStorage.setItem('mp.dispname',_nm)}catch(e){}ME.profile=ME.profile||{};ME.profile.full_name=_nm}}}catch(e){}
+ await loadAnn();
  var P=ME.profile,photo=P&&P.photo_path?await signed(P.photo_path):null;
  show(function(){rendEmp(P,photo)})}
 /* x166: ترتيب شاشة الموظف بس — نفس العناصر الموجودة. يمين الحضور، شمال الأداء، والجدول تحتهم. */
@@ -5998,10 +6030,11 @@ function empFlags(){
  })();
 }
 function rendEmp(P,photo){
- var F=(ME&&ME.facilities)||[],linked=F.filter(function(f){return f.status==='approved'&&f.linked}),legacy=!P,en=lang()==='en';
+ var F=(ME&&ME.facilities)||[],linked=F.filter(function(f){return f.status==='approved'&&f.linked}),legacy=(!P&&window.__mpIsEmp!==1),en=lang()==='en';
  var stTxt=function(f){return f.status==='pending'?x('st_pending'):f.status==='rejected'?x('st_rejected'):(f.linked?x('st_approved'):x('st_notlinked'))},stCls=function(f){return f.status==='rejected'?'bad':f.status==='pending'?'wait':'ok'};
  var h=tickerHtml();
  var DN=String((P&&P.full_name)||window.__mpDispName||(function(){try{return localStorage.getItem('mp.dispname')||''}catch(e){return ''}})()||'').trim();
+ try{if(window.__mpIsEmp===1){barCloud(DN,'');}}catch(e){}
  h+='<div class="xt-me"><div class="xt-ph">'+(photo?'<img src="'+esc(photo)+'" alt="">':'<span>'+esc((DN||'?').charAt(0))+'</span>')+'</div><div><small>'+esc(x('hi'))+'</small><b>'+esc(DN||'')+'</b></div></div>';
  if(linked.length||legacy){
   h+='<div class="xm-emp2">'+
@@ -6012,7 +6045,7 @@ function rendEmp(P,photo){
  if(!legacy){
   h+='<div class="gt-c"><h2>'+IC2.building+esc(x('myfac'))+'</h2>'+(F.length?F.map(function(f){return '<div class="xt-fr"><b>'+esc(f.name)+'</b><span class="xt-st '+stCls(f)+'">'+esc(stTxt(f))+'</span></div>'}).join(''):'')+
    '<label for="af-n">'+esc(x('addfac'))+'</label><input id="af-n"><div class="gt-hint">'+esc(x('addfac_h'))+'</div><div id="af-m"></div><button class="gt-big alt" id="af-b">'+IC.plus+esc(x('sendreq'))+'</button></div>';
-  h+='<div class="gt-c"><h2>'+IC2.user+esc(x('prof'))+'</h2><div class="xt-pr"><div class="xt-ph sm">'+(photo?'<img src="'+esc(photo)+'" alt="">':'<span>'+esc(String(P.full_name).trim().charAt(0))+'</span>')+'</div><div><b>'+esc(x('photo'))+'</b><label class="xt-btn alt" for="ph-f">'+IC2.upload+esc(photo?x('chph'):x('addph'))+'</label><input id="ph-f" type="file" accept="image/*" style="display:none"></div></div><div id="ph-m"></div>'+
+  if(P)h+='<div class="gt-c"><h2>'+IC2.user+esc(x('prof'))+'</h2><div class="xt-pr"><div class="xt-ph sm">'+(photo?'<img src="'+esc(photo)+'" alt="">':'<span>'+esc(String(P.full_name).trim().charAt(0))+'</span>')+'</div><div><b>'+esc(x('photo'))+'</b><label class="xt-btn alt" for="ph-f">'+IC2.upload+esc(photo?x('chph'):x('addph'))+'</label><input id="ph-f" type="file" accept="image/*" style="display:none"></div></div><div id="ph-m"></div>'+
    '<div class="gt-kv"><span>'+esc(x('whatsapp'))+'</span><span dir="ltr">'+esc(P.whatsapp)+'</span></div>'+((function(){var _e=String((P&&P.email)||'').replace(/@mosaed\.local$/i,'');return _e?'<div class="gt-kv"><span>'+esc(x('mail'))+'</span><span dir="ltr">'+esc(_e)+'</span></div>':''})())+'<div class="gt-kv"><span>'+esc(x('place'))+'</span><span>'+esc([P.governorate,P.area,P.address].filter(Boolean).join(' / '))+'</span></div>'+
    '<button class="gt-big alt xt-danger" id="del-b">'+IC2.trash+esc(x('delacc'))+'</button></div>'}
  frame(h,true);
@@ -7461,7 +7494,7 @@ function amTick(){
 function amGo(k){AM.sub=k;var c=document.getElementById('xa-tab');var f=amFind();if(f&&!/is-on/.test(f.o.className)){f.o.click()}AM.was=true;setTimeout(amTick,80);setTimeout(amTick,400);setTimeout(function(){try{if(document.getElementById('xa-sub'))return;amTick();if(!document.getElementById('xa-sub')&&k==='cloud'&&typeof openPanel==='function'){try{openPanel()}catch(_e1){}return}if(!document.getElementById('xa-sub')&&k==='team'&&typeof openTeam==='function')openTeam()}catch(e){}},500)}
 function amDd(){
  var own=ORG&&ORG.role==='owner',adm=!ORG&&IS_ADMIN&&!gate.hidden&&!!gate.querySelector('#ad-b'),who=(adm&&gate.querySelector('.gt-tools'))||document.querySelector('#mp-bar .mp-bar-r'),b=document.getElementById('xa-dd');
- if(!(adm||((document.getElementById('mp-gate')||gate||{}).hidden)||(window.__attUser&&window.__attUser()))){if(b)b.style.display='none';var m0=document.getElementById('xa-dm');if(m0)m0.classList.remove('on');return}
+ if(!(adm||window.__mpIsEmp===1||((document.getElementById('mp-gate')||gate||{}).hidden)||(window.__attUser&&window.__attUser()))){if(b)b.style.display='none';var m0=document.getElementById('xa-dm');if(m0)m0.classList.remove('on');return}
  try{var _mm=document.getElementById('xa-dm');if(_mm&&_mm.classList.contains('on')&&AMSIG!=='ready'){var _st=amSnap();if(_st.ready)amPaint(_mm,document.getElementById('xa-dd'))}}catch(e){}
  if(b&&b.style.display==='none')b.style.display=''
  if(!who)return;
@@ -7556,7 +7589,7 @@ function amPaint(m,b){if(!m||!b)return;var st=amSnap();
     The role is cached (attapp:amrole.v1) so the owner items are there on the very first frame. */
  AMSIG=st.ready?'ready':'cached';var own=st.own,adm=st.adm;
   var it=(st.ready&&own)?[['acc','users',LL('إضافة حساب موظف','Add employee account')],['team','users',LL('فريق الإدارة','Management team')],['my','coin',LL('أموالي','My Money')],['sub','crown',LL('اشتراكي','My subscription')],['cloud','cloud',LL('النسخة الاحتياطية / السحابة','Backup / Cloud')]]:((st.ready&&adm&&typeof ADM!=='undefined'&&ADM.role==='owner')?[['pa','users',LL('فريق النظام','System team')]]:[]);
-  var ac=[['name','user',LL('تعديل الاسم','Edit name')],['pw','lock',LL('تغيير كلمة المرور','Change password')],].concat(adm?[]:[['leave','leave',LL('مغادرة منشأة','Leave a facility')]]).concat([['out','out',LL('تسجيل الخروج','Sign out')]]);
+  var ac=[['name','user',LL('تعديل الاسم','Edit name')],['pw','lock',LL('تغيير كلمة المرور','Change password')],].concat((adm||window.__mpIsEmp===1)?[]:[['leave','leave',LL('مغادرة منشأة','Leave a facility')]]).concat([['out','out',LL('تسجيل الخروج','Sign out')]]);
   var nm0=(AMNAME||(ME&&ME.profile&&ME.profile.full_name)||window.__mpDispName||(document.querySelector('#mp-bar .mp-who b')||{}).textContent||'').trim(),em0=__dispEmail();
   m.dir=dirOf();m.innerHTML='<div class="xa-me"><i>'+esc((nm0||em0||'?').charAt(0))+'</i><div><b id="xa-nm">'+esc(nm0||em0)+'</b><small dir="ltr">'+esc(em0)+'</small></div></div>'+
    it.map(function(a){return '<button type="button" data-s="'+a[0]+'">'+DDI[a[1]]+'<span>'+esc(a[2])+'</span></button>'}).join('')+(it.length?'<hr>':'')+
@@ -9914,7 +9947,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x171';
+ var BUILD='v9-0-91-x173';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
