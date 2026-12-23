@@ -5604,7 +5604,7 @@ function mpRegBody(S){
  var ctry=v('r_ctry')||'مصر';
  var divs=(window.MPREG_DIVS&&window.MPREG_DIVS[ctry])||[];
  var phoneRow=function(id,ccId,ph){return '<div class="mp-ph"><select id="'+ccId+'" dir="ltr">'+ccOpts(v(ccId)||'+20 مصر')+'</select><input id="'+id+'" type="tel" dir="ltr" inputmode="numeric" placeholder="'+ph+'" value="'+esc(v(id))+'"></div>'};
- var h='<label for="r_name">الاسم الرباعي</label><input id="r_name" type="text" autocomplete="name" placeholder="زي ما هو في البطاقة" value="'+esc(v('r_name'))+'"><div class="gt-hint">الاسم رباعي كما هو مدوّن بالرقم القومي</div>'+
+ var h='<label for="r_name">الاسم</label><input id="r_name" type="text" autocomplete="name" placeholder="الاسم كما هو مدوّن بالهوية" value="'+esc(v('r_name'))+'"><div class="gt-hint">كما هو مدوّن بالرقم القومي</div>'+
   '<label for="r_bd">تاريخ الميلاد</label><input id="r_bd" type="date" dir="ltr" value="'+esc(v('r_bd'))+'">'+
   '<label for="r_pp">رقم تليفون صاحب المنشأة</label>'+phoneRow('r_pp','r_ppcc','01xxxxxxxxx')+
   '<label for="r_em">إيميل صاحب المنشأة</label><input id="r_em" type="email" dir="ltr" autocomplete="email" placeholder="name@example.com" value="'+esc(v('r_em'))+'">'+
@@ -5644,7 +5644,7 @@ async function mpRegGo(gate,S,bad,scrollBad,lm,btn){
  var g=function(k){return String(S[k]==null?'':S[k]).trim()};
  var errs=0,first=null;
  var err=function(id,tx){var el=$('#'+id,gate);if(!el)return;el.classList.add('xt-err');var d=document.createElement('div');d.className='xt-errm';d.textContent=tx;var host=el.parentElement&&el.parentElement.classList.contains('mp-ph')?el.parentElement:el;host.parentNode.insertBefore(d,host.nextSibling);if(!first)first=el;errs++};
- if(!g('r_name'))err('r_name','هذا الحقل مطلوب');else if(g('r_name').replace(/\s+/g,' ').split(' ').length<4)err('r_name','اكتب الاسم رباعيًا كما في البطاقة');
+ if(!g('r_name'))err('r_name','هذا الحقل مطلوب');else if(g('r_name').replace(/\s+/g,' ').split(' ').length<4)err('r_name','اكتب الاسم كما هو مدوّن بالهوية');
  if(!g('r_bd'))err('r_bd','هذا الحقل مطلوب');
  var pp=digits(g('r_pp')),fp=digits(g('r_fp'));
  if(!pp)err('r_pp','هذا الحقل مطلوب');else if(pp.length<8||pp.length>15)err('r_pp','اكتب رقم تليفون صحيح بالأرقام فقط');
@@ -9867,7 +9867,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x125';
+ var BUILD='v9-0-91-x127';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -16716,7 +16716,7 @@ function PFBONUM06(p){
  }catch(e){}
 })();
 
-/* v9-0-91-x125: employee card avatar — double size, own layer above the card, centered and lifted, name below with clear space */
+/* v9-0-91-x127: employee card avatar — double size, own layer above the card, centered and lifted, name below with clear space */
 (function(){
  try{
   if(window.__xmAv117)return; window.__xmAv117=1;
@@ -16744,7 +16744,7 @@ function PFBONUM06(p){
  }catch(e){}
 })();
 
-/* v9-0-91-x125: avatar back inside the card (centred), doubled size kept */
+/* v9-0-91-x127: avatar back inside the card (centred), doubled size kept */
 (function(){try{
  if(document.getElementById('xm-av118-css'))return;
  var st=document.createElement('style');st.id='xm-av118-css';
@@ -16752,7 +16752,7 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
-/* v9-0-91-x125: avatar overlaps the card's top edge by ~30px only, size stays doubled */
+/* v9-0-91-x127: avatar overlaps the card's top edge by ~30px only, size stays doubled */
 (function(){try{
  if(document.getElementById('xm-av119-css'))return;
  var st=document.createElement('style');st.id='xm-av119-css';
@@ -16760,7 +16760,7 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
-/* v9-0-91-x125: avatar sits inside the card, overlapping the top edge by 30px, spacing of x117 kept */
+/* v9-0-91-x127: avatar sits inside the card, overlapping the top edge by 30px, spacing of x117 kept */
 (function(){try{
  if(document.getElementById('xm-av120-css'))return;
  var st=document.createElement('style');st.id='xm-av120-css';
@@ -16768,7 +16768,7 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
-/* v9-0-91-x125: «الأداء اليومي» tab removed from the performance tab strip (daily scoring stays on the Attendance page) */
+/* v9-0-91-x127: «الأداء اليومي» tab removed from the performance tab strip (daily scoring stays on the Attendance page) */
 (function(){try{
  var st=document.createElement('style');st.id='xm-pfd-off';
  st.textContent='html body .att-subtabs [data-mp-pfd]{display:none!important;visibility:hidden!important;width:0!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;flex:0 0 0!important;overflow:hidden!important}';
@@ -16777,7 +16777,7 @@ function PFBONUM06(p){
  setTimeout(strip,700);setTimeout(strip,1600);setTimeout(strip,3200);setTimeout(strip,6000);
 }catch(e){}})();
 
-/* v9-0-91-x125: 430 — roomier gap between the two performance tabs and the icon kept inside the tab */
+/* v9-0-91-x127: 430 — roomier gap between the two performance tabs and the icon kept inside the tab */
 (function(){
  function apply(){
   try{
@@ -16803,7 +16803,7 @@ function PFBONUM06(p){
  setTimeout(apply,700);setTimeout(apply,1600);setTimeout(apply,3200);setTimeout(apply,6000);
 })();
 
-/* v9-0-91-x125: read-only probe used to verify day scores (no UI, no writes) */
+/* v9-0-91-x127: read-only probe used to verify day scores (no UI, no writes) */
 try{window.__pfDay122=function(emp,d){try{return PFDAYSCORE07(emp,d,PFFACEMPS07(emp))}catch(e){return null}};}catch(e){}
 
 try{window.__pfDflt122=function(crit,row,monthly){return PFDFLT06(crit,row,monthly)};}catch(e){}
