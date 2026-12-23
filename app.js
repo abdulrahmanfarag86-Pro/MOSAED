@@ -4695,7 +4695,7 @@ function vAdmOfflineLocal(us){
  b.appendChild(btn('تطبيق المنشأة','primary',function(){try{window.__mpGoOrg()}catch(e){}}));
  b.appendChild(btn('إعادة المحاولة','link',function(){try{window.__mpAdmOff=0}catch(e){}try{if(navigator.onLine!==false)location.reload()}catch(e){}}));
 }
-function _resumeLocal(us){var _r='';try{_r=sessionStorage.getItem('mp.role')||''}catch(e){}if(_r==='adm'){try{sessionStorage.setItem('attauth:sess',JSON.stringify({id:us.id}))}catch(e){}try{localStorage.setItem('attauth:day',lkDay()+'|'+us.id)}catch(e){}try{vAdmOfflineLocal(us)}catch(e){}return}try{start(us)}catch(e){}}
+function _resumeLocal(us){var _r='';try{_r=sessionStorage.getItem('mp.role')||''}catch(e){}if(_r==='adm'&&localStorage.getItem('mp.isadm')==='1'){try{sessionStorage.setItem('attauth:sess',JSON.stringify({id:us.id}))}catch(e){}try{localStorage.setItem('attauth:day',lkDay()+'|'+us.id)}catch(e){}try{vAdmOfflineLocal(us)}catch(e){}return}try{start(us)}catch(e){}}
 function showRecover(){
  var b=lockShell('استرداد حساب المدير');
  b.appendChild(h('p','mp-p','للمدير فقط. الصق كود الاسترداد الذي حفظته، أو كود النسخة الاحتياطية من الإعدادات. بياناتك لن تتأثر.'));
@@ -5119,7 +5119,7 @@ function offBar(){
   if(tt)tt.textContent=(lang()==='en'?'Offline \u2014 running on data saved on this device':'\u0628\u062f\u0648\u0646 \u0627\u062a\u0635\u0627\u0644 \u2014 \u0634\u063a\u0651\u0627\u0644 \u0645\u0646 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u0645\u062d\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632');
  }catch(e){}
 }
-function admCtx(){try{return sessionStorage.getItem('mp.role')==='adm'}catch(e){return false}}
+function admCtx(){try{return sessionStorage.getItem('mp.role')==='adm'&&window.__mpIsEmp!==1&&localStorage.getItem('mp.isadm')==='1'}catch(e){return false}}
 function vError(text){
  try{text=errText(String(text||''))}catch(e0){}
  if(admCtx()){try{show(function(){admRender(String(text||''))});gate.hidden=false;return}catch(e){}}
@@ -5127,7 +5127,7 @@ function vError(text){
  frame(msg('er',text)+'<button class="gt-big" id="gt-off">'+esc(t('offline'))+'</button>');$('#gt-off',gate).onclick=function(){gate.hidden=true;release()}
 }
 setTimeout(function(){try{if(!gate.hidden&&hasLocalData()&&!admCtx()&&!gate.querySelector('#ad-b,.xt-tabs,#rc-adm')&&String(localStorage.getItem('mp.needrole')||'')!=='1'){var tx=document.getElementById('mp-loading-tx');var sp=document.querySelector('.mp-spin');if(tx)tx.textContent='بنتحمّل من البيانات المحفوظة…';if(sp)sp.style.display='none';setTimeout(function(){try{gate.hidden=true;release();window.__mpAppShow&&window.__mpAppShow();offBar()}catch(e){}},900)}}catch(e){}},12000);
-function roleReset(){try{localStorage.setItem('mp.needrole','1')}catch(e){}try{document.documentElement.classList.remove('mp-adm')}catch(e){}try{sessionStorage.removeItem('mp.role');sessionStorage.removeItem('mp.noadmin')}catch(e){}try{clearRoleIntent()}catch(e){}try{clearRoleDay()}catch(e){}}
+function roleReset(){try{localStorage.setItem('mp.needrole','1')}catch(e){}try{localStorage.removeItem('mp.isadm')}catch(e){}try{window.__mpIsEmp=0}catch(e){}try{document.documentElement.classList.remove('mp-adm')}catch(e){}try{sessionStorage.removeItem('mp.role');sessionStorage.removeItem('mp.noadmin')}catch(e){}try{clearRoleIntent()}catch(e){}try{clearRoleDay()}catch(e){}}
 function fullOut(){try{roleReset()}catch(e){}try{if(typeof window.__attLogout==='function')window.__attLogout()}catch(e){}try{Promise.resolve(sb.auth.signOut()).then(function(){location.reload()},function(){location.reload()})}catch(e){try{location.reload()}catch(e2){}}}
 function vRoleErr(err){
  frame('<div class="gt-c"><h2 style="margin:0 0 8px">'+esc(x('role_err'))+'</h2>'+msg('er',errText(err))+'<button type="button" class="gt-big" id="re-try">'+esc(x('retry'))+'</button></div>',true);
@@ -5152,7 +5152,7 @@ function vLogin_old(note){frame('<div class="gt-hero"><div class="gt-ic"><img sr
   Promise.resolve(q).then(function(r){b.disabled=false;if(r.error){$('#lm',gate).innerHTML=msg('er',/signups? (are )?disabled/i.test(r.error.message)?t('es'):r.error.message);return}
    if(!r.data.session){$('#lm',gate).innerHTML=msg('nt',t('confirm'));return}
    /* x160: كل دخول جديد بيبدأ من غير أي دور محفوظ من مستخدم سابق على نفس الجهاز */
-   try{localStorage.removeItem('mp.roleDay');localStorage.removeItem('mp.needrole');sessionStorage.removeItem('mp.role');sessionStorage.removeItem('mp.noadmin')}catch(e){}
+   try{localStorage.removeItem('mp.roleDay');localStorage.removeItem('mp.needrole');localStorage.removeItem('mp.isadm');sessionStorage.removeItem('mp.role');sessionStorage.removeItem('mp.noadmin')}catch(e){}
    route()})}}
 function getPos(){return new Promise(function(res,rej){if(!navigator.geolocation)return rej(new Error('no geolocation'));navigator.geolocation.getCurrentPosition(function(p){res(p.coords)},function(){rej(new Error(t('nolocperm')))},{enableHighAccuracy:true,timeout:20000,maximumAge:0})})}
 function vEmployee_old(){
@@ -5196,7 +5196,7 @@ function vAdmOfflineGate(){
 function mpNetLog(step,err){try{var K='attapp:netlog.v1',a=[];try{a=JSON.parse(LS.getItem(K)||'[]')||[]}catch(x){a=[]} a.push({at:new Date().toISOString(),step:String(step),msg:String((err&&(err.message||err.error_description))||err||'').slice(0,160)}); if(a.length>40)a=a.slice(-40);LS.setItem(K,JSON.stringify(a))}catch(e){}}
 function mpRetry(fn,ms,step){var t=function(){return Promise.resolve().then(fn)};return t().catch(function(e){try{mpNetLog('retry:'+(step||'?'),e)}catch(x){}return new Promise(function(r){setTimeout(r,ms||500)}).then(t)})}
 async function route(){
- if(typeof navigator!=='undefined'&&navigator.onLine===false){var _or2='';try{_or2=sessionStorage.getItem('mp.role')||''}catch(e){}if(_or2==='adm'){try{vAdmOfflineGate();return}catch(e){}}if(_or2==='org'){try{if(gate)gate.hidden=true;window.__mpAppShow&&window.__mpAppShow()}catch(e){}return}try{if(gate)gate.hidden=false;vOfflineRole()}catch(e){try{if(gate)gate.hidden=true;window.__mpAppShow&&window.__mpAppShow()}catch(e2){}}return}
+ if(typeof navigator!=='undefined'&&navigator.onLine===false){var _or2='';try{_or2=sessionStorage.getItem('mp.role')||''}catch(e){}if(_or2==='adm'&&window.__mpIsEmp!==1&&localStorage.getItem('mp.isadm')==='1'){try{vAdmOfflineGate();return}catch(e){}}if(_or2==='org'){try{if(gate)gate.hidden=true;window.__mpAppShow&&window.__mpAppShow()}catch(e){}return}try{if(gate)gate.hidden=false;vOfflineRole()}catch(e){try{if(gate)gate.hidden=true;window.__mpAppShow&&window.__mpAppShow()}catch(e2){}}return}
  show(vLoading);gate.hidden=false;
  var s;try{s=(await sb.auth.getSession()).data.session}catch(e){return show(function(){vError(t('nolib'))})}
  if(!s){USER=null;return show(function(){vLogin()})}
@@ -5205,6 +5205,7 @@ async function route(){
  var adm;try{adm=await sb.rpc('is_platform_admin')}catch(e2){adm={error:e2}}
  if(adm&&adm.error)return show(function(){vRoleErr(adm.error)});
  IS_ADMIN=!!(adm&&adm.data===true);
+ try{localStorage.setItem('mp.isadm',IS_ADMIN?'1':'0')}catch(e){}
  var _needrole=false;try{_needrole=localStorage.getItem('mp.needrole')==='1'}catch(e){}
  /* x160: شاشة اختيار الدور («رايح فين؟») لمدير النظام بس — أي حساب تاني بتتخطى */
  if(_needrole&&IS_ADMIN){return show(vChoose)}
@@ -7905,7 +7906,7 @@ var _rt=route;route=function(){if(REC.on)return;return _rt.apply(this,arguments)
 /* ---------- gen48: platform co-admins (system owner only) ---------- */
 X.pa_tab=['فريق النظام','System team'];
 var _va=vAdmin;
-vAdmin=async function(){try{var r=await sb.rpc('my_platform_role');ADM.role=(r&&!r.error)?r.data:null}catch(e){ADM.role=null}
+vAdmin=async function(){/* x161: لوحة مدير النظام ما تفتحش لحساب مش مدير نظام مهما كان المسار */ if(!IS_ADMIN){try{return show(vEmployee)}catch(e){}}try{var r=await sb.rpc('my_platform_role');ADM.role=(r&&!r.error)?r.data:null}catch(e){ADM.role=null}
  if(ADM.role!=='owner'&&ADM.tab==='pa')ADM.tab='ov';return _va()};
 var _ar=admRender;
 admRender=function(errTxt){
@@ -10095,7 +10096,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x160';
+ var BUILD='v9-0-91-x161';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
