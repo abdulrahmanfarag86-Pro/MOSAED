@@ -5280,11 +5280,60 @@ function empHomeSlice(e){
   return {pct:pct,rows:rows,at:today};
  }catch(x){return null}
 }
+/* x184: read this employee's own evaluation straight from the shared cloud copy,
+   with the same formula (empHomeSlice) the manager screen uses - no manager action needed */
+async function empPerfDirect(){
+  try{
+    var row=window.__mpEmpRow||null;
+    var eid=row?row.id:null;
+    if(eid==null)return null;
+    function seed(obj){
+      var saved={},n=0;
+      Object.keys(obj).forEach(function(k){
+        var v=obj[k];if(v==null)return;
+        try{saved[k]=LS.getItem(k);LS.setItem(k,typeof v==='string'?v:JSON.stringify(v));n++}catch(e){}
+      });
+      return {saved:saved,n:n};
+    }
+    function restore(b){try{Object.keys(b.saved).forEach(function(k){if(b.saved[k]==null)LS.removeItem(k);else LS.setItem(k,b.saved[k])})}catch(e){}}
+    try{
+      var r=await sb.rpc('emp_perf_get');
+      if(r&&!r.error&&r.data){
+        var d=r.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){}}
+        if(d&&d.ok&&d.rows&&Object.keys(d.rows).length){
+          var b1=seed({
+            'attapp:cfg.v2':d.cfg||null,
+            'attapp:perf.v1':(d.crit&&d.crit.length)?{next:d.crit.length+1,list:d.crit}:null,
+            'attapp:emp.v2':(d.empv2&&d.empv2.list&&d.empv2.list.length)?{next:2,list:d.empv2.list}:null,
+            'attapp:perffacday.v1':{rows:d.rows}
+          });
+          var o1=null;
+          try{var s1=empHomeSlice({id:eid});if(s1&&s1.rows&&s1.rows.length)o1={pct:s1.pct,rows:s1.rows}}catch(e){}
+          restore(b1);
+          if(o1)return o1;
+        }
+      }
+    }catch(e){}
+    var org=(row&&row.org_id)||(typeof ORG!=='undefined'&&ORG&&ORG.id)||null;
+    if(!org)return null;
+    var q=await sb.from('app_data').select('k,v').eq('org_id',org).in('k',['attapp:perffacday.v1','attapp:perf.v1','attapp:cfg.v2','attapp:emp.v2']);
+    if(!q||q.error||!q.data||!q.data.length)return null;
+    var put={};
+    q.data.forEach(function(x){var v=(x.v&&typeof x.v.s==='string')?x.v.s:null;if(v)put[x.k]=v});
+    if(!put['attapp:perffacday.v1'])return null;
+    var b2=seed(put),o2=null;
+    try{var s2=empHomeSlice({id:eid});if(s2&&s2.rows&&s2.rows.length)o2={pct:s2.pct,rows:s2.rows}}catch(e){}
+    restore(b2);
+    return o2;
+  }catch(e){return null}
+}
+try{window.__empPerfDirect=empPerfDirect}catch(e){}
 /* x173: تقييم الموظف يوصل لشاشته لحظة ما المدير يسجّل — نفس المصدر (PFEVAL07) من غير انتظار مزامنة يدوية */
 async function pushEmpHomeAll(){
  try{
   if(typeof ORG==='undefined'||!ORG||!ORG.id)return;
   if(!(ORG.role==='owner'||ORG.role==='manager'))return;
+  if(!window.__mpAutoLink){window.__mpAutoLink=1;try{await sb.rpc('emp_autolink',{p_org:ORG.id})}catch(e){}}
   var E=emps();if(!E.length)return;
   var er=await sb.from('employees').select('id,data').eq('org_id',ORG.id);var rows=(er&&er.data)||[];
   for(var i=0;i<E.length;i++){
@@ -5911,6 +5960,7 @@ async function decideJoin(j,ok,btns){
     addLocalEmployee(j);await syncEmployees()}
   }
   var r=await sb.rpc('decide_join',{p_id:j.id,p_ok:ok});if(r.error)throw r.error;
+  if(ok){try{await sb.rpc('emp_autolink',{p_org:ORG.id,p_email:String(j.email||'')||null})}catch(e){}}
   toast(ok?x('jr_done'):x('jr_rej'));
   if(ok){setTimeout(function(){location.reload()},900)}else{await loadJR();homeX(true)}
  }catch(e){toast(errText(e));btns.forEach(function(b){b.disabled=false})}}
@@ -6065,31 +6115,39 @@ function empFlags(){
 
 /* x176: حلّ صف الموظف وربطه بالحساب تلقائيًا أول دخول — بالترتيب:
    user_id → claim_employee (ربط على السيرفر) → الإيميل → الهاتف، وأول ما نلاقيه بندوّن user_id عليه. */
+/* x184: never assume the employees columns - try the full set once, fall back to the guaranteed ones */
+var __empColsCache=null;
+async function empCols(){
+ if(__empColsCache)return __empColsCache;
+ var full='id,name,org_id,user_id,email,phone,view_enabled,can_checkin,can_view_perf,can_view_att,data';
+ try{var t=await sb.from('employees').select(full).limit(1);if(t&&!t.error){__empColsCache=full;return full}}catch(e){}
+ __empColsCache='id,name,org_id,user_id,data';return __empColsCache;
+}
 async function empResolveRow(){
  var row=null,uid=(typeof USER!=='undefined'&&USER&&USER.id)||null;
  if(!uid)return null;
- var COLS='id,name,user_id,email,phone,view_enabled,can_checkin,can_view_perf,can_view_att,data';
- try{var a=await sb.from('employees').select(COLS).eq('user_id',uid).limit(1);row=(a&&a.data&&a.data[0])||null}catch(e){}
- if(row)return row;
+ var COLS='id,name,org_id,user_id,email,phone,view_enabled,can_checkin,can_view_perf,can_view_att,data';
+ try{var a=await sb.from('employees').select(await empCols()).eq('user_id',uid).limit(1);row=(a&&a.data&&a.data[0])||null}catch(e){}
+ if(row){try{window.__mpEmpRow=row}catch(e){}return row}
  try{
   if(window.__mpClaimTried)throw 0;window.__mpClaimTried=1;
   var c=await sb.rpc('claim_employee');var d=c&&c.data;var cand=d&&(d.id?d:(Array.isArray(d)?d[0]:null));
   if(cand&&cand.id){
-   try{var b0=await sb.from('employees').select(COLS).eq('id',cand.id).limit(1);row=(b0&&b0.data&&b0.data[0])||cand}catch(e){row=cand}
+   try{var b0=await sb.from('employees').select(await empCols()).eq('id',cand.id).limit(1);row=(b0&&b0.data&&b0.data[0])||cand}catch(e){row=cand}
   }
  }catch(e){}
  if(!row){
   var em=String((USER&&USER.email)||'').toLowerCase();
-  if(em){try{var b=await sb.from('employees').select(COLS).ilike('email',em).limit(1);row=(b&&b.data&&b.data[0])||null}catch(e){}}
+  if(em){try{var b=await sb.from('employees').select(await empCols()).ilike('email',em).limit(1);row=(b&&b.data&&b.data[0])||null}catch(e){}}
  }
  if(!row){
   var ph=String((USER&&(USER.phone||(USER.user_metadata&&USER.user_metadata.phone)))||'').replace(/\D/g,'');
   if(ph.indexOf('20')===0&&ph.length>10)ph='0'+ph.slice(2);
   if(ph.length>11)ph=ph.slice(-11);
-  if(ph){try{var c2=await sb.from('employees').select(COLS).eq('phone',ph).limit(1);row=(c2&&c2.data&&c2.data[0])||null}catch(e){}}
+  if(ph){try{var c2=await sb.from('employees').select(await empCols()).eq('phone',ph).limit(1);row=(c2&&c2.data&&c2.data[0])||null}catch(e){}}
  }
  if(row&&!row.user_id){try{var u=await sb.from('employees').update({user_id:uid}).eq('id',row.id);if(!(u&&u.error))row.user_id=uid}catch(e){}}
- try{window.__mpNoEmpRow=row?0:1}catch(e){}
+ try{window.__mpNoEmpRow=row?0:1;window.__mpEmpRow=row}catch(e){}
  return row;
 }
 
@@ -6150,6 +6208,7 @@ function rendEmp(P,photo){
   (async function(){
    var D=null;try{D=await empFlags()}catch(e){}
    if(!D)return;
+   if(!D.rows||!D.rows.length){try{var _dp=await empPerfDirect();if(_dp&&_dp.rows&&_dp.rows.length){D.pct=_dp.pct;D.rows=_dp.rows}}catch(e){}}
    var f=D.flags||{};
    if(f.checkin===false){var c0=document.getElementById('emp-col-chk');if(c0)c0.innerHTML='<h2>'+IC.pin+esc(t('empv'))+'</h2><div class="gt-hint">'+esc(LL('تسجيل الحضور مش مفعّل لحسابك. كلّم المدير.','Check-in is not enabled for your account. Ask your manager.'))+'</div>'}
    if(f.perf===false){var p0=document.getElementById('emp-col-perf');if(p0)p0.innerHTML='<h2>'+esc(LL('أداء الموظف','My performance'))+'</h2><div class="gt-hint">'+esc(LL('تقييم الأداء مش ظاهر لحسابك. كلّم المدير.','Performance is not visible for your account. Ask your manager.'))+'</div>'}
@@ -6158,7 +6217,7 @@ function rendEmp(P,photo){
       الموظفين والفروع، وده بيانات منشأة مش مسموح بيها للموظف. يرجع بعد قرار عبودي. */
    var host=document.getElementById('emp-perf-host');
    if(host){
-    if(!D.rows||!D.rows.length){host.innerHTML='<div class="gt-hint">'+esc(LL('مفيش تقييم متزامن على شاشتك. لو ليك تقييم، اطلب من المدير يفتح التطبيق عنده مرة.','No evaluation has synced to your screen yet. If you have one, ask your manager to open the app once.'))+'</div>'}
+    if(!D.rows||!D.rows.length){host.innerHTML='<div class="gt-hint">'+esc(LL('مفيش تقييم مسجل لسه.','No evaluation recorded yet.'))+'</div>'}
     else{window.XM_EMP_PERF(host,D.pct,D.rows)}
    }
   })();
@@ -7441,8 +7500,10 @@ window.__accOpen=function(){
     if(_det&&(_raw==='service-key-invalid'||_raw==='grant-missing'||_raw==='member-insert'||_raw==='service-key-wrong'))return err(_msg+': '+_det.slice(0,90));
     return err(_msg);
    }
+   try{window.__mpAccLink=0;var _al=await sb.rpc('emp_autolink',{p_org:ORG.id,p_name:n,p_phone:ph,p_email:(em0||null)});var _ar=(_al&&_al.data&&_al.data.rows)||[];for(var _i=0;_i<_ar.length;_i++){if(_ar[_i]&&_ar[_i].linked){window.__mpAccLink=1;break}}}catch(e){window.__mpAccLink=0}
    var out=host.querySelector('#acc-out');
    out.innerHTML='<div class="acc-m"><b>'+(d.reused?'الحساب كان موجود واتربط دلوقتي.':'اتعمل الحساب.')+'</b><div style="margin-top:8px;font-size:13px">'+esc(n)+' · '+esc(roles.filter(function(x){return x.k===role})[0].l)+'</div><div style="font-size:13px">يدخل بالاسم ده أو بالموبايل: <b dir="ltr">'+esc(ph)+'</b></div><div class="acc-pw" id="acc-pwv">'+esc(d.password)+'</div><button type="button" class="acc-chip" id="acc-cp">انسخ كلمة المرور</button><div style="font-size:12px;color:#8a6d3b;margin-top:8px">كلمة المرور دي بتظهر مرة واحدة بس. لو ضاعت، اعمل «كلمة مرور جديدة» من نفس الشاشة.</div></div>';
+   if(role==='employee'&&!window.__mpAccLink){try{out.insertAdjacentHTML('beforeend','<div class="acc-e">الحساب اتعمل بس مش اتقرن بملف الموظف. ضيف الموظف من شاشة «الموظفين» بنفس الاسم والموبايل والربط هيتم لوحده.</div>')}catch(e){}}
    var cp=out.querySelector('#acc-cp');if(cp)cp.onclick=function(){try{navigator.clipboard.writeText(d.password);cp.textContent='اتنسخت ✓'}catch(e){cp.textContent='اضغط مطوّلاً لنسخها'}};
    try{window.__oplog&&window.__oplog({area:'employees',action:'إنشاء حساب',empName:n,branch:brs.join(','),note:role,after:'حساب جديد'})}catch(e){}
    host.querySelector('#acc-n').value='';host.querySelector('#acc-p').value='';try{host.querySelector('#acc-em').value=''}catch(e){};host.querySelector('#acc-w').value=accGen();picked={};[].forEach.call(host.querySelectorAll('#acc-b .acc-chip'),function(x){x.classList.remove('on')});
@@ -10046,7 +10107,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x183';
+ var BUILD='v9-0-91-x184';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -17172,6 +17233,24 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
+/* v9-0-91-x184: avatar inside the card, centred; the score ring sits under it, nothing overlaps */
+(function(){try{
+ if(document.getElementById('xm-av121-css'))return;
+ var st=document.createElement('style');st.id='xm-av121-css';
+ st.textContent='html body #root .gc-card.xm-avcard{padding:16px 12px 14px!important;min-height:auto!important;overflow:hidden!important;gap:6px!important}html body #root .gc-card.xm-avcard .gc-av{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important;margin:0 auto!important;width:120px!important;height:120px!important;min-width:120px!important;min-height:120px!important;font-size:38px!important;order:1!important;z-index:1!important;border-radius:50%!important;box-shadow:0 4px 12px rgba(30,86,104,.14)!important}html body #root .gc-card.xm-avcard .emp-donut{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;margin:2px auto 44px!important;width:64px!important;height:64px!important;order:2!important;z-index:1!important}html body #root .gc-card.xm-avcard .gc-name{order:3!important;margin-top:2px!important;text-align:center!important;font-size:13.5px!important}html body #root .gc-card.xm-avcard .gc-job{order:4!important;position:relative!important;inset:auto!important;top:auto!important;right:auto!important;left:auto!important;max-width:none!important;justify-content:center!important;text-align:center!important;white-space:nowrap!important}html body #root .gc-card.xm-avcard .gc-tags{order:5!important;position:relative!important;inset:auto!important;bottom:auto!important;left:auto!important;right:auto!important;margin:0!important;justify-content:center!important;flex-direction:row!important;flex-wrap:wrap!important;max-width:none!important}html body #root .gc-card.xm-avcard>.att-chip{order:6!important;position:relative!important;inset:auto!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;transform:none!important;margin:0 auto!important}html body #root .gc-card.xm-avcard .pfbest64{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important;order:0!important;margin:0 auto!important}html body #root .gc-grid{row-gap:16px!important;gap:16px 14px!important}@media (max-width:600px){html body #root .gc-card.xm-avcard{padding:14px 10px 12px!important}html body #root .gc-card.xm-avcard .gc-av{width:104px!important;height:104px!important;min-width:104px!important;min-height:104px!important;font-size:33px!important}html body #root .gc-grid{row-gap:14px!important;gap:14px 12px!important}}';
+ (document.head||document.documentElement).appendChild(st);
+}catch(e){}})();
+
+
+
+
+/* v9-0-91-x184: text inputs follow the language direction (Arabic right, English left) */
+(function(){try{
+ if(document.getElementById('xm-rtl184-css'))return;
+ var st=document.createElement('style');st.id='xm-rtl184-css';
+ st.textContent='html[dir=rtl] body input:not([dir=ltr]):not([type=tel]):not([type=email]):not([type=password]):not([type=number]):not([type=time]):not([type=date]),html[dir=rtl] body textarea{text-align:right!important}html[dir=ltr] body input:not([dir=ltr]),html[dir=ltr] body textarea{text-align:left!important}';
+ (document.head||document.documentElement).appendChild(st);
+}catch(e){}})();
 /* v9-0-91-x145: «الأداء اليومي» tab removed from the performance tab strip (daily scoring stays on the Attendance page) */
 (function(){try{
  var st=document.createElement('style');st.id='xm-pfd-off';
