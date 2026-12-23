@@ -4961,6 +4961,8 @@ function vAdmOfflineGate(){
 function mpNetLog(step,err){try{var K='attapp:netlog.v1',a=[];try{a=JSON.parse(LS.getItem(K)||'[]')||[]}catch(x){a=[]} a.push({at:new Date().toISOString(),step:String(step),msg:String((err&&(err.message||err.error_description))||err||'').slice(0,160)}); if(a.length>40)a=a.slice(-40);LS.setItem(K,JSON.stringify(a))}catch(e){}}
 function mpRetry(fn,ms,step){var t=function(){return Promise.resolve().then(fn)};return t().catch(function(e){try{mpNetLog('retry:'+(step||'?'),e)}catch(x){}return new Promise(function(r){setTimeout(r,ms||500)}).then(t)})}
 async function route(){
+ /* x180: قرار واحد لكل جلسة — مفيش إعادة تقييم بعد ما شاشة الموظف ترسم (ده كان بيعمل الوميض) */
+ try{if(window.__mpEmpPainted===1)return}catch(e){}
  if(!window.__mpViewer){try{window.__mpViewTabs=null}catch(e){}}
  if(typeof navigator!=='undefined'&&navigator.onLine===false){var _or2='';try{_or2=sessionStorage.getItem('mp.role')||''}catch(e){}if(_or2==='adm'&&window.__mpIsEmp!==1&&localStorage.getItem('mp.isadm')==='1'){try{vAdmOfflineGate();return}catch(e){}}if(_or2==='org'){try{if(gate)gate.hidden=true;window.__mpAppShow&&window.__mpAppShow()}catch(e){}return}try{if(gate)gate.hidden=false;vOfflineRole()}catch(e){try{if(gate)gate.hidden=true;window.__mpAppShow&&window.__mpAppShow()}catch(e2){}}return}
  show(vLoading);gate.hidden=false;
@@ -6012,8 +6014,7 @@ function payrollEntry(){
 function vEmployee(){vEmployee2()}
 function vLogin(n){vLogin2(n)}
 async function vEmployee2(){
- /* x179: رسم واحد — تحميل بس لو مفيش حاجة مرسومة */
- try{if(!gate.querySelector('.gt-w')&&!gate.querySelector('.gt-c'))show(vLoading)}catch(e){}
+ /* x180: مفيش أي رسم تاني قبل النهائي — شاشة التحميل بترسمها route() مرة واحدة */
  var r=await sb.rpc('my_status');if(r.error)return show(function(){vError(errText(r.error))});
  ME=r.data||{};
  /* x176: الاسم من نفس دالة حلّ صف الموظف وربطه */
@@ -6093,7 +6094,9 @@ function empHeader(nm){
   if(!b)return;
   window.__empHead=b;
   if(t&&b.parentNode!==t)t.insertBefore(b,t.firstChild);
-  if(nm){var sp=b.querySelector('span');if(sp)sp.textContent=nm}
+  /* x181: الزرار مختصر — «حسابي» بس. الاسم الكامل مرة واحدة جوه القايمة */
+  var sp=b.querySelector('span');if(sp)sp.textContent=LL('حسابي','Account');
+  try{b.title=nm||''}catch(e){}
  }catch(e){}
 }
 function empBlocked(){
@@ -6102,6 +6105,7 @@ function empBlocked(){
  '<div class="gt-c"><h2>'+IC.pin+esc(LL('الدخول للتطبيق','App access'))+'</h2><div class="gt-hint">'+esc(LL('مش مسموح لك بالدخول للتطبيق. كلّم المدير يفعّل لك صلاحية الدخول.','You are not allowed to access the app. Ask your manager to enable access for you.'))+'</div></div>';
  frame(h,true);
  try{empHeader(nm)}catch(e){}
+ try{window.__mpEmpPainted=1}catch(e){}
 }
 function rendEmp(P,photo){
  var F=(ME&&ME.facilities)||[],linked=F.filter(function(f){return f.status==='approved'&&f.linked}),legacy=(!P&&window.__mpIsEmp!==1),en=lang()==='en';
@@ -6130,6 +6134,7 @@ function rendEmp(P,photo){
  frame(h,true);
  try{var w0=gate.querySelector('.gt-w');if(w0)w0.classList.add('gt-w-wide')}catch(e){}
  try{empHeader(DN)}catch(e){}
+ try{window.__mpEmpPainted=1}catch(e){}
  /* x166: تعبئة عمود الأداء بمكوّن التطبيق نفسه + تطبيق الصلاحيات */
  try{
   EMPCSS();
@@ -10032,7 +10037,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x179';
+ var BUILD='v9-0-91-x181';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
