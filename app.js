@@ -10046,7 +10046,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x141';
+ var BUILD='v9-0-91-x142';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -16902,7 +16902,7 @@ function PFBONUM06(p){
   var cur=null,pop=null,ov=null,btns={},selPad=null;
   function labelOf(s){var o=s.options[s.selectedIndex];return o?(o.textContent||'').trim():''}
   function visible(el){if(!el)return false;var r=el.getBoundingClientRect();if(r.width<8||r.height<8)return false;var c=getComputedStyle(el);return c.display!=='none'&&c.visibility!=='hidden'}
-  function place(b,s){var r=s.getBoundingClientRect();var c=b.__px||(b.__px={});var v={left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',fontSize:getComputedStyle(s).fontSize};for(var p in v){if(c[p]!==v[p]){c[p]=v[p];b.style[p]=v[p]}}}
+  function place(b,s){var r=s.getBoundingClientRect();var c=b.__px||(b.__px={});var L=Math.round(r.left),T=Math.round(r.top),W=Math.round(r.width),H=Math.round(r.height);var off=(H<8||W<8||T+r.height<2||T>window.innerHeight-2);var disp=off?'none':'';if(b.__disp!==disp){b.__disp=disp;b.style.display=disp}if(off)return;var v={left:L+'px',top:T+'px',width:W+'px',height:H+'px',fontSize:getComputedStyle(s).fontSize};for(var p in v){if(c[p]!==v[p]){c[p]=v[p];b.style[p]=v[p]}}}
   var lastRef=0;
   function refresh(){
     if(!document.body)return;
@@ -17066,7 +17066,7 @@ function PFBONUM06(p){
  }catch(e){}
 })();
 
-/* v9-0-91-x141: employee card avatar — double size, own layer above the card, centered and lifted, name below with clear space */
+/* v9-0-91-x142: employee card avatar — double size, own layer above the card, centered and lifted, name below with clear space */
 (function(){
  try{
   if(window.__xmAv117)return; window.__xmAv117=1;
@@ -17094,7 +17094,7 @@ function PFBONUM06(p){
  }catch(e){}
 })();
 
-/* v9-0-91-x141: avatar back inside the card (centred), doubled size kept */
+/* v9-0-91-x142: avatar back inside the card (centred), doubled size kept */
 (function(){try{
  if(document.getElementById('xm-av118-css'))return;
  var st=document.createElement('style');st.id='xm-av118-css';
@@ -17102,7 +17102,7 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
-/* v9-0-91-x141: avatar overlaps the card's top edge by ~30px only, size stays doubled */
+/* v9-0-91-x142: avatar overlaps the card's top edge by ~30px only, size stays doubled */
 (function(){try{
  if(document.getElementById('xm-av119-css'))return;
  var st=document.createElement('style');st.id='xm-av119-css';
@@ -17110,7 +17110,7 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
-/* v9-0-91-x141: avatar sits inside the card, overlapping the top edge by 30px, spacing of x117 kept */
+/* v9-0-91-x142: avatar sits inside the card, overlapping the top edge by 30px, spacing of x117 kept */
 (function(){try{
  if(document.getElementById('xm-av120-css'))return;
  var st=document.createElement('style');st.id='xm-av120-css';
@@ -17118,7 +17118,7 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
-/* v9-0-91-x141: «الأداء اليومي» tab removed from the performance tab strip (daily scoring stays on the Attendance page) */
+/* v9-0-91-x142: «الأداء اليومي» tab removed from the performance tab strip (daily scoring stays on the Attendance page) */
 (function(){try{
  var st=document.createElement('style');st.id='xm-pfd-off';
  st.textContent='html body .att-subtabs [data-mp-pfd]{display:none!important;visibility:hidden!important;width:0!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;flex:0 0 0!important;overflow:hidden!important}';
@@ -17127,7 +17127,7 @@ function PFBONUM06(p){
  setTimeout(strip,700);setTimeout(strip,1600);setTimeout(strip,3200);setTimeout(strip,6000);
 }catch(e){}})();
 
-/* v9-0-91-x141: 430 — roomier gap between the two performance tabs and the icon kept inside the tab */
+/* v9-0-91-x142: 430 — roomier gap between the two performance tabs and the icon kept inside the tab */
 (function(){
  function apply(){
   try{
@@ -17153,7 +17153,7 @@ function PFBONUM06(p){
  setTimeout(apply,700);setTimeout(apply,1600);setTimeout(apply,3200);setTimeout(apply,6000);
 })();
 
-/* v9-0-91-x141: read-only probe used to verify day scores (no UI, no writes) */
+/* v9-0-91-x142: read-only probe used to verify day scores (no UI, no writes) */
 try{window.__pfDay122=function(emp,d){try{return PFDAYSCORE07(emp,d,PFFACEMPS07(emp))}catch(e){return null}};}catch(e){}
 
 try{window.__pfDflt122=function(crit,row,monthly){return PFDFLT06(crit,row,monthly)};}catch(e){}
