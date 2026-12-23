@@ -6074,6 +6074,7 @@ async function empResolveRow(){
   if(ph){try{var c2=await sb.from('employees').select(COLS).eq('phone',ph).limit(1);row=(c2&&c2.data&&c2.data[0])||null}catch(e){}}
  }
  if(row&&!row.user_id){try{var u=await sb.from('employees').update({user_id:uid}).eq('id',row.id);if(!(u&&u.error))row.user_id=uid}catch(e){}}
+ try{window.__mpNoEmpRow=row?0:1}catch(e){}
  return row;
 }
 function rendEmp(P,photo){
@@ -6081,7 +6082,12 @@ function rendEmp(P,photo){
  var stTxt=function(f){return f.status==='pending'?x('st_pending'):f.status==='rejected'?x('st_rejected'):(f.linked?x('st_approved'):x('st_notlinked'))},stCls=function(f){return f.status==='rejected'?'bad':f.status==='pending'?'wait':'ok'};
  var h=tickerHtml();
  var DN=String((P&&P.full_name)||window.__mpDispName||(function(){try{return localStorage.getItem('mp.dispname')||''}catch(e){return ''}})()||'').trim();
- try{if(window.__mpIsEmp===1){barCloud(DN,'');}}catch(e){}
+ /* x178: لو مفيش صف موظف خالص، الاسم من جلسة الحساب نفسها — «؟» ممنوعة */
+ if(!DN){try{var _um=(USER&&USER.user_metadata)||{};DN=String(_um.full_name||_um.name||_um.display_name||'').trim();
+  if(!DN){var _em=String((USER&&USER.email)||'');if(_em&&_em.indexOf('@')>0)DN=_em.split('@')[0]}
+  if(DN){window.__mpDispName=DN;try{localStorage.setItem('mp.dispname',DN)}catch(e){}}}catch(e){}}
+ if(!DN)DN=LL('موظف','Employee');
+ /* x178: البار وقايمة «حسابي» مش مشروطة بحاجة — أي حساب على شاشة الموظف بيلاقيها */ try{barCloud(DN,'')}catch(e){}
  h+='<div class="xt-me"><div class="xt-ph">'+(photo?'<img src="'+esc(photo)+'" alt="">':'<span>'+esc((DN||'?').charAt(0))+'</span>')+'</div><div><small>'+esc(x('hi'))+'</small><b>'+esc(DN||'')+'</b></div></div>';
  if(linked.length||legacy||window.__mpIsEmp===1){
   h+='<div class="xm-emp2">'+
@@ -6127,7 +6133,7 @@ function rendEmp(P,photo){
   $('#bi',gate).disabled=$('#bo',gate).disabled=false}}
  if($('#bi',gate)){$('#bi',gate).onclick=act('in');$('#bo',gate).onclick=act('out');mine()}
  async function mine(){var r=await sb.from('attendance_days').select('day,first_in,last_out,late_min,early_min').order('day',{ascending:false}).limit(400);
-  if(r.error||!r.data||!r.data.length){var _mh=document.getElementById('mine');if(_mh)_mh.innerHTML='<div class="gt-c"><h2>'+esc(t('my'))+'</h2><div class="gt-hint">'+esc(LL('مفيش سجلات حضور لسه.','No attendance records yet.'))+'</div></div>';return}
+  if(r.error||!r.data||!r.data.length){var _mh=document.getElementById('mine');if(_mh)_mh.innerHTML='<div class="gt-c"><h2>'+esc(t('my'))+'</h2><div class="gt-hint">'+esc(window.__mpNoEmpRow===1?LL('مفيش سجل حضور مرتبط بحسابك. اطلب من المدير يربط حسابك بملف الموظف.','No attendance record is linked to your account. Ask your manager to link your account to your employee record.'):LL('مفيش سجلات حضور لسه.','No attendance records yet.'))+'</div></div>';return}
   var _mos=[];r.data.forEach(function(z){var m=String(z.day||'').slice(0,7);if(m&&_mos.indexOf(m)<0)_mos.push(m)});
   var _cur=(window.__empMo&&_mos.indexOf(window.__empMo)>=0)?window.__empMo:_mos[0];
   window.__empMo=_cur;
@@ -7541,8 +7547,8 @@ function amTick(){
   [].forEach.call(document.querySelectorAll('[data-xah]'),function(e){e.style.display='';e.removeAttribute('data-xah')})}}
 function amGo(k){AM.sub=k;var c=document.getElementById('xa-tab');var f=amFind();if(f&&!/is-on/.test(f.o.className)){f.o.click()}AM.was=true;setTimeout(amTick,80);setTimeout(amTick,400);setTimeout(function(){try{if(document.getElementById('xa-sub'))return;amTick();if(!document.getElementById('xa-sub')&&k==='cloud'&&typeof openPanel==='function'){try{openPanel()}catch(_e1){}return}if(!document.getElementById('xa-sub')&&k==='team'&&typeof openTeam==='function')openTeam()}catch(e){}},500)}
 function amDd(){
- var own=ORG&&ORG.role==='owner',adm=!ORG&&IS_ADMIN&&!gate.hidden&&!!gate.querySelector('#ad-b'),who=(adm&&gate.querySelector('.gt-tools'))||(window.__mpIsEmp===1&&gate.querySelector('.gt-tools'))||document.querySelector('#mp-bar .mp-bar-r'),b=document.getElementById('xa-dd');
- if(!(adm||window.__mpIsEmp===1||((document.getElementById('mp-gate')||gate||{}).hidden)||(window.__attUser&&window.__attUser()))){if(b)b.style.display='none';var m0=document.getElementById('xa-dm');if(m0)m0.classList.remove('on');return}
+ var _empScr=!!(gate&&gate.querySelector('.xt-me')),own=ORG&&ORG.role==='owner',adm=!ORG&&IS_ADMIN&&!gate.hidden&&!!gate.querySelector('#ad-b'),who=(adm&&gate.querySelector('.gt-tools'))||((window.__mpIsEmp===1||_empScr)&&gate.querySelector('.gt-tools'))||document.querySelector('#mp-bar .mp-bar-r'),b=document.getElementById('xa-dd');
+ if(!(adm||window.__mpIsEmp===1||_empScr||((document.getElementById('mp-gate')||gate||{}).hidden)||(window.__attUser&&window.__attUser()))){if(b)b.style.display='none';var m0=document.getElementById('xa-dm');if(m0)m0.classList.remove('on');return}
  try{var _mm=document.getElementById('xa-dm');if(_mm&&_mm.classList.contains('on')&&AMSIG!=='ready'){var _st=amSnap();if(_st.ready)amPaint(_mm,document.getElementById('xa-dd'))}}catch(e){}
  if(b&&b.style.display==='none')b.style.display=''
  if(!who)return;
@@ -7637,7 +7643,7 @@ function amPaint(m,b){if(!m||!b)return;var st=amSnap();
     The role is cached (attapp:amrole.v1) so the owner items are there on the very first frame. */
  AMSIG=st.ready?'ready':'cached';var own=st.own,adm=st.adm;
   var it=(st.ready&&own)?[['acc','users',LL('إضافة حساب موظف','Add employee account')],['team','users',LL('فريق الإدارة','Management team')],['my','coin',LL('أموالي','My Money')],['sub','crown',LL('اشتراكي','My subscription')],['cloud','cloud',LL('النسخة الاحتياطية / السحابة','Backup / Cloud')]]:((st.ready&&adm&&typeof ADM!=='undefined'&&ADM.role==='owner')?[['pa','users',LL('فريق النظام','System team')]]:[]);
-  var ac=[['name','user',LL('تعديل الاسم','Edit name')],['pw','lock',LL('تغيير كلمة المرور','Change password')],].concat((adm||window.__mpIsEmp===1)?[]:[['leave','leave',LL('مغادرة منشأة','Leave a facility')]]).concat([['out','out',LL('تسجيل الخروج','Sign out')]]);
+  var ac=[['name','user',LL('تعديل الاسم','Edit name')],['pw','lock',LL('تغيير كلمة المرور','Change password')],].concat((adm||window.__mpIsEmp===1||(function(){try{return !!(gate&&gate.querySelector('.xt-me'))}catch(e){return false}})())?[]:[['leave','leave',LL('مغادرة منشأة','Leave a facility')]]).concat([['out','out',LL('تسجيل الخروج','Sign out')]]);
   var nm0=(AMNAME||(ME&&ME.profile&&ME.profile.full_name)||window.__mpDispName||(document.querySelector('#mp-bar .mp-who b')||{}).textContent||'').trim(),em0=__dispEmail();
   m.dir=dirOf();m.innerHTML='<div class="xa-me"><i>'+esc((nm0||em0||'?').charAt(0))+'</i><div><b id="xa-nm">'+esc(nm0||em0)+'</b><small dir="ltr">'+esc(em0)+'</small></div></div>'+
    it.map(function(a){return '<button type="button" data-s="'+a[0]+'">'+DDI[a[1]]+'<span>'+esc(a[2])+'</span></button>'}).join('')+(it.length?'<hr>':'')+
@@ -9995,7 +10001,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x176';
+ var BUILD='v9-0-91-x178';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -10372,6 +10378,18 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
  function lg29(){try{var g=document.getElementById('mp-gate');var on=!!(g&&!g.hidden);document.documentElement.classList.toggle('xm-login',on)}catch(e){}}
  setInterval(lg29,600);lg29();
 })();
+/* x177: زرار العين ما يتحركش وقت الهوفر (كان transform:none بيشيل translateY(-50%) فينزل برة الحقل)
+   والتأثير لون/خلفية بس. وكمان مسافة على جهة بداية حقل الباسورد عشان النقط تبان بعيدة عن الحرف. */
+(function(){try{
+ if(window.__xmA177)return;window.__xmA177=1;
+ var st=document.createElement('style');st.id='xm-a177';
+ st.textContent=
+ '#mp-gate .xt-pw .xt-eye:hover,#mp-gate .xt-pw .xt-eye:focus,#mp-gate .xt-pw .xt-eye:focus-visible,#mp-gate .xt-pw .xt-eye:active{transform:translateY(-50%)!important;translate:none!important;top:50%!important;bottom:auto!important;margin:0!important;padding:0!important;width:32px!important;height:32px!important;min-height:0!important;max-height:32px!important;box-sizing:border-box!important;inset-inline-end:7px!important;background:#d7edf5!important;border:1px solid #a9d7e5!important;color:#0d6f88!important;box-shadow:none!important;filter:none!important;border-radius:50%!important}'+
+ '#mp-gate .xt-pw .xt-eye:hover svg,#mp-gate .xt-pw .xt-eye:focus svg,#mp-gate .xt-pw .xt-eye:active svg{transform:none!important}'+
+ '#mp-gate .xt-pw input{padding-inline-start:18px!important;padding-inline-end:48px!important}';
+ document.head.appendChild(st);
+}catch(e){}})();
+
 
 /* ===== v8-5-31 =====
    1) top-bar logo (far left of the turquoise bar): same 3D look as the banner card logo.
