@@ -5012,7 +5012,6 @@ async function route(){
     بنحاول نلاقي صف الموظف بـ user_id، وبعدين بالإيميل، وبعدين بالاسم،
     وأول ما نلاقيه بنعتبره موظف ونجيب اسمه عشان شاشته ترسم كاملة (اسم + سجلي + قايمة الحساب). */
  try{window.__mpAcctOk=0}catch(e){}
- try{await mpRetry(function(){return sb.rpc('claim_employee')},500,'claim_employee')}catch(ec){mpNetLog('claim_employee',ec)}
  try{
   var _row=null;try{_row=await empResolveRow()}catch(e0){}
   if(_row){
@@ -6013,13 +6012,18 @@ function payrollEntry(){
 function vEmployee(){vEmployee2()}
 function vLogin(n){vLogin2(n)}
 async function vEmployee2(){
- show(vLoading);
+ /* x179: رسم واحد — تحميل بس لو مفيش حاجة مرسومة */
+ try{if(!gate.querySelector('.gt-w')&&!gate.querySelector('.gt-c'))show(vLoading)}catch(e){}
  var r=await sb.rpc('my_status');if(r.error)return show(function(){vError(errText(r.error))});
  ME=r.data||{};
  /* x176: الاسم من نفس دالة حلّ صف الموظف وربطه */
  try{if(!(ME.profile&&String(ME.profile.full_name||'').trim())&&USER&&USER.id){var _r2=await empResolveRow();var _nm=String((_r2&&_r2.name)||'').trim();if(_nm){window.__mpDispName=_nm;try{localStorage.setItem('mp.dispname',_nm)}catch(e){}ME.profile=ME.profile||{};ME.profile.full_name=_nm}}}catch(e){}
  await loadAnn();
  var P=ME.profile,photo=P&&P.photo_path?await signed(P.photo_path):null;
+ /* x179: قرار البوابة مرة واحدة قبل الرسم */
+ var _F=null;try{_F=await empFlags()}catch(e){}
+ try{window.__mpEmpFlags=_F}catch(e){}
+ if(_F&&_F.flags&&_F.flags.app===false){return show(function(){empBlocked()})}
  show(function(){rendEmp(P,photo)})}
 /* x166: ترتيب شاشة الموظف بس — نفس العناصر الموجودة. يمين الحضور، شمال الأداء، والجدول تحتهم. */
 function EMPCSS(){
@@ -6058,6 +6062,7 @@ async function empResolveRow(){
  try{var a=await sb.from('employees').select(COLS).eq('user_id',uid).limit(1);row=(a&&a.data&&a.data[0])||null}catch(e){}
  if(row)return row;
  try{
+  if(window.__mpClaimTried)throw 0;window.__mpClaimTried=1;
   var c=await sb.rpc('claim_employee');var d=c&&c.data;var cand=d&&(d.id?d:(Array.isArray(d)?d[0]:null));
   if(cand&&cand.id){
    try{var b0=await sb.from('employees').select(COLS).eq('id',cand.id).limit(1);row=(b0&&b0.data&&b0.data[0])||cand}catch(e){row=cand}
@@ -6077,6 +6082,27 @@ async function empResolveRow(){
  try{window.__mpNoEmpRow=row?0:1}catch(e){}
  return row;
 }
+
+/* x179: الهيدر مملوك لدالة واحدة — تُبنى مرة وتُعاد لصق نفس العقدة بعد أي رسم. */
+function empHeader(nm){
+ try{
+  window.__empHeadOn=1;
+  var t=gate.querySelector('.gt-tools');
+  try{if(typeof amDd==='function')amDd()}catch(e){}
+  var b=document.getElementById('xa-dd');
+  if(!b)return;
+  window.__empHead=b;
+  if(t&&b.parentNode!==t)t.insertBefore(b,t.firstChild);
+  if(nm){var sp=b.querySelector('span');if(sp)sp.textContent=nm}
+ }catch(e){}
+}
+function empBlocked(){
+ var nm=String(window.__mpDispName||'').trim();
+ var h=tickerHtml()+'<div class="xt-me"><div class="xt-ph"><span>'+esc((nm||'م').charAt(0))+'</span></div><div><small>'+esc(x('hi'))+'</small><b>'+esc(nm||LL('موظف','Employee'))+'</b></div></div>'+
+ '<div class="gt-c"><h2>'+IC.pin+esc(LL('الدخول للتطبيق','App access'))+'</h2><div class="gt-hint">'+esc(LL('مش مسموح لك بالدخول للتطبيق. كلّم المدير يفعّل لك صلاحية الدخول.','You are not allowed to access the app. Ask your manager to enable access for you.'))+'</div></div>';
+ frame(h,true);
+ try{empHeader(nm)}catch(e){}
+}
 function rendEmp(P,photo){
  var F=(ME&&ME.facilities)||[],linked=F.filter(function(f){return f.status==='approved'&&f.linked}),legacy=(!P&&window.__mpIsEmp!==1),en=lang()==='en';
  var stTxt=function(f){return f.status==='pending'?x('st_pending'):f.status==='rejected'?x('st_rejected'):(f.linked?x('st_approved'):x('st_notlinked'))},stCls=function(f){return f.status==='rejected'?'bad':f.status==='pending'?'wait':'ok'};
@@ -6087,7 +6113,7 @@ function rendEmp(P,photo){
   if(!DN){var _em=String((USER&&USER.email)||'');if(_em&&_em.indexOf('@')>0)DN=_em.split('@')[0]}
   if(DN){window.__mpDispName=DN;try{localStorage.setItem('mp.dispname',DN)}catch(e){}}}catch(e){}}
  if(!DN)DN=LL('موظف','Employee');
- /* x178: البار وقايمة «حسابي» مش مشروطة بحاجة — أي حساب على شاشة الموظف بيلاقيها */ try{barCloud(DN,'')}catch(e){}
+ /* x179: الهيدر مملوك لـempHeader — مش barCloud */
  h+='<div class="xt-me"><div class="xt-ph">'+(photo?'<img src="'+esc(photo)+'" alt="">':'<span>'+esc((DN||'?').charAt(0))+'</span>')+'</div><div><small>'+esc(x('hi'))+'</small><b>'+esc(DN||'')+'</b></div></div>';
  if(linked.length||legacy||window.__mpIsEmp===1){
   h+='<div class="xm-emp2">'+
@@ -6103,6 +6129,7 @@ function rendEmp(P,photo){
    '<button class="gt-big alt xt-danger" id="del-b">'+IC2.trash+esc(x('delacc'))+'</button></div>'}
  frame(h,true);
  try{var w0=gate.querySelector('.gt-w');if(w0)w0.classList.add('gt-w-wide')}catch(e){}
+ try{empHeader(DN)}catch(e){}
  /* x166: تعبئة عمود الأداء بمكوّن التطبيق نفسه + تطبيق الصلاحيات */
  try{
   EMPCSS();
@@ -6110,9 +6137,9 @@ function rendEmp(P,photo){
    var D=null;try{D=await empFlags()}catch(e){}
    if(!D)return;
    var f=D.flags||{};
-   if(f.checkin===false){var c0=document.getElementById('emp-col-chk');if(c0)c0.remove()}
-   if(f.perf===false){var p0=document.getElementById('emp-col-perf');if(p0)p0.remove()}
-   if(f.att===false){var m0=document.getElementById('mine');if(m0)m0.innerHTML=''}
+   if(f.checkin===false){var c0=document.getElementById('emp-col-chk');if(c0)c0.innerHTML='<h2>'+IC.pin+esc(t('empv'))+'</h2><div class="gt-hint">'+esc(LL('تسجيل الحضور مش مفعّل لحسابك. كلّم المدير.','Check-in is not enabled for your account. Ask your manager.'))+'</div>'}
+   if(f.perf===false){var p0=document.getElementById('emp-col-perf');if(p0)p0.innerHTML='<h2>'+esc(LL('أداء الموظف','My performance'))+'</h2><div class="gt-hint">'+esc(LL('تقييم الأداء مش ظاهر لحسابك. كلّم المدير.','Performance is not visible for your account. Ask your manager.'))+'</div>'}
+   if(f.att===false){var m0=document.getElementById('mine');if(m0)m0.innerHTML='<div class="gt-c"><h2>'+esc(t('my'))+'</h2><div class="gt-hint">'+esc(LL('سجل الحضور مش ظاهر لحسابك. كلّم المدير.','Your attendance record is not visible for your account. Ask your manager.'))+'</div></div>'}
    /* x168: زرار «الدخول للتطبيق» موقوف مؤقتًا — شاشة «الحضور» في التطبيق بتعرض قائمة كل
       الموظفين والفروع، وده بيانات منشأة مش مسموح بيها للموظف. يرجع بعد قرار عبودي. */
    var host=document.getElementById('emp-perf-host');
@@ -6160,6 +6187,9 @@ function rendEmp(P,photo){
 /* ---------------- system admin panel ---------------- */
 var ADM={tab:'ov',q:'',rqf:'pending',st:null,ok:false,hasOrg:false};
 async function vAdmin(){
+ /* x179: شاشة الإدارة مستحيل تترسم لحساب موظف، وممنوع أي وميض أو طرد بعد الرسم */
+ try{if(window.__mpIsEmp===1&&!roleIntent()){return show(vEmployee)}}catch(e){}
+ try{if(window.__mpEmpFlags&&window.__mpEmpFlags.flags&&window.__mpEmpFlags.flags.app===false){return show(function(){empBlocked()})}}catch(e){}
  show(vLoading);
  try{var m=await sb.from('org_members').select('org_id').eq('user_id',USER.id).limit(1);ADM.hasOrg=!!(m.data&&m.data.length)}catch(e){}
  var r=null;try{r=await Promise.race([Promise.resolve(sb.rpc('admin_stats')),new Promise(function(_,rj){setTimeout(function(){rj(new Error('__timeout__'))},8000)})])}catch(e){r={error:e}}
@@ -7551,6 +7581,7 @@ function amDd(){
  if(!(adm||window.__mpIsEmp===1||_empScr||((document.getElementById('mp-gate')||gate||{}).hidden)||(window.__attUser&&window.__attUser()))){if(b)b.style.display='none';var m0=document.getElementById('xa-dm');if(m0)m0.classList.remove('on');return}
  try{var _mm=document.getElementById('xa-dm');if(_mm&&_mm.classList.contains('on')&&AMSIG!=='ready'){var _st=amSnap();if(_st.ready)amPaint(_mm,document.getElementById('xa-dd'))}}catch(e){}
  if(b&&b.style.display==='none')b.style.display=''
+ if(b&&window.__empHeadOn)return;
  if(!who)return;
  try{if(IS_ADMIN&&!window.__mpIsEmp&&!adm&&!document.getElementById('mp-adm-sw')){var _sw=document.createElement('button');_sw.type='button';_sw.id='mp-adm-sw';_sw.className='mp-b sm';_sw.textContent=LL('لوحة تحكم مدير النظام','System admin dashboard');_sw.onclick=function(){try{setRoleDay('adm')}catch(e){}try{document.documentElement.classList.add('mp-adm')}catch(e){}try{route()}catch(e){}};who.insertBefore(_sw,who.firstChild)}}catch(e){}
  amCss(); if(b&&b.parentNode!==who)who.insertBefore(b,who.firstChild);
@@ -10001,7 +10032,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x178';
+ var BUILD='v9-0-91-x179';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
