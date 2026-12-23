@@ -153,7 +153,7 @@ emp:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6
 rep:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 18v-3M12 18v-5M15 18v-2"/>',
 set:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
 dash:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',
-cl:'<path d="M5 21V5a1 1 0 011-1h12a1 1 0 011 1v16M3 21h18M12 8v5M9.5 10.5h5M10 21v-3h4v3"/>',
+cl:'<path d="M5 21V5a1 1 0 011-1h12a1 1 0 011 1v16M3 21h18M10 21v-3h4v3"/>',
 all:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
 ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
 xx:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
@@ -2061,8 +2061,9 @@ function __c133ORG(p){
  __c133CSS();
  var h=(p&&p.h)||El.createElement, L=(p&&p.L)||function(a){return a};
  var s1=El.useState(String(PFTODAY()).slice(0,7)),ym=s1[0],setYm=s1[1];
- var s2=El.useState({}),open=s2[0],setOpen=s2[1];
+ var s2=El.useState(null),open=s2[0],setOpen=s2[1];
  var D=__c133Data(ym);
+ var _op=open||{};D.brs.forEach(function(b){if(_op[b.no]===undefined)_op[b.no]=true});
  var bar=h('div',{key:'bar',className:'pf06-fields'},[PFMONTHBOX12(h,L,ym,setYm)]);
  var sticky=h('div',{key:'st',className:'xm-c133-sticky'},[
   h('div',{key:'t',className:'xm-c133-top'},[
@@ -2079,17 +2080,25 @@ function __c133ORG(p){
   }))
  ]);
  var cards=D.brs.map(function(b){
-  var isOn=!!open[b.no];
-  var head=h('div',{key:'h',className:'xm-c133-h',onClick:function(){var o={};for(var k in open)o[k]=open[k];o[b.no]=!isOn;setOpen(o)}},[
+  var isOn=!!_op[b.no];
+  var head=h('div',{key:'h',className:'xm-c133-h',onClick:function(){var o={};for(var k in _op)o[k]=_op[k];o[b.no]=!isOn;setOpen(o)}},[
    h('span',{key:'ar',className:'xm-c133-ar'},isOn?'▾':'◂'),
    h('b',{key:'n'},b.name),
    h('span',{key:'pc',className:'xm-c133-pc'},(b.pct==null?'—':b.pct+'%')),
    __c133Chip(h,b.pct)
   ]);
-  var body=isOn?h('div',{key:'b',className:'xm-c133-b'},__c133Rows(h,L,D,function(cid){
-   var vals=[];b.emps.forEach(function(e){var v=D.critPct(e.id,cid);if(v!=null)vals.push(v)});
-   return vals.length?__c133R1(vals.reduce(function(a,x){return a+x},0)/vals.length):null;
-  })):null;
+  var body=isOn?h('div',{key:'b',className:'xm-c133-b'},[
+   h('div',{key:'top',className:'xm-r12-top'},[
+    PFRING12(h,(b.pct==null?null:b.pct),L('أداء الفرع','Branch performance')),
+    h('div',{key:'rows',style:{flex:'1 1 320px',minWidth:'0'}},[
+     h('div',{key:'h',className:'xm-e12-bh'},[L('المعايير','Criteria')]),
+     h('div',{key:'r'},__c133Rows(h,L,D,function(cid){
+      var vals=[];b.emps.forEach(function(e){var v=D.critPct(e.id,cid);if(v!=null)vals.push(v)});
+      return vals.length?__c133R1(vals.reduce(function(a,x){return a+x},0)/vals.length):null;
+     }))
+    ])
+   ])
+  ]):null;
   return h('div',{key:'b'+b.no,className:'xm-c133-card'+(isOn?' on':'')},[head,body]);
  });
  return h('div',{key:'wrap',className:'pf-ov'},[bar,sticky].concat(cards));
@@ -6149,7 +6158,7 @@ function rendEmp(P,photo){
       الموظفين والفروع، وده بيانات منشأة مش مسموح بيها للموظف. يرجع بعد قرار عبودي. */
    var host=document.getElementById('emp-perf-host');
    if(host){
-    if(!D.rows||!D.rows.length){host.innerHTML='<div class="gt-hint">'+esc(LL('مفيش تقييم مسجّل لسه.','No evaluation recorded yet.'))+'</div>'}
+    if(!D.rows||!D.rows.length){host.innerHTML='<div class="gt-hint">'+esc(LL('مفيش تقييم متزامن على شاشتك. لو ليك تقييم، اطلب من المدير يفتح التطبيق عنده مرة.','No evaluation has synced to your screen yet. If you have one, ask your manager to open the app once.'))+'</div>'}
     else{window.XM_EMP_PERF(host,D.pct,D.rows)}
    }
   })();
@@ -8026,7 +8035,7 @@ function qcDowOf(td){var p=td.split('-');return new Date(+p[0],+p[1]-1,+p[2]).ge
 function qcLSg(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function qcEn(){try{return typeof lang==='function'&&lang()==='en'}catch(e){return false}}
 function qcT(a,e){return qcEn()?e:a}
-var QC_IC={all:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',cl:'<path d="M5 21V5a1 1 0 011-1h12a1 1 0 011 1v16M3 21h18M12 8v5M9.5 10.5h5M10 21v-3h4v3"/>'};
+var QC_IC={all:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',cl:'<path d="M5 21V5a1 1 0 011-1h12a1 1 0 011 1v16M3 21h18M10 21v-3h4v3"/>'};
 function qcIcon(k){return '<svg class="gi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(QC_IC[k]||'')+'</svg>'}
 var QC_DOW=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],QC_DOWE=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function qcCfg(){var c=qcLSg('attapp:cfg.v2',{});return(c&&c.clinics)||[]}
@@ -10037,7 +10046,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x181';
+ var BUILD='v9-0-91-x183';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -12232,7 +12241,7 @@ emp:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6
 rep:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 18v-3M12 18v-5M15 18v-2"/>',
 set:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
 dash:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',
-cl:'<path d="M5 21V5a1 1 0 011-1h12a1 1 0 011 1v16M3 21h18M12 8v5M9.5 10.5h5M10 21v-3h4v3"/>',
+cl:'<path d="M5 21V5a1 1 0 011-1h12a1 1 0 011 1v16M3 21h18M10 21v-3h4v3"/>',
 all:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
 ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
 xx:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
@@ -14026,8 +14035,9 @@ function __c133ORG(p){
  __c133CSS();
  var h=(p&&p.h)||El.createElement, L=(p&&p.L)||function(a){return a};
  var s1=El.useState(String(PFTODAY()).slice(0,7)),ym=s1[0],setYm=s1[1];
- var s2=El.useState({}),open=s2[0],setOpen=s2[1];
+ var s2=El.useState(null),open=s2[0],setOpen=s2[1];
  var D=__c133Data(ym);
+ var _op=open||{};D.brs.forEach(function(b){if(_op[b.no]===undefined)_op[b.no]=true});
  var bar=h('div',{key:'bar',className:'pf06-fields'},[PFMONTHBOX12(h,L,ym,setYm)]);
  var sticky=h('div',{key:'st',className:'xm-c133-sticky'},[
   h('div',{key:'t',className:'xm-c133-top'},[
@@ -14044,17 +14054,25 @@ function __c133ORG(p){
   }))
  ]);
  var cards=D.brs.map(function(b){
-  var isOn=!!open[b.no];
-  var head=h('div',{key:'h',className:'xm-c133-h',onClick:function(){var o={};for(var k in open)o[k]=open[k];o[b.no]=!isOn;setOpen(o)}},[
+  var isOn=!!_op[b.no];
+  var head=h('div',{key:'h',className:'xm-c133-h',onClick:function(){var o={};for(var k in _op)o[k]=_op[k];o[b.no]=!isOn;setOpen(o)}},[
    h('span',{key:'ar',className:'xm-c133-ar'},isOn?'▾':'◂'),
    h('b',{key:'n'},b.name),
    h('span',{key:'pc',className:'xm-c133-pc'},(b.pct==null?'—':b.pct+'%')),
    __c133Chip(h,b.pct)
   ]);
-  var body=isOn?h('div',{key:'b',className:'xm-c133-b'},__c133Rows(h,L,D,function(cid){
-   var vals=[];b.emps.forEach(function(e){var v=D.critPct(e.id,cid);if(v!=null)vals.push(v)});
-   return vals.length?__c133R1(vals.reduce(function(a,x){return a+x},0)/vals.length):null;
-  })):null;
+  var body=isOn?h('div',{key:'b',className:'xm-c133-b'},[
+   h('div',{key:'top',className:'xm-r12-top'},[
+    PFRING12(h,(b.pct==null?null:b.pct),L('أداء الفرع','Branch performance')),
+    h('div',{key:'rows',style:{flex:'1 1 320px',minWidth:'0'}},[
+     h('div',{key:'h',className:'xm-e12-bh'},[L('المعايير','Criteria')]),
+     h('div',{key:'r'},__c133Rows(h,L,D,function(cid){
+      var vals=[];b.emps.forEach(function(e){var v=D.critPct(e.id,cid);if(v!=null)vals.push(v)});
+      return vals.length?__c133R1(vals.reduce(function(a,x){return a+x},0)/vals.length):null;
+     }))
+    ])
+   ])
+  ]):null;
   return h('div',{key:'b'+b.no,className:'xm-c133-card'+(isOn?' on':'')},[head,body]);
  });
  return h('div',{key:'wrap',className:'pf-ov'},[bar,sticky].concat(cards));
