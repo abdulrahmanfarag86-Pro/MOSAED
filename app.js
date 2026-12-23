@@ -5152,7 +5152,7 @@ function vLogin_old(note){frame('<div class="gt-hero"><div class="gt-ic"><img sr
   Promise.resolve(q).then(function(r){b.disabled=false;if(r.error){$('#lm',gate).innerHTML=msg('er',/signups? (are )?disabled/i.test(r.error.message)?t('es'):r.error.message);return}
    if(!r.data.session){$('#lm',gate).innerHTML=msg('nt',t('confirm'));return}
    /* x160: كل دخول جديد بيبدأ من غير أي دور محفوظ من مستخدم سابق على نفس الجهاز */
-   try{localStorage.removeItem('mp.roleDay');localStorage.removeItem('mp.needrole');localStorage.removeItem('mp.isadm');sessionStorage.removeItem('mp.role');sessionStorage.removeItem('mp.noadmin')}catch(e){}
+   try{localStorage.removeItem('mp.roleDay');localStorage.removeItem('mp.needrole');localStorage.removeItem('mp.isadm');localStorage.removeItem('mp.dispname');window.__mpDispName='';sessionStorage.removeItem('mp.role');sessionStorage.removeItem('mp.noadmin')}catch(e){}
    route()})}}
 function getPos(){return new Promise(function(res,rej){if(!navigator.geolocation)return rej(new Error('no geolocation'));navigator.geolocation.getCurrentPosition(function(p){res(p.coords)},function(){rej(new Error(t('nolocperm')))},{enableHighAccuracy:true,timeout:20000,maximumAge:0})})}
 function vEmployee_old(){
@@ -5221,7 +5221,7 @@ async function route(){
  var isEmp=false;
  if(!(m.data&&m.data.length)&&!roleIntent()){
   try{await mpRetry(function(){return sb.rpc('claim_employee')},500,'claim_employee')}catch(ec0){mpNetLog('claim_employee',ec0)}
-  try{var _er=await sb.from('employees').select('id').eq('user_id',uid).limit(1);isEmp=!!(_er&&_er.data&&_er.data.length)}catch(ee2){mpNetLog('employees',ee2)}
+  try{var _er=await sb.from('employees').select('id,name').eq('user_id',uid).limit(1);isEmp=!!(_er&&_er.data&&_er.data.length);if(isEmp){var _nm=String((_er.data[0]&&_er.data[0].name)||'').trim();if(_nm){window.__mpDispName=_nm;try{localStorage.setItem('mp.dispname',_nm)}catch(e){}}}}catch(ee2){mpNetLog('employees',ee2)}
  }
  if(isEmp){try{window.__mpIsEmp=1;window.__mpAcctOk=1}catch(e){}try{window.__mpAppShow&&window.__mpAppShow()}catch(e){}return show(vEmployee)}
  if(IS_ADMIN){
@@ -5426,7 +5426,7 @@ async function renderPanel(){try{await computePQ()}catch(e){}
  var er=await sb.from('employees').select('*').eq('org_id',ORG.id),EL=er.data||[];
  var td=new Date().toLocaleDateString('en-CA'),tr=await sb.from('attendance_days').select('*').eq('org_id',ORG.id).eq('day',td),TD={};(tr.data||[]).forEach(function(x){TD[x.employee_id]=x});
  var h=panelTop()+'<div class="gt-c"><h2>'+esc(t('s1'))+'</h2>'+
-  '<div class="gt-kv"><span>'+esc(t('who'))+'</span><span dir="ltr">'+esc(USER.email||'')+'</span></div><div class="gt-kv"><span>'+esc(t('org'))+'</span><span>'+esc(ORG.name)+'</span></div><div class="gt-kv"><span>'+esc(t('role'))+'</span><span>'+esc(ORG.role)+'</span></div><div class="gt-kv"><span>'+esc(t('last'))+'</span><span id="lt">'+esc(lastTxt())+'</span></div>'+
+  '<div class="gt-kv"><span>'+esc(t('who'))+'</span><span dir="ltr">'+esc(__dispEmail()||window.__mpDispName||'')+'</span></div><div class="gt-kv"><span>'+esc(t('org'))+'</span><span>'+esc(ORG.name)+'</span></div><div class="gt-kv"><span>'+esc(t('role'))+'</span><span>'+esc(ORG.role)+'</span></div><div class="gt-kv"><span>'+esc(t('last'))+'</span><span id="lt">'+esc(lastTxt())+'</span></div>'+
   (w?'':msg('wn',t('readonly')))+
   '<div class="gt-g2"><button type="button" id="pp"'+(w?'':' disabled')+'>'+IC.up+esc(t('push'))+'</button><button type="button" class="alt" id="pl">'+IC.down+esc(t('pull'))+'</button></div>'+
   '<label class="gt-chk"><input type="checkbox" id="au"'+(m.auto!==false?' checked':'')+(w?'':' disabled')+'>'+esc(t('auto'))+'</label><div class="gt-s">'+esc(t('hint1'))+'</div><div id="sm"></div></div>';
@@ -5876,8 +5876,8 @@ async function mpRegGo(gate,S,bad,scrollBad,lm,btn){
 /* ================= نهاية تسجيل المنشآت ================= */
 
 function vLogin2(note){
- var fix=!!vLogin2.fix;
- var mode=(fix?'up':(vLogin2.mode||'in')),kind='owner',S=vLogin2.S||(vLogin2.S={});
+ var fix=false;
+ var mode=(vLogin2.mode||'in'),kind='owner',S=vLogin2.S||(vLogin2.S={});
  function F(id,label,o){o=o||{};var v=S[id]==null?'':S[id];
   return '<label for="'+id+'">'+esc(label)+'</label>'+(o.sel?'<select id="'+id+'">'+govOpts(v)+'</select>':'<input id="'+id+'" type="'+(o.type||'text')+'" value="'+esc(v)+'"'+(o.dir?' dir="'+o.dir+'"':'')+(o.ac?' autocomplete="'+o.ac+'"':'')+'>')+(o.sel&&v==='أخرى'?'<label for="'+id+'_t">اكتب المحافظة</label><input id="'+id+'_t" type="text" placeholder="اكتب اسم المحافظة بنفسك" value="'+esc(S[id+'_t']==null?'':S[id+'_t'])+'">':'')+(o.hint?'<div class="gt-hint">'+esc(o.hint)+'</div>':'')}
  function AF(id,gid,label){var v=S[id]==null?'':S[id];
@@ -5932,12 +5932,11 @@ function vLogin2(note){
     '<label>'+esc(x('f_br'))+'</label><div class="xt-seg"><button type="button" data-b="yes" class="'+(S.s_br==='yes'?'on':'')+'">'+esc(x('yes'))+'</button><button type="button" data-b="no" class="'+(S.s_br==='no'?'on':'')+'">'+esc(x('no'))+'</button></div>')+
    '<label class="gt-chk xt-cons"><input type="checkbox" id="s_cons"'+(S.s_cons?' checked':'')+'><span>'+esc(x('consent'))+'</span></label><details class="xt-priv"><summary>'+esc(x('priv_t'))+'</summary><p>'+esc(x('priv_b'))+'</p></details>';
  }
- frame('<div class="gt-hero"><div class="gt-ic"><img src="'+LOGO_B+'" alt="Mosaed" width="92" height="65"></div><h1>'+esc(t('title'))+'</h1><p>'+esc(t('sub'))+'</p></div><div class="gt-c">'+(MPREG_SCR?'':fix?'<h3 class="xt-h3">'+esc(x('fix_t'))+'</h3><p class="gt-hint">'+esc(x('fix_d'))+'</p>':'<div class="gt-tabs"><button type="button" class="'+(mode==='in'?'on':'')+'" id="tl">'+esc(t('login'))+'</button><button type="button" class="'+(mode==='up'?'on':'')+'" id="ts">'+esc(x('t_new')||t('signup'))+'</button></div>')+body+'<div id="lm">'+(note||'')+'</div><button class="gt-big" id="go">'+esc(MPREG_SCR?'رجوع للدخول':fix?x('fix_go'):(mode==='in'?t('login'):'إرسال الطلب للمراجعة'))+'</button>'+(fix?'<button class="gt-big gt-alt" id="fix-x" type="button" style="margin-top:8px;background:#e4f3f8;color:#1e5668">'+esc(x('fix_back'))+'</button>':'')+'</div>');
+ frame('<div class="gt-hero"><div class="gt-ic"><img src="'+LOGO_B+'" alt="Mosaed" width="92" height="65"></div><h1>'+esc(t('title'))+'</h1><p>'+esc(t('sub'))+'</p></div><div class="gt-c">'+(MPREG_SCR?'':'<div class="gt-tabs"><button type="button" class="'+(mode==='in'?'on':'')+'" id="tl">'+esc(t('login'))+'</button><button type="button" class="'+(mode==='up'?'on':'')+'" id="ts">'+esc(x('t_new')||t('signup'))+'</button></div>')+body+'<div id="lm">'+(note||'')+'</div><button class="gt-big" id="go">'+esc(MPREG_SCR?'رجوع للدخول':(mode==='in'?t('login'):'إرسال الطلب للمراجعة'))+'</button>'+'</div>');
  gate.oninput=function(e){var el=e.target;if(el&&el.id)S[el.id]=el.type==='checkbox'?el.checked:el.value};
  gate.onchange=gate.oninput;
  numField($('#s_wa',gate),true);
  var tl2=$('#tl',gate),ts2=$('#ts',gate);if(tl2)tl2.onclick=function(){MPREG_SCR=null;vLogin2.mode='in';vLogin2()};if(ts2)ts2.onclick=function(){MPREG_SCR=null;vLogin2.mode='up';vLogin2()};
- var fxx=$('#fix-x',gate);if(fxx)fxx.onclick=function(){vLogin2.fix=false;vEmployee2()};
  [].forEach.call(gate.querySelectorAll('.xt-kind button'),function(b){b.onclick=function(){vLogin2.kind=b.getAttribute('data-k');vLogin2()}});
  [].forEach.call(gate.querySelectorAll('.xt-seg button'),function(b){b.onclick=function(){S.s_br=b.getAttribute('data-b');vLogin2()}});
  ['s_gov','s_hgov','s_area','s_harea'].forEach(function(id){var el=$('#'+id,gate);if(el)el.addEventListener('change',function(){setTimeout(vLogin2,0)})});
@@ -6023,7 +6022,7 @@ function vLogin2(note){
     try{var up=await TMO(sb.auth.updateUser({data:md}),20000);if(up.error)throw up.error;
      var ep2=await TMO(sb.rpc('ensure_profile'),25000);b.disabled=false;
      if(ep2.error){var pm=mapProfErr(ep2.error.message);if(pm.f){bad(pm.f,pm.t);scrollBad()}else lm('er',pm.t);return}
-     roleReset();vLogin2.fix=false;var done3=await TMO(route(),35000).then(function(){return true},function(){return false});
+     roleReset();var done3=await TMO(route(),35000).then(function(){return true},function(){return false});
      if(!done3){vLogin2(msg('er',ve('resume')));return}}catch(er2){b.disabled=false;var me7=mapAuthErr(er2&&er2.message);lm('er',me7?me7.t:errText(er2))}return}
    var r2=await TMO(sb.auth.signUp({email:g('s_em'),password:S.s_pw,options:{data:md}}),30000);b.disabled=false;
    if(r2.error){var me2=mapAuthErr(r2.error.message);
@@ -6195,7 +6194,8 @@ function rendEmp(P,photo){
  var F=(ME&&ME.facilities)||[],linked=F.filter(function(f){return f.status==='approved'&&f.linked}),legacy=!P,en=lang()==='en';
  var stTxt=function(f){return f.status==='pending'?x('st_pending'):f.status==='rejected'?x('st_rejected'):(f.linked?x('st_approved'):x('st_notlinked'))},stCls=function(f){return f.status==='rejected'?'bad':f.status==='pending'?'wait':'ok'};
  var h=tickerHtml();
- h+='<div class="xt-me"><div class="xt-ph">'+(photo?'<img src="'+esc(photo)+'" alt="">':'<span>'+esc(String(P&&P.full_name||USER.email||'?').trim().charAt(0))+'</span>')+'</div><div><small>'+esc(x('hi'))+'</small><b>'+esc(P?P.full_name:(USER.email||''))+'</b></div></div>';
+ var DN=String((P&&P.full_name)||window.__mpDispName||(function(){try{return localStorage.getItem('mp.dispname')||''}catch(e){return ''}})()||'').trim();
+ h+='<div class="xt-me"><div class="xt-ph">'+(photo?'<img src="'+esc(photo)+'" alt="">':'<span>'+esc((DN||'?').charAt(0))+'</span>')+'</div><div><small>'+esc(x('hi'))+'</small><b>'+esc(DN||'')+'</b></div></div>';
  if(linked.length||legacy){
   h+='<div class="gt-c"><h2>'+IC.pin+esc(t('empv'))+'</h2>'+(linked.length>1?'<label for="ck-f">'+esc(x('chfac'))+'</label><select id="ck-f">'+linked.map(function(f){return '<option value="'+f.org_id+'">'+esc(f.name)+'</option>'}).join('')+'</select>':'')+'<div id="pwa-slot"></div><div id="st"></div><button class="gt-big gt-in" id="bi">'+IC.pin+esc(t('checkin'))+'</button><button class="gt-big gt-out" id="bo">'+IC.out+esc(t('checkout'))+'</button></div><div id="mine"></div>'}
  else h+='<div class="gt-c">'+emptyState('clock',x('nofacy'))+'</div>';
@@ -7639,8 +7639,10 @@ function amDd(){
    amPrime();amPaint(m,b);m.classList.add('on')}}
  var _lb=LL('حسابي','Account'),_sp=b.querySelector('span');if(_sp&&_sp.textContent!==_lb)_sp.textContent=_lb}
 var DDI={leave:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>',user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',crown:IC2.crown.replace('<svg','<svg data-c="1"'),users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>',coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-2.5-1.5c-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2A2.5 2.5 0 0 1 9.5 15M12 6v1.5M12 16.5V18"/></svg>',cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.3A7 7 0 1 0 4 14.9 4.5 4.5 0 0 0 6.5 19H18a4.5 4.5 0 0 0 0-9z"/></svg>'};
+/* x164: الإيميل الداخلي (…@mosaed.local) ما يظهرش للمستخدم في أي مكان. */
+function __dispEmail(){try{var e=String((USER&&USER.email)||'');return /@mosaed\.local$/i.test(e)?'':e}catch(x){return ''}}
 function barCloud(nm,lbl){try{var b=document.getElementById('mp-bar');if(!b){b=document.createElement('div');b.id='mp-bar';document.body.insertBefore(b,document.getElementById('root'))}b.style.display='';while(b.firstChild)b.removeChild(b.firstChild);var who=document.createElement('span');who.className='mp-who';var bb=document.createElement('b');bb.textContent=nm||'';who.appendChild(bb);var sm=document.createElement('small');sm.textContent=lbl||'';who.appendChild(sm);b.appendChild(who);var r=document.createElement('span');r.className='mp-bar-r';b.appendChild(r)}catch(e){}}
-setInterval(function(){try{var _b=document.getElementById('mp-bar');if(_b&&(_b.querySelector('.mp-who')||(_b.children&&_b.children.length&&_b.style.display!=='none')))return;if(typeof gate==='undefined'||!gate||!gate.hidden)return;if(typeof USER==='undefined'||!USER)return;var nm=((typeof ME!=='undefined'&&ME&&ME.profile&&ME.profile.full_name)||USER.email||'');var o=(typeof ORG!=='undefined')?ORG:null;var lbl=(o&&o.role==='owner')?'مالك':(o&&o.role==='viewer')?'زائر (عرض فقط)':'مساعد';barCloud(nm,lbl)}catch(e){}},500);
+setInterval(function(){try{var _b=document.getElementById('mp-bar');if(_b&&(_b.querySelector('.mp-who')||(_b.children&&_b.children.length&&_b.style.display!=='none')))return;if(typeof gate==='undefined'||!gate||!gate.hidden)return;if(typeof USER==='undefined'||!USER)return;var nm=((typeof ME!=='undefined'&&ME&&ME.profile&&ME.profile.full_name)||window.__mpDispName||'');var o=(typeof ORG!=='undefined')?ORG:null;var lbl=(o&&o.role==='owner')?'مالك':(o&&o.role==='viewer')?'زائر (عرض فقط)':'مساعد';barCloud(nm,lbl)}catch(e){}},500);
 /* v9-0-91-x55: the bar height is measured when it can change — on mount, on resize, and when the bar
    itself resizes — instead of a 400ms poll that rewrote body padding under the reader. */
 (function(){try{
@@ -7719,7 +7721,7 @@ function amPaint(m,b){if(!m||!b)return;var st=amSnap();
  AMSIG=st.ready?'ready':'cached';var own=st.own,adm=st.adm;
   var it=(st.ready&&own)?[['acc','users',LL('إضافة حساب موظف','Add employee account')],['team','users',LL('فريق الإدارة','Management team')],['my','coin',LL('أموالي','My Money')],['sub','crown',LL('اشتراكي','My subscription')],['cloud','cloud',LL('النسخة الاحتياطية / السحابة','Backup / Cloud')]]:((st.ready&&adm&&typeof ADM!=='undefined'&&ADM.role==='owner')?[['pa','users',LL('فريق النظام','System team')]]:[]);
   var ac=[['name','user',LL('تعديل الاسم','Edit name')],['pw','lock',LL('تغيير كلمة المرور','Change password')],].concat(adm?[]:[['leave','leave',LL('مغادرة منشأة','Leave a facility')]]).concat([['out','out',LL('تسجيل الخروج','Sign out')]]);
-  var nm0=(AMNAME||(ME&&ME.profile&&ME.profile.full_name)||(document.querySelector('#mp-bar .mp-who b')||{}).textContent||'').trim(),em0=(USER&&USER.email)||'';
+  var nm0=(AMNAME||(ME&&ME.profile&&ME.profile.full_name)||window.__mpDispName||(document.querySelector('#mp-bar .mp-who b')||{}).textContent||'').trim(),em0=__dispEmail();
   m.dir=dirOf();m.innerHTML='<div class="xa-me"><i>'+esc((nm0||em0||'?').charAt(0))+'</i><div><b id="xa-nm">'+esc(nm0||em0)+'</b><small dir="ltr">'+esc(em0)+'</small></div></div>'+
    it.map(function(a){return '<button type="button" data-s="'+a[0]+'">'+DDI[a[1]]+'<span>'+esc(a[2])+'</span></button>'}).join('')+(it.length?'<hr>':'')+
    ac.map(function(a){return '<button type="button" data-a="'+a[0]+'"'+(a[0]==='out'?' class="xa-red"':'')+'>'+DDI[a[1]]+'<span>'+esc(a[2])+'</span></button>'}).join('');
@@ -8978,27 +8980,7 @@ function areaOpts(gov,sel){var L=AREAS[gov]||[];var h='<option value="">'+esc(x(
  h+=L.map(function(a){return '<option value="'+esc(a)+'"'+(sel===a?' selected':'')+'>'+esc(a)+'</option>'}).join('');
  return h+'<option value="أخرى"'+(sel==='أخرى'?' selected':'')+'>'+esc(x('a_other'))+'</option>'}
 
-/* ---------------- self-repair for incomplete (legacy) accounts ---------------- */
-X.fix_t=['حسابك غير مكتمل','Your account is incomplete'];
-X.fix_d=['أنشأت هذا الحساب من قبل بدون حفظ بياناتك، لذلك لا تظهر منشأتك ولا لوحة التحكم. أكمل بياناتك مرة واحدة الآن: صاحب المنشأة تظهر له لوحة التحكم، والموظف يطلب الانضمام لمنشأته.','This account was created before without saving your details, so your facility and dashboard are missing. Complete them once now: owners get their dashboard, employees send a join request to their facility.'];
-X.fix_b=['إكمال البيانات الآن','Complete my details'];
-X.fix_go=['حفظ وفتح حسابي','Save and open my account'];
-X.fix_back=['ليس الآن','Not now'];
-(function(){
- setInterval(function(){try{
-  /* x159: بوابة «إكمال البيانات» للحسابات القديمة بس — مش للموظف ولا للمالك ولا لمدير النظام. */
-  if(window.__mpAcctOk!==0)return;
-  var mb=document.querySelector('#mp-gate .xt-me b');if(!mb)return;
-  if(mb.textContent.indexOf('@')===-1)return;
-  if(document.getElementById('fix-card'))return;
-  var host=document.querySelector('#mp-gate .xt-me');if(!host||!host.parentNode)return;
-  var card=document.createElement('div');card.id='fix-card';card.className='gt-c';
-  card.style.cssText='border:1.5px solid #fdbb5a;background:#fff8ec';
-  card.innerHTML='<h2 style="display:flex;align-items:center;gap:8px">'+IC2.user+esc(x('fix_t'))+'</h2><p class="gt-hint" style="margin:0 0 10px">'+esc(x('fix_d'))+'</p><button class="gt-big" id="fix-b" type="button">'+esc(x('fix_b'))+'</button>';
-  host.parentNode.insertBefore(card,host.nextSibling);
-  document.getElementById('fix-b').onclick=function(){vLogin2.fix=true;vLogin2.mode='up';gate.hidden=false;show(function(){vLogin2()})};
- }catch(e){}},700);
-})();
+/* x163: the legacy incomplete-account flow (card, screen, button, helpers) was deleted. */
 
 /* ---------------- checkout-required option + employee portal finance columns ---------------- */
 X.ded_c=['خصومات','Deductions'];
@@ -10096,7 +10078,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x161';
+ var BUILD='v9-0-91-x164';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
