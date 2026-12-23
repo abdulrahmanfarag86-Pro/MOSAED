@@ -5282,11 +5282,38 @@ function empHomeSlice(e){
 }
 /* x184: read this employee's own evaluation straight from the shared cloud copy,
    with the same formula (empHomeSlice) the manager screen uses - no manager action needed */
+/* x185: the employee screen and the admin screens use two different ids for the same person.
+   employees row (uuid) -> data.pid -> numeric id in attapp:emp.v2; fallback: email in attapp:mp.emails, then phone. */
+function empJsonId(row){
+ try{
+  var pid=row&&row.data?row.data.pid:null;
+  if(pid!==null&&pid!==undefined&&String(pid)!=='')return pid;
+  var em=String((typeof USER!=='undefined'&&USER&&USER.email)||'').toLowerCase();
+  if(em){
+   var map={};try{map=JSON.parse(LS.getItem('attapp:mp.emails')||'{}')}catch(e){}
+   for(var k in map){if(String(map[k]||'').toLowerCase()===em)return k}
+   var L=(function(){try{return (JSON.parse(LS.getItem('attapp:emp.v2')||'{}').list)||[]}catch(e){return[]}})();
+   for(var i=0;i<L.length;i++){if(String((L[i]||{}).email||'').toLowerCase()===em)return L[i].id}
+  }
+  var ph=String((typeof USER!=='undefined'&&USER&&(USER.phone||(USER.user_metadata&&USER.user_metadata.phone)))||'').replace(/\D/g,'');
+  if(ph.indexOf('20')===0&&ph.length>10)ph='0'+ph.slice(2);
+  if(ph.length>11)ph=ph.slice(-11);
+  if(ph){
+   var L2=(function(){try{return (JSON.parse(LS.getItem('attapp:emp.v2')||'{}').list)||[]}catch(e){return[]}})();
+   for(var j=0;j<L2.length;j++){if(String((L2[j]||{}).phone||'').replace(/\D/g,'')===ph)return L2[j].id}
+  }
+  return null;
+ }catch(e){return null}
+}
+try{window.__empJsonId=empJsonId}catch(e){}
 async function empPerfDirect(){
   try{
     var row=window.__mpEmpRow||null;
+    var jid=empJsonId(row);
+    if(jid!==null){try{var s0=empHomeSlice({id:jid});if(s0&&s0.rows&&s0.rows.length)return {pct:s0.pct,rows:s0.rows}}catch(e){}}
     var eid=row?row.id:null;
-    if(eid==null)return null;
+    if(eid==null)return jid;
+    if(jid!==null)eid=jid;
     function seed(obj){
       var saved={},n=0;
       Object.keys(obj).forEach(function(k){
@@ -10107,7 +10134,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x184';
+ var BUILD='v9-0-91-x185';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -17233,23 +17260,56 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
-/* v9-0-91-x184: avatar inside the card, centred; the score ring sits under it, nothing overlaps */
+/* v9-0-91-x185: avatar inside the card, centred; the score ring sits under it, nothing overlaps */
 (function(){try{
  if(document.getElementById('xm-av121-css'))return;
  var st=document.createElement('style');st.id='xm-av121-css';
- st.textContent='html body #root .gc-card.xm-avcard{padding:16px 12px 14px!important;min-height:auto!important;overflow:hidden!important;gap:6px!important}html body #root .gc-card.xm-avcard .gc-av{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important;margin:0 auto!important;width:120px!important;height:120px!important;min-width:120px!important;min-height:120px!important;font-size:38px!important;order:1!important;z-index:1!important;border-radius:50%!important;box-shadow:0 4px 12px rgba(30,86,104,.14)!important}html body #root .gc-card.xm-avcard .emp-donut{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;margin:2px auto 44px!important;width:64px!important;height:64px!important;order:2!important;z-index:1!important}html body #root .gc-card.xm-avcard .gc-name{order:3!important;margin-top:2px!important;text-align:center!important;font-size:13.5px!important}html body #root .gc-card.xm-avcard .gc-job{order:4!important;position:relative!important;inset:auto!important;top:auto!important;right:auto!important;left:auto!important;max-width:none!important;justify-content:center!important;text-align:center!important;white-space:nowrap!important}html body #root .gc-card.xm-avcard .gc-tags{order:5!important;position:relative!important;inset:auto!important;bottom:auto!important;left:auto!important;right:auto!important;margin:0!important;justify-content:center!important;flex-direction:row!important;flex-wrap:wrap!important;max-width:none!important}html body #root .gc-card.xm-avcard>.att-chip{order:6!important;position:relative!important;inset:auto!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;transform:none!important;margin:0 auto!important}html body #root .gc-card.xm-avcard .pfbest64{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important;order:0!important;margin:0 auto!important}html body #root .gc-grid{row-gap:16px!important;gap:16px 14px!important}@media (max-width:600px){html body #root .gc-card.xm-avcard{padding:14px 10px 12px!important}html body #root .gc-card.xm-avcard .gc-av{width:104px!important;height:104px!important;min-width:104px!important;min-height:104px!important;font-size:33px!important}html body #root .gc-grid{row-gap:14px!important;gap:14px 12px!important}}';
+ st.textContent='html body #root .gc-card.xm-avcard{padding:16px 12px 14px!important;min-height:342px!important;overflow:hidden!important;gap:6px!important}html body #root .gc-card.xm-avcard .gc-av{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important;margin:0 auto!important;width:120px!important;height:120px!important;min-width:120px!important;min-height:120px!important;font-size:38px!important;order:1!important;z-index:1!important;border-radius:50%!important;box-shadow:0 4px 12px rgba(30,86,104,.14)!important}html body #root .gc-card.xm-avcard .emp-donut{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;margin:2px auto 44px!important;width:64px!important;height:64px!important;order:2!important;z-index:1!important}html body #root .gc-card.xm-avcard .gc-name{order:3!important;margin-top:2px!important;text-align:center!important;font-size:13.5px!important}html body #root .gc-card.xm-avcard .gc-job{order:4!important;position:relative!important;inset:auto!important;top:auto!important;right:auto!important;left:auto!important;max-width:none!important;justify-content:center!important;text-align:center!important;white-space:nowrap!important}html body #root .gc-card.xm-avcard .gc-tags{order:5!important;position:relative!important;inset:auto!important;bottom:auto!important;left:auto!important;right:auto!important;margin:0!important;justify-content:center!important;flex-direction:row!important;flex-wrap:wrap!important;max-width:none!important}html body #root .gc-card.xm-avcard>.att-chip{order:6!important;position:relative!important;inset:auto!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;transform:none!important;margin:0 auto!important}html body #root .gc-card.xm-avcard .pfbest64{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important;order:0!important;margin:0 auto!important}html body #root .gc-grid{row-gap:20px!important;gap:20px 14px!important}@media (max-width:600px){html body #root .gc-card.xm-avcard{padding:14px 10px 12px!important}html body #root .gc-card.xm-avcard .gc-av{width:104px!important;height:104px!important;min-width:104px!important;min-height:104px!important;font-size:33px!important}html body #root .gc-grid{row-gap:16px!important;gap:16px 12px!important}}';
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
 
 
 
-/* v9-0-91-x184: text inputs follow the language direction (Arabic right, English left) */
+/* v9-0-91-x185: text inputs follow the language direction (Arabic right, English left) */
 (function(){try{
  if(document.getElementById('xm-rtl184-css'))return;
  var st=document.createElement('style');st.id='xm-rtl184-css';
  st.textContent='html[dir=rtl] body input:not([dir=ltr]):not([type=tel]):not([type=email]):not([type=password]):not([type=number]):not([type=time]):not([type=date]),html[dir=rtl] body textarea{text-align:right!important}html[dir=ltr] body input:not([dir=ltr]),html[dir=ltr] body textarea{text-align:left!important}';
  (document.head||document.documentElement).appendChild(st);
+}catch(e){}})();
+
+
+
+
+/* v9-0-91-x185: if the banner's content grows taller than its 128px box (wrapped branches), push the page content down by the overflow so it can never paint over the tabs */
+(function(){try{
+ if(window.__ban185)return;window.__ban185=1;
+ var st=document.createElement('style');st.id='xm-ban185-css';st.textContent='html body .att-banner{height:auto!important;max-height:none!important;overflow:visible!important}';
+ (document.head||document.documentElement).appendChild(st);
+ function apply(){
+  try{
+   var b=document.querySelector('.att-banner');if(!b)return;
+   var r=b.getBoundingClientRect();
+   var need=Math.round(r.height);
+   var kids=b.children;for(var ci=0;ci<kids.length;ci++){var kr=kids[ci].getBoundingClientRect();if(kr.height>0){var bot=Math.round(kr.bottom-r.top);if(bot>need)need=bot}}
+   if((b.scrollHeight||0)>need)need=b.scrollHeight;
+   var extra=Math.max(0,need-128);
+   document.documentElement.style.setProperty('--mp-ban-extra',extra+'px');
+   var bar=r.top-extra;
+   var target=window.__ban185T||null;
+   if(!target||!document.body.contains(target)){
+    var els=document.querySelectorAll('#root > div, #root > section, #root > main, #root > *');
+    for(var i=0;i<els.length;i++){var e=els[i];if(e===b||e.contains(b))continue;var er=e.getBoundingClientRect();
+     if(er.width>300&&er.top>=r.bottom-4&&er.top<=r.bottom+60){target=e;break}}
+    window.__ban185T=target;
+   }
+   if(target){var cur=parseFloat(target.getAttribute('data-ban185')||'0')||0;
+    if(cur!==extra){target.style.marginTop=(extra===0?'':extra+'px');target.setAttribute('data-ban185',extra)}}
+  }catch(e){}
+ }
+ apply();setTimeout(apply,400);setTimeout(apply,1200);setTimeout(apply,3000);setInterval(apply,1500);
+ window.addEventListener('resize',apply);
 }catch(e){}})();
 /* v9-0-91-x145: «الأداء اليومي» tab removed from the performance tab strip (daily scoring stays on the Attendance page) */
 (function(){try{
