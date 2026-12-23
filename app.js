@@ -4662,7 +4662,7 @@ function showLogin(info){
    if(!us){m.textContent='مش لاقي الحساب ده على الجهاز. جرّب الإيميل المسجَّل، أو استخدم استرداد كلمة مرور المدير.';return}
    if(!us.active){m.textContent='هذا الحساب موقوف. تواصل مع المدير.';return}
    try{okFail(a)}catch(e3){}
-   if(!_roleDayToday()){return vChooseLocal(us)}
+   if(us&&us.role==='admin'&&!_roleDayToday()){return vChooseLocal(us)}
    start(us)
   }catch(er){
    try{setBusy(go,false);busyLbl(go,false)}catch(e4){}
@@ -5150,7 +5150,10 @@ function vLogin_old(note){frame('<div class="gt-hero"><div class="gt-ic"><img sr
  $('#go',gate).onclick=function(){var e=$('#em',gate).value.trim(),p=$('#pw',gate).value,b=$('#go',gate);b.disabled=true;
   var q=mode==='in'?sb.auth.signInWithPassword({email:e,password:p}):sb.auth.signUp({email:e,password:p});
   Promise.resolve(q).then(function(r){b.disabled=false;if(r.error){$('#lm',gate).innerHTML=msg('er',/signups? (are )?disabled/i.test(r.error.message)?t('es'):r.error.message);return}
-   if(!r.data.session){$('#lm',gate).innerHTML=msg('nt',t('confirm'));return}route()})}}
+   if(!r.data.session){$('#lm',gate).innerHTML=msg('nt',t('confirm'));return}
+   /* x160: كل دخول جديد بيبدأ من غير أي دور محفوظ من مستخدم سابق على نفس الجهاز */
+   try{localStorage.removeItem('mp.roleDay');localStorage.removeItem('mp.needrole');sessionStorage.removeItem('mp.role');sessionStorage.removeItem('mp.noadmin')}catch(e){}
+   route()})}}
 function getPos(){return new Promise(function(res,rej){if(!navigator.geolocation)return rej(new Error('no geolocation'));navigator.geolocation.getCurrentPosition(function(p){res(p.coords)},function(){rej(new Error(t('nolocperm')))},{enableHighAccuracy:true,timeout:20000,maximumAge:0})})}
 function vEmployee_old(){
  frame('<div class="gt-c"><h2>'+esc(t('empv'))+'</h2><div id="st"></div><button class="gt-big gt-in" id="bi">'+IC.pin+esc(t('checkin'))+'</button><button class="gt-big gt-out" id="bo">'+IC.out+esc(t('checkout'))+'</button></div><div id="mine"></div><div class="gt-c"><h2>'+esc(t('newmgr'))+'</h2><label>'+esc(t('orgname'))+'</label><input id="on"><label>'+esc(t('mgn'))+'</label><input id="on-m"><label>'+esc(t('mgp'))+'</label><input id="on-p" type="tel" dir="ltr"><label>'+esc(t('mgg'))+'</label><select id="on-g"><option value="">'+esc(t('mgsel'))+'</option>'+(D[lang()].govs||[]).map(function(g,i){return '<option value="'+(D.ar.govs[i]||g)+'">'+esc(g)+'</option>'}).join('')+'</select><label>'+esc(t('mga'))+'</label><input id="on-a"><label>'+esc(t('mgad'))+'</label><input id="on-d"><button class="gt-big alt" id="mk">'+IC.plus+esc(t('create'))+'</button><div id="mm"></div></div>',true);
@@ -5182,7 +5185,7 @@ function vNoAdmin(detail){
   (detail?'<div class="gt-hint" style="font-size:11.5px;opacity:.8;margin-top:6px">'+esc(String(detail).slice(0,140))+'</div>':'')+
   '<button type="button" class="gt-big alt" id="na-org">'+esc(x('role_org'))+'</button></div>',true);
  var b=$('#na-org',gate);if(b)b.onclick=function(){clearRoleIntent();try{setRoleDay('org')}catch(e){}route()}}
-function showAdminSafe(detail){try{show(vAdmin);return true}catch(e){show(function(){vNoAdmin(detail||(e&&e.message))});return false}}
+function showAdminSafe(detail){if(window.__mpIsEmp&&!roleIntent()){try{show(vEmployee)}catch(e){}return true}try{show(vAdmin);return true}catch(e){show(function(){vNoAdmin(detail||(e&&e.message))});return false}}
 function vAdmOfflineGate(){
  try{document.documentElement.classList.add('mp-adm')}catch(e){}
  frame('<div class="xt-adh"><span>'+IC2.shield+'</span><div><h1>'+esc(x('ad_t'))+'</h1></div></div><div class="gt-c">'+msg('nt',LL('مفيش اتصال بالإنترنت. لوحة مدير النظام بتقرأ من السحابة، فأول ما النت يرجع هترجع لك زي ما هي.','No internet connection. The system admin dashboard reads from the cloud; it will be back as soon as the connection is.'))+'<button type="button" class="gt-big" id="ao-retry">'+esc(x('retry'))+'</button><button type="button" class="gt-big alt" id="ao-org">'+esc(x('role_org'))+'</button></div>',true);
@@ -5203,9 +5206,25 @@ async function route(){
  if(adm&&adm.error)return show(function(){vRoleErr(adm.error)});
  IS_ADMIN=!!(adm&&adm.data===true);
  var _needrole=false;try{_needrole=localStorage.getItem('mp.needrole')==='1'}catch(e){}
- if(_needrole){return show(vChoose)}
+ /* x160: شاشة اختيار الدور («رايح فين؟») لمدير النظام بس — أي حساب تاني بتتخطى */
+ if(_needrole&&IS_ADMIN){return show(vChoose)}
+ if(_needrole){try{localStorage.removeItem('mp.needrole')}catch(e){}}
  if(roleIntent()&&!IS_ADMIN){return show(function(){vNoAdmin('')})}
+ var uid=USER.id,m=null;
+ try{m=await mpRetry(function(){return sb.from('org_members').select('org_id,role,perms,suspended').eq('user_id',uid).limit(1)},500,'org_members')}
+ catch(e1){mpNetLog('org_members',e1);return show(function(){vRoleErr(e1)})}
+ if(m.error){mpNetLog('org_members',m.error);return show(function(){vRoleErr(m.error)})}
+ /* x158: القرار من مصدره. صاحب صف موظف مرتبط بحسابه (employees.user_id) ومش عضو في
+    org_members = موظف، ويفتح على شاشته مهما كان رد is_platform_admin. شاشة مدير النظام
+    للمالك/مدير النظام العام بس. */
+ var isEmp=false;
+ if(!(m.data&&m.data.length)&&!roleIntent()){
+  try{await mpRetry(function(){return sb.rpc('claim_employee')},500,'claim_employee')}catch(ec0){mpNetLog('claim_employee',ec0)}
+  try{var _er=await sb.from('employees').select('id').eq('user_id',uid).limit(1);isEmp=!!(_er&&_er.data&&_er.data.length)}catch(ee2){mpNetLog('employees',ee2)}
+ }
+ if(isEmp){try{window.__mpIsEmp=1;window.__mpAcctOk=1}catch(e){}try{window.__mpAppShow&&window.__mpAppShow()}catch(e){}return show(vEmployee)}
  if(IS_ADMIN){
+  try{window.__mpAcctOk=1}catch(e){}
   var rl=null;try{rl=sessionStorage.getItem('mp.role')}catch(e){}
   if(!rl){try{var _rd=(typeof roleDay==='function')?roleDay():null;if(_rd){rl=_rd;sessionStorage.setItem('mp.role',_rd)}}catch(e){}}
   if(rl==='adm'){return showAdminSafe()}
@@ -5213,12 +5232,8 @@ async function route(){
   if(rl!=='org'){return show(vChoose)}
   try{sessionStorage.setItem('mp.noadmin','1')}catch(e){}
  }
- var uid=USER.id,m=null;
- try{m=await mpRetry(function(){return sb.from('org_members').select('org_id,role,perms,suspended').eq('user_id',uid).limit(1)},500,'org_members')}
- catch(e1){mpNetLog('org_members',e1);return show(function(){vRoleErr(e1)})}
- if(m.error){mpNetLog('org_members',m.error);return show(function(){vRoleErr(m.error)})}
  try{var ms=await sb.rpc('my_org_status');var sx=(ms.data||[]).filter(function(x){return x.org_id===(m.data&&m.data[0]&&m.data[0].org_id)})[0];if(sx&&sx.status&&sx.status!=='active')return show(function(){frame(msg('er',t(sx.status==='disabled'?'dis':'susp')),true)})}catch(e){}
- if(m.data&&m.data.length){ORG={id:m.data[0].org_id,role:m.data[0].role,perms:m.data[0].perms||{},suspended:!!m.data[0].suspended,name:''};
+ if(m.data&&m.data.length){try{window.__mpAcctOk=1}catch(e){}ORG={id:m.data[0].org_id,role:m.data[0].role,perms:m.data[0].perms||{},suspended:!!m.data[0].suspended,name:''};
   try{LS.setItem('mpcloud:org',String(ORG.id))}catch(e){}
   try{window.__mpRole=String(ORG.role||'')}catch(e){}
   try{sb.rpc('touch_member',{p_org:ORG.id});setInterval(function(){try{sb.rpc('touch_member',{p_org:ORG.id})}catch(e){}},300000)}catch(e){}
@@ -5226,6 +5241,8 @@ async function route(){
   try{var o=await mpRetry(function(){return sb.from('orgs').select('name').eq('id',ORG.id).limit(1)},500,'orgs');if(o&&o.data&&o.data[0])ORG.name=o.data[0].name}catch(eo){mpNetLog('orgs',eo)}
   try{await loadPlan()}catch(el){mpNetLog('loadPlan',el)}
   return managerEnter()}
+ /* x159: الحساب القديم اللي مالوش صف موظف ولا عضوية = الحالة الوحيدة اللي تظهر فيها بوابة الإكمال */
+ try{window.__mpAcctOk=0}catch(e){}
  try{await mpRetry(function(){return sb.rpc('claim_employee')},500,'claim_employee')}catch(ec){mpNetLog('claim_employee',ec)}
  try{window.__mpAppShow&&window.__mpAppShow()}catch(e){}show(vEmployee)}
 async function managerEnter(){
@@ -7611,7 +7628,7 @@ function amDd(){
  try{var _mm=document.getElementById('xa-dm');if(_mm&&_mm.classList.contains('on')&&AMSIG!=='ready'){var _st=amSnap();if(_st.ready)amPaint(_mm,document.getElementById('xa-dd'))}}catch(e){}
  if(b&&b.style.display==='none')b.style.display=''
  if(!who)return;
- try{if(IS_ADMIN&&!adm&&!document.getElementById('mp-adm-sw')){var _sw=document.createElement('button');_sw.type='button';_sw.id='mp-adm-sw';_sw.className='mp-b sm';_sw.textContent=LL('لوحة تحكم مدير النظام','System admin dashboard');_sw.onclick=function(){try{setRoleDay('adm')}catch(e){}try{document.documentElement.classList.add('mp-adm')}catch(e){}try{route()}catch(e){}};who.insertBefore(_sw,who.firstChild)}}catch(e){}
+ try{if(IS_ADMIN&&!window.__mpIsEmp&&!adm&&!document.getElementById('mp-adm-sw')){var _sw=document.createElement('button');_sw.type='button';_sw.id='mp-adm-sw';_sw.className='mp-b sm';_sw.textContent=LL('لوحة تحكم مدير النظام','System admin dashboard');_sw.onclick=function(){try{setRoleDay('adm')}catch(e){}try{document.documentElement.classList.add('mp-adm')}catch(e){}try{route()}catch(e){}};who.insertBefore(_sw,who.firstChild)}}catch(e){}
  amCss(); if(b&&b.parentNode!==who)who.insertBefore(b,who.firstChild);
  if(!b){b=document.createElement('button');b.type='button';b.id='xa-dd';b.setAttribute('data-gi','1');
   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>'+esc(LL('حسابي','Account'))+'</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
@@ -8968,6 +8985,8 @@ X.fix_go=['حفظ وفتح حسابي','Save and open my account'];
 X.fix_back=['ليس الآن','Not now'];
 (function(){
  setInterval(function(){try{
+  /* x159: بوابة «إكمال البيانات» للحسابات القديمة بس — مش للموظف ولا للمالك ولا لمدير النظام. */
+  if(window.__mpAcctOk!==0)return;
   var mb=document.querySelector('#mp-gate .xt-me b');if(!mb)return;
   if(mb.textContent.indexOf('@')===-1)return;
   if(document.getElementById('fix-card'))return;
@@ -10076,7 +10095,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x157';
+ var BUILD='v9-0-91-x160';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
