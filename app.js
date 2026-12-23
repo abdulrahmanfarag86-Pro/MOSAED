@@ -5711,7 +5711,7 @@ var IC2={
  card:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>'
 };
 var GOV_AR=['القاهرة','الجيزة','الإسكندرية','القليوبية','الشرقية','الدقهلية','البحيرة','المنوفية','الغربية','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
-function govOpts(sel){var L=(D[lang()].govs&&D[lang()].govs.length===GOV_AR.length)?D[lang()].govs:GOV_AR;return '<option value="">'+esc(x('e_sel'))+'</option>'+L.map(function(g,i){return '<option value="'+esc(GOV_AR[i])+'"'+(sel===GOV_AR[i]?' selected':'')+'>'+esc(g)+'</option>'}).join('')}
+function govOpts(sel){var L=(D[lang()].govs&&D[lang()].govs.length===GOV_AR.length)?D[lang()].govs:GOV_AR;return '<option value="">'+esc(x('e_sel'))+'</option>'+L.map(function(g,i){return '<option value="'+esc(GOV_AR[i])+'"'+(sel===GOV_AR[i]?' selected':'')+'>'+esc(g)+'</option>'}).join('')+'<option value="أخرى"'+(sel==='أخرى'?' selected':'')+'>أخرى</option>'}
 function digits(v){return String(v==null?'':v).replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632)}).replace(/[۰-۹]/g,function(c){return String(c.charCodeAt(0)-1776)})}
 function numField(el,plus){if(!el)return;el.setAttribute('inputmode','numeric');el.setAttribute('autocomplete','off');var f=function(){var v=digits(el.value),p=plus&&v.charAt(0)==='+'?'+':'';var n=p+v.replace(/[^0-9]/g,'');if(n!==el.value)el.value=n};el.addEventListener('input',f);el.addEventListener('paste',function(){setTimeout(f,0)})}
 function fmtDate(d){try{return new Date(d).toLocaleDateString(lang()==='en'?'en-GB':'ar-EG',{year:'numeric',month:'long',day:'numeric'})}catch(e){return String(d)}}
@@ -5749,6 +5749,8 @@ function ovClose(){ov.hidden=true;ov.innerHTML='';try{document.body.style.remove
 
 /* ---------------- sign in / sign up (employee or facility owner) ---------------- */
 window.MPREG_DIVS={"مصر":["القاهرة","الإسكندرية","بورسعيد","السويس","دمياط","الدقهلية","الشرقية","القليوبية","كفر الشيخ","الغربية","المنوفية","البحيرة","الإسماعيلية","الجيزة","بني سويف","الفيوم","المنيا","أسيوط","سوهاج","قنا","أسوان","الأقصر","البحر الأحمر","الوادي الجديد","مطروح","شمال سيناء","جنوب سيناء"],"السعودية":["الباحة","تبوك","جازان","الجوف","حائل","الحدود الشمالية","الرياض","الشرقية","عسير","القصيم","المدينة المنورة","مكة المكرمة","نجران"],"الإمارات":["أبوظبي","أم القيوين","دبي","رأس الخيمة","الشارقة","عجمان","الفجيرة"],"الكويت":["الأحمدي","الجهراء","حولي","العاصمة","الفروانية","مبارك الكبير"],"قطر":["أم صلال","الخور والذخيرة","الدوحة","الريان","الشحانية","الشمال","الظعاين","الوكرة"],"البحرين":["الجنوبية","الشمالية","العاصمة","المحرق"],"عُمان":["البريمي","جنوب الباطنة","جنوب الشرقية","الداخلية","شمال الباطنة","شمال الشرقية","الظاهرة","ظفار","مسقط","مسندم","الوسطى"],"الأردن":["إربد","البلقاء","جرش","الزرقاء","الطفيلة","العاصمة","عجلون","العقبة","الكرك","مادبا","معان","المفرق"],"لبنان":["بعلبك الهرمل","البقاع","بيروت","جبل لبنان","الجنوب","الشمال","عكار","النبطية"],"سوريا":["إدلب","الحسكة","حلب","حماة","حمص","درعا","دمشق","دير الزور","الرقة","ريف دمشق","السويداء","طرطوس","القنيطرة","اللاذقية"],"العراق":["أربيل","الأنبار","بابل","البصرة","بغداد","دهوك","ديالى","ذي قار","السليمانية","صلاح الدين","القادسية","كربلاء","كركوك","المثنى","ميسان","النجف","نينوى","واسط"],"فلسطين":["أريحا","بيت لحم","جنين","خان يونس","الخليل","دير البلح","رام الله والبيرة","رفح","سلفيت","شمال غزة","طوباس","طولكرم","غزة","القدس","قلقيلية","نابلس"],"اليمن":["إب","أبين","أمانة العاصمة","البيضاء","تعز","الجوف","حجة","الحديدة","حضرموت","ذمار","ريمة","سقطرى","شبوة","صعدة","صنعاء","الضالع","عدن","عمران","لحج","مأرب","المحويت","المهرة"],"ليبيا":["البطنان","بنغازي","الجبل الأخضر","الجبل الغربي","الجفارة","الجفرة","درنة","الزاوية","سبها","سرت","طرابلس","غات","الكفرة","المرج","مرزق","المرقب","مصراتة","نالوت","النقاط الخمس","الواحات","وادي الحياة","وادي الشاطئ"],"تونس":["أريانة","باجة","بن عروس","بنزرت","تطاوين","توزر","تونس","جندوبة","زغوان","سليانة","سوسة","سيدي بوزيد","صفاقس","قابس","قبلي","القصرين","قفصة","القيروان","الكاف","مدنين","المنستير","منوبة","المهدية","نابل"],"الجزائر":["أدرار","الأغواط","إليزي","أم البواقي","أولاد جلال","باتنة","بجاية","برج باجي مختار","برج بوعريريج","بسكرة","بشار","البليدة","بني عباس","بومرداس","البويرة","البيض","تبسة","تقرت","تلمسان","تمنراست","تندوف","تيارت","تيبازة","تيزي وزو","تيسمسيلت","تيميمون","جانت","الجزائر","الجلفة","جيجل","خنشلة","سطيف","سعيدة","سكيكدة","سوق أهراس","سيدي بلعباس","الشلف","الطارف","عنابة","عين الدفلى","عين تموشنت","عين صالح","عين قزام","غرداية","غليزان","قالمة","قسنطينة","المدية","مستغانم","المسيلة","معسكر","المغير","المنيعة","ميلة","النعامة","الوادي","ورقلة","وهران"],"المغرب":["بني ملال خنيفرة","الداخلة وادي الذهب","الدار البيضاء سطات","درعة تافيلالت","الرباط سلا القنيطرة","سوس ماسة","الشرق","طنجة تطوان الحسيمة","العيون الساقية الحمراء","فاس مكناس","كلميم واد نون","مراكش آسفي"],"السودان":["البحر الأحمر","الجزيرة","جنوب دارفور","جنوب كردفان","الخرطوم","سنار","شرق دارفور","شمال دارفور","شمال كردفان","الشمالية","غرب دارفور","غرب كردفان","القضارف","كسلا","نهر النيل","النيل الأبيض","النيل الأزرق","وسط دارفور"],"موريتانيا":["آدرار","إينشيري","البراكنة","الترارزة","تكانت","تيرس زمور","الحوض الشرقي","الحوض الغربي","داخلت نواذيبو","العصابة","غيديماغا","كوركول","نواكشوط الجنوبية","نواكشوط الشمالية","نواكشوط الغربية"],"الصومال":["أودال","باري","باكول","باي","بنادر","توغدير","جدو","جلجدود","جوبا السفلى","جوبا الوسطى","سناج","شبيلي السفلى","شبيلي الوسطى","صول","مدج","نوجال","هيران","وقويي جالبيد"],"جيبوتي":["أوبوك","تاجورة","جيبوتي","دخيل","عرتا","علي صبيح"],"جزر القمر":["أنجوان","القمر الكبرى","موهيلي"]};
+/* x146: «أخرى» في آخر كل قايمة محافظات/مناطق لكل البلاد */
+try{Object.keys(window.MPREG_DIVS).forEach(function(k){var a=window.MPREG_DIVS[k];if(a&&a.indexOf('أخرى')<0)a.push('أخرى')})}catch(e){}
 /* ================= تسجيل المنشآت (x124) ================= */
 var MPREG_ACTS=["صحي وطبي (مستشفى / عيادة / مركز طبي)","صيدلية","معمل تحاليل وأشعة","خدمات ومستلزمات طبية","تجارة — تجزئة وجملة","صناعة وتصنيع","مقاولات وإنشاءات","تسويق عقاري","أغذية ومطاعم","فنادق وإقامة","شحن ونقل وتخزين وتوصيل","تقنية معلومات واتصالات","علوم كمبيوتر وذكاء اصطناعي","خدمات مالية وتأمين","خدمات مهنية — محاسبة / قانون / هندسة / تسويق","خدمات فنية — ميكانيكا / كهرباء / نجارة / ألمنيوم / حدادة","حلاقة — حلاق / صالون","تعليم وتدريب","رياضة وترفيه","زراعة","أخرى"];
 var MPREG_CC=[["مصر","+20"],["السعودية","+966"],["الإمارات","+971"],["الكويت","+965"],["قطر","+974"],["البحرين","+973"],["عُمان","+968"],["الأردن","+962"],["لبنان","+961"],["سوريا","+963"],["العراق","+964"],["فلسطين","+970"],["اليمن","+967"],["ليبيا","+218"],["تونس","+216"],["الجزائر","+213"],["المغرب","+212"],["السودان","+249"],["موريتانيا","+222"],["الصومال","+252"],["جيبوتي","+253"],["جزر القمر","+269"]];
@@ -5772,7 +5774,7 @@ function mpRegBody(S){
   '<label for="r_gov">المحافظة</label><select id="r_gov"><option value="">اختر المحافظة</option>'+opts(divs,v('r_gov'))+'</select>'+
   '<input id="r_govx" type="text" placeholder="اكتب المحافظة" style="display:none" value="'+esc(v('r_govx'))+'">'+
   '<label for="r_addr">عنوان المنشأة تفصيلي</label><textarea id="r_addr" rows="3" placeholder="الشارع والمنطقة وأقرب علامة">'+esc(v('r_addr'))+'</textarea>'+
-  '<label for="r_pw">الباسوورد</label><input id="r_pw" type="password" dir="ltr" autocomplete="new-password" placeholder="8 أحرف على الأقل">';
+  '<label for="r_pw">الباسوورد</label><input id="r_pw" type="password" dir="ltr" autocomplete="new-password" placeholder="٨ أحرف على الأقل">';
  return h}
 var MPREG_SCR=null;
 function mpRegScreen(kind,reason){
@@ -5809,7 +5811,7 @@ async function mpRegGo(gate,S,bad,scrollBad,lm,btn){
  if(!fp)err('r_fp','هذا الحقل مطلوب');else if(fp.length<8||fp.length>15)err('r_fp','اكتب رقم تليفون صحيح بالأرقام فقط');
  if(g('r_act')==='أخرى'&&!g('r_actx'))err('r_actx','اكتب نوع النشاط');
  if(!g('r_fac'))err('r_fac','هذا الحقل مطلوب');
- if(!g('r_gov')&&!g('r_govx')){var gsel=$('#r_gov',gate);var gvis=!!(gsel&&gsel.style.display!=='none');err(gvis?'r_gov':'r_govx',gvis?'اختر المحافظة من القائمة':'اكتب المحافظة')}
+ var gv0=g('r_gov');if(gv0==='أخرى'){if(!g('r_govx'))err('r_govx','اكتب اسم المحافظة')}else if(!gv0&&!g('r_govx')){var gsel=$('#r_gov',gate);var gvis=!!(gsel&&gsel.style.display!=='none');err(gvis?'r_gov':'r_govx',gvis?'اختر المحافظة من القائمة':'اكتب المحافظة')}
  if(!g('r_addr'))err('r_addr','اكتب العنوان بالتفصيل');
  if(!S.r_pw)err('r_pw','هذا الحقل مطلوب');else if(String(S.r_pw).length<8)err('r_pw','الباسوورد قصير: 8 أحرف على الأقل');
  if(errs){if(first){try{first.scrollIntoView({block:'center'})}catch(e){}try{first.focus({preventScroll:true})}catch(e){}}return}
@@ -5822,7 +5824,7 @@ async function mpRegGo(gate,S,bad,scrollBad,lm,btn){
    owner_phone:cc('r_ppcc')+' '+g('r_pp'),owner_email:g('r_em'),
    facility_phone:cc('r_fpcc')+' '+g('r_fp'),
    facility_activity:g('r_act'),facility_activity_other:g('r_actx'),
-   facility_name:g('r_fac'),country:g('r_ctry')||'مصر',governorate:(g('r_gov')||g('r_govx')),
+   facility_name:g('r_fac'),country:g('r_ctry')||'مصر',governorate:(g('r_gov')==='أخرى'?g('r_govx'):(g('r_gov')||g('r_govx'))),
    facility_address:g('r_addr'),password:S.r_pw
   });
   try{vLogin2.S={}}catch(e){}
@@ -5841,7 +5843,7 @@ function vLogin2(note){
  var fix=!!vLogin2.fix;
  var mode=(fix?'up':(vLogin2.mode||'in')),kind='owner',S=vLogin2.S||(vLogin2.S={});
  function F(id,label,o){o=o||{};var v=S[id]==null?'':S[id];
-  return '<label for="'+id+'">'+esc(label)+'</label>'+(o.sel?'<select id="'+id+'">'+govOpts(v)+'</select>':'<input id="'+id+'" type="'+(o.type||'text')+'" value="'+esc(v)+'"'+(o.dir?' dir="'+o.dir+'"':'')+(o.ac?' autocomplete="'+o.ac+'"':'')+'>')+(o.hint?'<div class="gt-hint">'+esc(o.hint)+'</div>':'')}
+  return '<label for="'+id+'">'+esc(label)+'</label>'+(o.sel?'<select id="'+id+'">'+govOpts(v)+'</select>':'<input id="'+id+'" type="'+(o.type||'text')+'" value="'+esc(v)+'"'+(o.dir?' dir="'+o.dir+'"':'')+(o.ac?' autocomplete="'+o.ac+'"':'')+'>')+(o.sel&&v==='أخرى'?'<label for="'+id+'_t">اكتب المحافظة</label><input id="'+id+'_t" type="text" placeholder="اكتب اسم المحافظة بنفسك" value="'+esc(S[id+'_t']==null?'':S[id+'_t'])+'">':'')+(o.hint?'<div class="gt-hint">'+esc(o.hint)+'</div>':'')}
  function AF(id,gid,label){var v=S[id]==null?'':S[id];
   var h='<label for="'+id+'">'+esc(label)+'</label><select id="'+id+'">'+areaOpts(S[gid]||'',v)+'</select>';
   if(v==='أخرى')h+='<label for="'+id+'_t">'+esc(x('f_area_t'))+'</label><input id="'+id+'_t" type="text" value="'+esc(S[id+'_t']==null?'':S[id+'_t'])+'">';
@@ -5914,12 +5916,16 @@ function vLogin2(note){
     if(tx){tx.style.display='';try{tx.value=S.r_govx||''}catch(e){}}
     return;
    }
-   if(tx){tx.style.display='none';try{tx.value=''}catch(e){}}
    gs.style.display='';
    var h='<option value="">اختر المحافظة</option>';
    for(var i=0;i<list.length;i++)h+='<option'+(list[i]===S.r_gov?' selected':'')+'>'+esc(list[i])+'</option>';
    gs.innerHTML=h;
+   var oth=(S.r_gov==='أخرى');
+   if(tx){tx.style.display=oth?'':'none';try{tx.value=oth?(S.r_govx||''):''}catch(e){}}
   };
+  /* x146: «أخرى» = خانة كتابة، والقيمة المكتوبة هي اللي تتخزن */
+  var syncOth=function(){S.r_gov=gs.value;var oth=(gs.value==='أخرى');if(tx){tx.style.display=oth?'':'none';if(oth){try{tx.value=S.r_govx||''}catch(e){}setTimeout(function(){try{tx.focus()}catch(e){}},60)}else{try{tx.value='';S.r_govx=''}catch(e){}}}};
+  gs.addEventListener('change',function(){syncOth();setTimeout(function(){try{var b=gs.__xmBtn;if(b){var lb=b.querySelector('.xm-lb');if(lb)lb.textContent=gs.value||'اختر المحافظة'}}catch(e){}},30)});
   cs.addEventListener('change',function(){S.r_gov='';fill();setTimeout(function(){try{var b=gs.__xmBtn;if(b){var lb=b.querySelector('.xm-lb');if(lb)lb.textContent='اختر المحافظة'}}catch(e){}},40)});
   fill();
  })();
@@ -5958,12 +5964,12 @@ function vLogin2(note){
   if(!wa)bad('s_wa',ve('r'));else if(!/^\+?[0-9]{8,15}$/.test(wa))bad('s_wa',ve('wa'));
   if(!g('s_em'))bad('s_em',ve('r'));else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g('s_em')))bad('s_em',ve('mail'));
   if(!S.s_pw)bad('s_pw',ve('r'));else if(S.s_pw.length<8)bad('s_pw',ve('pw'));
-  if(!g('s_gov'))bad('s_gov',ve('gov'));
+  if(!g('s_gov'))bad('s_gov',ve('gov'));else if(S.s_gov==='أخرى'&&!g('s_gov_t'))bad('s_gov_t','اكتب اسم المحافظة');
   if(!g('s_area'))bad('s_area',ve('area'));else if(S.s_area==='أخرى'&&!g('s_area_t'))bad('s_area_t',ve('areat'));
   if(!g('s_addr'))bad('s_addr',ve('addr'));
   if(!g('s_fac'))bad('s_fac',kind==='owner'?ve('fac'):ve('fac_e'));
   if(kind==='owner'){
-   if(!g('s_hgov'))bad('s_hgov',ve('gov'));
+   if(!g('s_hgov'))bad('s_hgov',ve('gov'));else if(S.s_hgov==='أخرى'&&!g('s_hgov_t'))bad('s_hgov_t','اكتب اسم المحافظة');
    if(!g('s_harea'))bad('s_harea',ve('area'));else if(S.s_harea==='أخرى'&&!g('s_harea_t'))bad('s_harea_t',ve('areat'));
    if(!g('s_haddr'))bad('s_haddr',ve('haddr'));
    if(!S.s_br){var sg=gate.querySelector('.xt-seg');if(sg){sg.classList.add('xt-err');var dd=document.createElement('div');dd.className='xt-errm';dd.textContent=ve('br');sg.parentNode.insertBefore(dd,sg.nextSibling);if(!firstBad)firstBad=sg}errs.push('s_br')}}
@@ -5975,8 +5981,8 @@ function vLogin2(note){
    var f=await TMO(sb.rpc('org_name_exists',{p_name:g('s_fac')}),20000);if(f.error)throw f.error;
    if(kind==='employee'&&f.data!==true){b.disabled=false;return lm('er',x('e_nofac'))}
    if(kind==='owner'&&f.data===true){b.disabled=false;return lm('er',x('e_facused'))}
-   var md={kind:kind,full_name:nm,whatsapp:wa,governorate:g('s_gov'),area:S.s_area==='أخرى'?g('s_area_t'):g('s_area'),address:g('s_addr'),facility_name:g('s_fac')};
-   if(kind==='owner'){md.hq_gov=g('s_hgov');md.hq_area=S.s_harea==='أخرى'?g('s_harea_t'):g('s_harea');md.hq_addr=g('s_haddr');md.has_branches=S.s_br}
+   var md={kind:kind,full_name:nm,whatsapp:wa,governorate:S.s_gov==='أخرى'?g('s_gov_t'):g('s_gov'),area:S.s_area==='أخرى'?g('s_area_t'):g('s_area'),address:g('s_addr'),facility_name:g('s_fac')};
+   if(kind==='owner'){md.hq_gov=S.s_hgov==='أخرى'?g('s_hgov_t'):g('s_hgov');md.hq_area=S.s_harea==='أخرى'?g('s_harea_t'):g('s_harea');md.hq_addr=g('s_haddr');md.has_branches=S.s_br}
    if(fix){b.disabled=true;
     try{var up=await TMO(sb.auth.updateUser({data:md}),20000);if(up.error)throw up.error;
      var ep2=await TMO(sb.rpc('ensure_profile'),25000);b.disabled=false;
@@ -7418,13 +7424,16 @@ window.__accOpen=function(){
    var t=await sb.rpc('login_ident_taken',{p_org:ORG.id,p_name:n,p_phone:ph});
    if(t&&t.data&&t.data.name){b.disabled=false;return err('فيه حساب بالاسم ده في المنشأة بالفعل.')}
    if(t&&t.data&&t.data.phone){b.disabled=false;return err('رقم الموبايل ده مستخدم بالفعل.')}
-   var r=await sb.functions.invoke('admin-create-user',{body:{action:'create',full_name:n,phone:ph,email:em0,job:jb,role:role,branches:brs,password:pw}});
+   var r=await sb.functions.invoke('admin-create-user',{body:{action:'create',full_name:n,phone:ph,email:em0,job:jb,role:role,branches:brs,password:pw,org_id:(typeof ORG!=='undefined'&&ORG&&ORG.id?String(ORG.id):'')}});
    b.disabled=false;
    var d=(r&&r.data)||{};
    if(r&&r.error&&!d.error){d={ok:false,error:(r.error.message||'')}}
    if(!d.ok){
-    var M={'dup-name':'فيه حساب بالاسم ده في المنشأة بالفعل.','dup-phone':'رقم الموبايل ده مستخدم بالفعل.','dup-email':'الإيميل ده مستخدم بالفعل.','email':'صيغة الإيميل غير صحيحة.','level':'مش من حقك تنشئ الدور ده.','branch':'الفرع ده مش من فروعك.','not-a-member':'حسابك مش عضو في منشأة.','no-session':'محتاج تسجيل دخول.','env':'الدالة مش مضبوطة على السيرفر (مفتاح ناقص).'};
-    return err(M[d.error]||('مقدرتش أنشئ الحساب: '+(d.error||'خطأ غير معروف')));
+    try{console.error('[admin-create-user]',d)}catch(e){}
+    var M={'dup-name':'فيه حساب بالاسم ده في المنشأة بالفعل.','dup-phone':'رقم الموبايل ده مستخدم بالفعل.','dup-email':'الإيميل ده مستخدم بالفعل.','email':'صيغة الإيميل غير صحيحة.','level':'مش من حقك تنشئ الدور ده.','branch':'الفرع ده مش من فروعك.','not-a-member':'حسابك مش عضو في منشأة.','no-session':'محتاج تسجيل دخول.','env':'الدالة مش مضبوطة على السيرفر (مفتاح ناقص).','service-key-wrong':'مفتاح الخدمة في الدالة غلط: لازم SUPABASE_SERVICE_ROLE_KEY يكون مفتاح service_role مش anon. عدّله في Supabase ← Edge Functions ← Secrets وبعدين أعد النشر.'};
+    var _raw=String(d.error||''), _det=String(d.detail||'');
+    if(_raw.indexOf('member-query')===0)return err('الاستعلام عن العضوية فشل في الدالة: '+_raw.slice(0,120));
+    return err(M[_raw]||('مقدرتش أنشئ الحساب: '+(_raw||'خطأ غير معروف')+(_det?' · '+_det.slice(0,80):'')));
    }
    var out=host.querySelector('#acc-out');
    out.innerHTML='<div class="acc-m"><b>اتعمل الحساب.</b><div style="margin-top:8px;font-size:13px">'+esc(n)+' · '+esc(roles.filter(function(x){return x.k===role})[0].l)+'</div><div style="font-size:13px">يدخل بالاسم ده أو بالموبايل: <b dir="ltr">'+esc(ph)+'</b></div><div class="acc-pw" id="acc-pwv">'+esc(d.password)+'</div><button type="button" class="acc-chip" id="acc-cp">انسخ كلمة المرور</button><div style="font-size:12px;color:#8a6d3b;margin-top:8px">كلمة المرور دي بتظهر مرة واحدة بس. لو ضاعت، اعمل «كلمة مرور جديدة» من نفس الشاشة.</div></div>';
@@ -9823,11 +9832,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
  'input,textarea,select,[contenteditable="true"],.xm-sel,.xm-sel *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}';
  document.head.appendChild(st);
  try{
-  document.addEventListener('selectstart',function(e){
-   var t=e.target;
-   if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"],.xm-sel'))return;
-   e.preventDefault();
-  },true);
+  /* x147: removed the document-wide selectstart preventDefault — it killed copy/paste on every screen */
   document.addEventListener('dragstart',function(e){
    var t=e.target;
    if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"],.xm-sel'))return;
@@ -10046,7 +10051,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x143';
+ var BUILD='v9-0-91-x148';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -16878,9 +16883,9 @@ function PFBONUM06(p){
   var CSS=[
    'html body select,html body #root select,html body .xm-modal select,html body #mp-psheet select{opacity:0!important;pointer-events:none!important}',
    '#xm-sellayer{position:fixed;inset:0;z-index:2147483300;pointer-events:none;visibility:visible!important}','html.mpg-pending body>#xm-sellayer,html.mpg-pending body>.xm-selov,html.mpg-pending body>.xm-selpop,html.mpg-pending #xm-sellayer .xm-selbtn{visibility:visible!important}',
-   '.xm-selbtn{position:fixed;display:inline-flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;margin:0;padding:0 10px;border:1.5px solid #dbe9f0;border-radius:14px;background:#fff;color:#0f5f70;font:700 14px/1 Alexandria,Tahoma,sans-serif;cursor:pointer;text-align:right;direction:rtl;overflow:hidden;pointer-events:auto;box-shadow:none}',
+   '.xm-selbtn{position:fixed;display:inline-flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;margin:0;padding:0 10px;border:1.5px solid #dbe9f0;border-radius:14px;background:#fff;color:#0f5f70;font:700 14px/1.45 Alexandria,Tahoma,sans-serif;line-height:1.45;cursor:pointer;text-align:right;direction:rtl;overflow:hidden;pointer-events:auto;box-shadow:none}',
    '.xm-selbtn:focus-visible{outline:none;border-color:#31accc;box-shadow:0 0 0 3px rgba(49,172,204,.18)}',
-   '.xm-selbtn .xm-lb{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}',
+   '.xm-selbtn .xm-lb{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;direction:rtl;unicode-bidi:isolate;line-height:1.45;padding:1px 0}','html body input::placeholder,html body textarea::placeholder{unicode-bidi:plaintext;text-align:right;opacity:1}','html body input[dir=ltr]::placeholder,html body textarea[dir=ltr]::placeholder{unicode-bidi:plaintext;text-align:right}','html body select{direction:rtl}','html body select,html body #root select,html body .xm-modal select,html body #mp-gate select,html body #mp-psheet select{text-overflow:ellipsis;overflow:hidden;white-space:nowrap;line-height:1.5}',
    '.xm-selbtn .xm-cv{flex:none;width:15px;height:15px;color:#31accc;transition:transform .16s ease}',
    '.xm-selbtn.on .xm-cv{transform:rotate(180deg)}',
    '.xm-selov{position:fixed;inset:0;z-index:2147483301;background:transparent;pointer-events:auto}',
@@ -17069,7 +17074,7 @@ function PFBONUM06(p){
  }catch(e){}
 })();
 
-/* v9-0-91-x143: employee card avatar — double size, own layer above the card, centered and lifted, name below with clear space */
+/* v9-0-91-x145: employee card avatar — double size, own layer above the card, centered and lifted, name below with clear space */
 (function(){
  try{
   if(window.__xmAv117)return; window.__xmAv117=1;
@@ -17097,7 +17102,7 @@ function PFBONUM06(p){
  }catch(e){}
 })();
 
-/* v9-0-91-x143: avatar back inside the card (centred), doubled size kept */
+/* v9-0-91-x145: avatar back inside the card (centred), doubled size kept */
 (function(){try{
  if(document.getElementById('xm-av118-css'))return;
  var st=document.createElement('style');st.id='xm-av118-css';
@@ -17105,7 +17110,7 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
-/* v9-0-91-x143: avatar overlaps the card's top edge by ~30px only, size stays doubled */
+/* v9-0-91-x145: avatar overlaps the card's top edge by ~30px only, size stays doubled */
 (function(){try{
  if(document.getElementById('xm-av119-css'))return;
  var st=document.createElement('style');st.id='xm-av119-css';
@@ -17113,7 +17118,7 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
-/* v9-0-91-x143: avatar sits inside the card, overlapping the top edge by 30px, spacing of x117 kept */
+/* v9-0-91-x145: avatar sits inside the card, overlapping the top edge by 30px, spacing of x117 kept */
 (function(){try{
  if(document.getElementById('xm-av120-css'))return;
  var st=document.createElement('style');st.id='xm-av120-css';
@@ -17121,7 +17126,7 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
-/* v9-0-91-x143: «الأداء اليومي» tab removed from the performance tab strip (daily scoring stays on the Attendance page) */
+/* v9-0-91-x145: «الأداء اليومي» tab removed from the performance tab strip (daily scoring stays on the Attendance page) */
 (function(){try{
  var st=document.createElement('style');st.id='xm-pfd-off';
  st.textContent='html body .att-subtabs [data-mp-pfd]{display:none!important;visibility:hidden!important;width:0!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;flex:0 0 0!important;overflow:hidden!important}';
@@ -17130,7 +17135,7 @@ function PFBONUM06(p){
  setTimeout(strip,700);setTimeout(strip,1600);setTimeout(strip,3200);setTimeout(strip,6000);
 }catch(e){}})();
 
-/* v9-0-91-x143: 430 — roomier gap between the two performance tabs and the icon kept inside the tab */
+/* v9-0-91-x145: 430 — roomier gap between the two performance tabs and the icon kept inside the tab */
 (function(){
  function apply(){
   try{
@@ -17156,7 +17161,7 @@ function PFBONUM06(p){
  setTimeout(apply,700);setTimeout(apply,1600);setTimeout(apply,3200);setTimeout(apply,6000);
 })();
 
-/* v9-0-91-x143: read-only probe used to verify day scores (no UI, no writes) */
+/* v9-0-91-x145: read-only probe used to verify day scores (no UI, no writes) */
 try{window.__pfDay122=function(emp,d){try{return PFDAYSCORE07(emp,d,PFFACEMPS07(emp))}catch(e){return null}};}catch(e){}
 
 try{window.__pfDflt122=function(crit,row,monthly){return PFDFLT06(crit,row,monthly)};}catch(e){}
