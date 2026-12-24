@@ -4995,6 +4995,11 @@ function vEmployee_old(){
  host.innerHTML='<div class="gt-c"><h2>'+esc(t('my'))+'</h2>'+sel+'<div class="gt-tw"><table class="xt-myt"><tr><th>'+esc(t('days'))+'</th><th>'+esc(t('inn'))+'</th><th>'+esc(t('outt'))+'</th><th>'+esc(t('late2'))+'</th><th>'+esc(LL('\u0627\u0644\u062d\u0627\u0644\u0629','Status'))+'</th></tr>'+rows.map(function(x){
   var st=(!x.first_in&&!x.last_out)?LL('\u063a\u0627\u0626\u0628','Absent'):((+x.late_min>0)?LL('\u0645\u062a\u0623\u062e\u0631','Late'):LL('\u062d\u0627\u0636\u0631','Present'));
   return '<tr><td>'+esc(x.day)+'</td><td>'+esc(String(x.first_in||'').slice(0,5))+'</td><td>'+esc(String(x.last_out||'').slice(0,5))+'</td><td>'+esc(x.late_min==null?'':x.late_min)+'</td><td>'+esc(st)+'</td></tr>'}).join('')+'</table></div></div>';
+ var _ph=document.getElementById('emp-perf-host');
+ if(_ph&&typeof window.XM_EMP_PERF==='function'){
+  var _cm=(function(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)})();
+  if(_cur!==_cm){sb.rpc('emp_perf_month',{p_ym:_cur}).then(function(res){var d=res&&res.data;var p=(d&&d.pct!=null)?+d.pct:null;if(p==null){_ph.innerHTML='<div class="gt-hint">'+esc(LL('مفيش تقييم مسجل للشهر ده.','No evaluation recorded for this month.'))+'</div>';return}try{window.XM_EMP_PERF(_ph,p,null);(function(h){var k=0;var t=setInterval(function(){var pe=h.querySelector('.pf-empty');if(pe&&pe.parentNode)pe.parentNode.removeChild(pe);k++;if(k>12)clearInterval(t)},40)})(_ph)}catch(e){_ph.innerHTML='<div class="gt-hint">'+esc(String(p)+'%')+'</div>'}}).catch(function(){})}
+ }
  var _s=document.getElementById('emp-mo');
  if(_s)_s.onchange=function(){window.__empMo=this.value;mine()};
 }
@@ -6347,6 +6352,11 @@ function rendEmp(P,photo){
  host.innerHTML='<div class="gt-c"><h2>'+esc(t('my'))+'</h2>'+sel+'<div class="gt-tw"><table class="xt-myt"><tr><th>'+esc(t('days'))+'</th><th>'+esc(t('inn'))+'</th><th>'+esc(t('outt'))+'</th><th>'+esc(t('late2'))+'</th><th>'+esc(LL('\u0627\u0644\u062d\u0627\u0644\u0629','Status'))+'</th></tr>'+rows.map(function(x){
   var st=(!x.first_in&&!x.last_out)?LL('\u063a\u0627\u0626\u0628','Absent'):((+x.late_min>0)?LL('\u0645\u062a\u0623\u062e\u0631','Late'):LL('\u062d\u0627\u0636\u0631','Present'));
   return '<tr><td>'+esc(x.day)+'</td><td>'+esc(String(x.first_in||'').slice(0,5))+'</td><td>'+esc(String(x.last_out||'').slice(0,5))+'</td><td>'+esc(x.late_min==null?'':x.late_min)+'</td><td>'+esc(st)+'</td></tr>'}).join('')+'</table></div></div>';
+ var _ph=document.getElementById('emp-perf-host');
+ if(_ph&&typeof window.XM_EMP_PERF==='function'){
+  var _cm=(function(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)})();
+  if(_cur!==_cm){sb.rpc('emp_perf_month',{p_ym:_cur}).then(function(res){var d=res&&res.data;var p=(d&&d.pct!=null)?+d.pct:null;if(p==null){_ph.innerHTML='<div class="gt-hint">'+esc(LL('مفيش تقييم مسجل للشهر ده.','No evaluation recorded for this month.'))+'</div>';return}try{window.XM_EMP_PERF(_ph,p,null);(function(h){var k=0;var t=setInterval(function(){var pe=h.querySelector('.pf-empty');if(pe&&pe.parentNode)pe.parentNode.removeChild(pe);k++;if(k>12)clearInterval(t)},40)})(_ph)}catch(e){_ph.innerHTML='<div class="gt-hint">'+esc(String(p)+'%')+'</div>'}}).catch(function(){})}
+ }
  var _s=document.getElementById('emp-mo');
  if(_s)_s.onchange=function(){window.__empMo=this.value;mine()};
 }
@@ -10211,7 +10221,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x193';
+ var BUILD='v9-0-91-x194';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
