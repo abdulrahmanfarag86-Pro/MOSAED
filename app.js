@@ -3581,6 +3581,11 @@ window.__mpMyEntry=function(){
   for(var i=0;i<TM.members.length;i++){var m=TM.members[i];if(!m)continue;
    var nm=String(m.name||'').trim().toLowerCase(),em=nm.indexOf('@')>=0?nm.split('@')[0]:nm;
    if(nm===me||em===me)return m}
+  try{
+   var nm=String((typeof USER!=='undefined'&&USER&&((USER.user_metadata&&USER.user_metadata.full_name)||(USER.user_metadata&&USER.user_metadata.name)))||'').trim();
+   if(nm){var m2=[];for(var b=0;b<L0.length;b++){if(String((L0[b]||{}).name||'').trim()===nm)m2.push(L0[b])}
+    if(m2.length===1)return m2[0].id}
+  }catch(e){}
   return null;
  }catch(e){return null}
 };
@@ -5289,6 +5294,13 @@ function empJsonId(row){
   var pid=row&&row.data?row.data.pid:null;
   if(pid!==null&&pid!==undefined&&String(pid)!=='')return pid;
   var em=String((typeof USER!=='undefined'&&USER&&USER.email)||'').toLowerCase();
+  var L0=(function(){try{return (JSON.parse(LS.getItem('attapp:emp.v2')||'{}').list)||[]}catch(e){return[]}})();
+  function normPh(v){var d=String(v||'').replace(/\D/g,'');if(d.indexOf('20')===0&&d.length>10)d='0'+d.slice(2);if(d.length>11)d=d.slice(-11);return d}
+  if(em&&/@mosaed\.local$/.test(em)){
+   var ph0=normPh(em.split('@')[0]);
+   if(ph0){var hit=[];for(var a=0;a<L0.length;a++){if(normPh((L0[a]||{}).phone)===ph0)hit.push(L0[a])}
+    if(hit.length===1)return hit[0].id}
+  }
   if(em){
    var map={};try{map=JSON.parse(LS.getItem('attapp:mp.emails')||'{}')}catch(e){}
    for(var k in map){if(String(map[k]||'').toLowerCase()===em)return k}
@@ -6260,7 +6272,7 @@ function rendEmp(P,photo){
   $('#bi',gate).disabled=$('#bo',gate).disabled=false}}
  if($('#bi',gate)){$('#bi',gate).onclick=act('in');$('#bo',gate).onclick=act('out');mine()}
  async function mine(){var r=await sb.from('attendance_days').select('day,first_in,last_out,late_min,early_min').order('day',{ascending:false}).limit(400);
-  if(r.error||!r.data||!r.data.length){var _mh=document.getElementById('mine');if(_mh)_mh.innerHTML='<div class="gt-c"><h2>'+esc(t('my'))+'</h2><div class="gt-hint">'+esc(window.__mpNoEmpRow===1?LL('مفيش سجل حضور مرتبط بحسابك. اطلب من المدير يربط حسابك بملف الموظف.','No attendance record is linked to your account. Ask your manager to link your account to your employee record.'):LL('مفيش سجلات حضور لسه.','No attendance records yet.'))+'</div></div>';return}
+  if(r.error||!r.data||!r.data.length){var _mh=document.getElementById('mine');if(_mh)_mh.innerHTML='<div class="gt-c"><h2>'+esc(t('my'))+'</h2><div class="gt-hint">'+esc((window.__mpNoEmpRow===1&&empJsonId(window.__mpEmpRow)===null)?LL('حسابك مش مربوط بملف موظف لسه. اطلب من المدير يضيفك في شاشة الموظفين.','Your account is not linked to an employee record yet. Ask your manager to add you from the Employees screen.'):LL('مفيش سجلات حضور لسه.','No attendance records yet.'))+'</div></div>';return}
   var _mos=[];r.data.forEach(function(z){var m=String(z.day||'').slice(0,7);if(m&&_mos.indexOf(m)<0)_mos.push(m)});
   var _cur=(window.__empMo&&_mos.indexOf(window.__empMo)>=0)?window.__empMo:_mos[0];
   window.__empMo=_cur;
@@ -10134,7 +10146,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x185';
+ var BUILD='v9-0-91-x186';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -17260,7 +17272,7 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
-/* v9-0-91-x185: avatar inside the card, centred; the score ring sits under it, nothing overlaps */
+/* v9-0-91-x186: avatar inside the card, centred; the score ring sits under it, nothing overlaps */
 (function(){try{
  if(document.getElementById('xm-av121-css'))return;
  var st=document.createElement('style');st.id='xm-av121-css';
@@ -17271,7 +17283,7 @@ function PFBONUM06(p){
 
 
 
-/* v9-0-91-x185: text inputs follow the language direction (Arabic right, English left) */
+/* v9-0-91-x186: text inputs follow the language direction (Arabic right, English left) */
 (function(){try{
  if(document.getElementById('xm-rtl184-css'))return;
  var st=document.createElement('style');st.id='xm-rtl184-css';
@@ -17282,34 +17294,38 @@ function PFBONUM06(p){
 
 
 
-/* v9-0-91-x185: if the banner's content grows taller than its 128px box (wrapped branches), push the page content down by the overflow so it can never paint over the tabs */
+/* v9-0-91-x186: keep the page content below the banner's real bottom edge at every width */
 (function(){try{
- if(window.__ban185)return;window.__ban185=1;
- var st=document.createElement('style');st.id='xm-ban185-css';st.textContent='html body .att-banner{height:auto!important;max-height:none!important;overflow:visible!important}';
- (document.head||document.documentElement).appendChild(st);
+ if(window.__ban186)return;window.__ban186=1;
+ function tabsEl(){return document.querySelector('.gt-tabs')||document.querySelector('[class*=tabs]')}
  function apply(){
   try{
    var b=document.querySelector('.att-banner');if(!b)return;
-   var r=b.getBoundingClientRect();
-   var need=Math.round(r.height);
-   var kids=b.children;for(var ci=0;ci<kids.length;ci++){var kr=kids[ci].getBoundingClientRect();if(kr.height>0){var bot=Math.round(kr.bottom-r.top);if(bot>need)need=bot}}
-   if((b.scrollHeight||0)>need)need=b.scrollHeight;
-   var extra=Math.max(0,need-128);
-   document.documentElement.style.setProperty('--mp-ban-extra',extra+'px');
-   var bar=r.top-extra;
-   var target=window.__ban185T||null;
-   if(!target||!document.body.contains(target)){
-    var els=document.querySelectorAll('#root > div, #root > section, #root > main, #root > *');
-    for(var i=0;i<els.length;i++){var e=els[i];if(e===b||e.contains(b))continue;var er=e.getBoundingClientRect();
-     if(er.width>300&&er.top>=r.bottom-4&&er.top<=r.bottom+60){target=e;break}}
-    window.__ban185T=target;
+   var t=tabsEl();if(!t)return;
+   var host=t.parentElement;if(!host||host===document.body)return;
+   var guard=0;
+   while(guard++<6){
+    var bb=b.getBoundingClientRect(),tt=t.getBoundingClientRect();
+    var deficit=Math.ceil(bb.bottom+8-tt.top);
+    if(deficit<=0)break;
+    var cur=parseFloat(host.getAttribute('data-ban186')||'0')||0;
+    host.style.setProperty('padding-top',(cur+deficit)+'px','important');host.setAttribute('data-ban186',cur+deficit);
    }
-   if(target){var cur=parseFloat(target.getAttribute('data-ban185')||'0')||0;
-    if(cur!==extra){target.style.marginTop=(extra===0?'':extra+'px');target.setAttribute('data-ban185',extra)}}
   }catch(e){}
  }
- apply();setTimeout(apply,400);setTimeout(apply,1200);setTimeout(apply,3000);setInterval(apply,1500);
- window.addEventListener('resize',apply);
+ apply();setTimeout(apply,300);setTimeout(apply,900);setTimeout(apply,2000);setTimeout(apply,4000);
+ setInterval(apply,1500);
+ window.addEventListener('resize',apply);window.addEventListener('orientationchange',apply);
+ try{document.fonts&&document.fonts.ready&&document.fonts.ready.then(apply)}catch(e){}
+}catch(e){}})();
+
+
+/* v9-0-91-x186: 430 - the banner stacks (logo, title, branches) instead of overlapping the top bar */
+(function(){try{
+ if(document.getElementById('xm-ban186-css'))return;
+ var st=document.createElement('style');st.id='xm-ban186-css';
+ st.textContent='@media (max-width:600px){html body .att-banner{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;height:auto!important;min-height:0!important;max-height:none!important;padding:10px 12px 14px!important;gap:4px!important;overflow:hidden!important}html body .att-banner .xt-bl{display:none!important}html body .xt-fl.xm-on{display:none!important}html body .att-banner>div.att-bn-title{position:static!important;top:auto!important;right:auto!important;left:auto!important;width:100%!important;max-width:100%!important;margin:0!important;text-align:center!important}html body .att-banner>div.att-bn-title>strong{white-space:normal!important;font-size:16px!important;line-height:1.4!important}html body .att-banner .att-branchlayer{position:static!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;width:100%!important;height:auto!important;max-height:58px!important;margin:4px 0 2px!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important}}';
+ (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 /* v9-0-91-x145: «الأداء اليومي» tab removed from the performance tab strip (daily scoring stays on the Attendance page) */
 (function(){try{
