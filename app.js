@@ -849,7 +849,7 @@ document.head.appendChild(st)}catch(e){}})();
 
 /* x104/x107: كارت الموظف كوحدة واحدة — كل عنصر جوه الحدود، والدايرة شمال فوق جوه الكارت */
 (function(){try{if(document.getElementById('xm-x104'))return;var st=document.createElement('style');st.id='xm-x104';
-st.textContent='#root .gc-card{position:relative!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:5px!important;padding:120px 10px 44px!important;min-height:284px!important;box-sizing:border-box!important}.gc-card{box-shadow:0 0 0 6px rgba(49,172,204,.10),0 12px 26px rgba(30,86,104,.12),inset 0 1px 0 #fff!important;border:1px solid #d8ebf1!important}'+
+st.textContent='#root .gc-card{position:relative!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:5px!important;padding:120px 10px 44px!important;min-height:284px!important;box-sizing:border-box!important}.gc-card{box-shadow:0 0 0 6px rgba(49,172,204,.10),0 12px 26px rgba(30,86,104,.12),inset 0 1px 0 #fff!important;border:1px solid #d8ebf1!important}.gc-card.gc-card{padding-top:96px!important}.gc-card .gc-av.gc-av{position:absolute!important;top:12px!important;right:12px!important;left:auto!important;inset-inline-start:auto!important;inset-inline-end:auto!important;width:66px!important;height:66px!important;margin:0!important;z-index:6!important}.gc-card .gc-av.gc-av>span{font-size:22px!important;line-height:66px!important}.gc-card .gc-name.gc-name{inset-inline-end:0!important;margin-top:0!important}'+
 '#root .gc-card .emp-donut{position:absolute!important;inset-inline-start:auto!important;inset-inline-end:auto!important;right:auto!important;top:12px!important;left:17px!important;width:56px!important;height:56px!important;z-index:5!important;overflow:visible!important}'+
 '#root .gc-card.pf-best{padding-top:120px!important}'+
 '#root .gc-card.pf-best .emp-donut{inset-inline-start:auto!important;inset-inline-end:auto!important;right:auto!important;top:12px!important;left:17px!important}'+
@@ -1402,7 +1402,8 @@ function PERF(p){
 
 /* v8-5-99: overall performance (month + branch + employees + team number) */
 /* v8-5-99: team gauge — one headline ring + criteria rows + staff chips (shape 2) */
-function PFGCSS(){try{if(document.getElementById('pfg-css'))return;var st=document.createElement('style');st.id='pfg-css';
+(function(){try{if(window.__mpxAvFix)return;window.__mpxAvFix=1;var fix=function(){var cs=document.querySelectorAll('.gc-card.xm-avcard,.gc-card');for(var ci=0;ci<cs.length;ci++){cs[ci].style.setProperty('padding-top','150px','important')};var els=document.querySelectorAll('.gc-card .gc-av');for(var i=0;i<els.length;i++){var e=els[i];if(e.getAttribute('data-mpxfix'))continue;e.setAttribute('data-mpxfix','1');e.style.setProperty('position','absolute','important');e.style.setProperty('top','38px','important');e.style.setProperty('right','12px','important');e.style.setProperty('left','auto','important');e.style.setProperty('transform','none','important');e.style.setProperty('width','108px','important');e.style.setProperty('height','108px','important');e.style.setProperty('min-width','108px','important');e.style.setProperty('min-height','108px','important');e.style.setProperty('max-width','108px','important');e.style.setProperty('max-height','108px','important');e.style.setProperty('margin','0','important');e.style.setProperty('z-index','6','important');e.style.setProperty('display','flex','important');e.style.setProperty('align-items','center','important');e.style.setProperty('justify-content','center','important');var jb=e.parentNode.querySelector('.gc-job');if(jb){jb.style.setProperty('position','static','important');jb.style.setProperty('margin','8px auto 0','important');jb.style.setProperty('display','flex','important');jb.style.setProperty('justify-content','center','important');jb.style.setProperty('right','auto','important');jb.style.setProperty('left','auto','important')}var tg=e.parentNode.querySelector('.gc-tags');if(tg){tg.style.setProperty('max-width','calc(100% - 78px)','important');tg.style.setProperty('overflow','hidden','important');tg.style.setProperty('min-width','0','important');var tgg=tg.querySelector('.gc-tag');if(tgg){tgg.style.setProperty('max-width','100%','important');tgg.style.setProperty('overflow','hidden','important');tgg.style.setProperty('min-width','0','important');var ts=tgg.querySelector('span');if(ts){ts.style.setProperty('max-width','100%','important');ts.style.setProperty('overflow','hidden','important');ts.style.setProperty('text-overflow','ellipsis','important');ts.style.setProperty('white-space','nowrap','important');ts.style.setProperty('display','block','important')}}}var chip=e.parentNode.querySelector('.att-chip');if(chip){chip.style.setProperty('flex','0 0 auto','important');chip.style.setProperty('margin-right','0','important')}var rb=e.parentNode.querySelector('.pfbest64,.pfbest');if(rb){rb.style.setProperty('left','auto','important');rb.style.setProperty('right','24px','important');rb.style.setProperty('top','26px','important');rb.style.setProperty('transform','none','important');rb.style.setProperty('z-index','8','important')}var sp=e.querySelector('span');if(sp){sp.style.setProperty('font-size','26px','important');sp.style.setProperty('line-height','1','important');sp.style.setProperty('display','block','important');sp.style.setProperty('max-width','100%','important');sp.style.setProperty('overflow','hidden','important')}}};fix();try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})}catch(e){setInterval(fix,500)}}catch(e){}})();
+function PFGCSS(){try{if(!document.getElementById('mpx-card-fix')){var _ms=document.createElement('style');_ms.id='mpx-card-fix';document.head.appendChild(_ms)}if(document.getElementById('pfg-css'))return;var st=document.createElement('style');st.id='pfg-css';
  st.textContent='.pfg-wrap{background:#fff;border-radius:16px;padding:13px 12px 12px;box-shadow:0 1px 3px rgba(11,43,51,.07)}'+
  '.pfg{display:flex;flex-direction:column;align-items:center;gap:14px}'+
  '.pfg-stage{position:relative;width:186px;height:186px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}'+
@@ -4978,13 +4979,25 @@ function vEmployee_old(){
   $('#bi',gate).disabled=$('#bo',gate).disabled=false}}
  $('#bi',gate).onclick=act('in');$('#bo',gate).onclick=act('out');
  $('#mk',gate).onclick=async function(){var n=$('#on',gate).value.trim();if(!n)return;var g=function(i){var e=$(i,gate);return e&&e.value.trim()||null},r=await sb.rpc('create_org',{p_name:n,p_manager:g('#on-m'),p_gov:g('#on-g'),p_area:g('#on-a'),p_addr:g('#on-d'),p_phone:g('#on-p')});if(r.error&&/function|schema cache|could not find/i.test(r.error.message))r=await sb.rpc('create_org',{p_name:n});if(r.error)$('#mm',gate).innerHTML=msg('er',r.error.message);else location.reload()};
- async function mine(){var r=await sb.from('attendance_days').select('day,first_in,last_out,late_min,early_min').order('day',{ascending:false}).limit(400);
-  if(r.error||!r.data||!r.data.length){$('#mine',gate).innerHTML='';return}
-  var _mos=[];r.data.forEach(function(z){var m=String(z.day||'').slice(0,7);if(m&&_mos.indexOf(m)<0)_mos.push(m)});
-  var _cur=(window.__empMo&&_mos.indexOf(window.__empMo)>=0)?window.__empMo:_mos[0];
-  window.__empMo=_cur;
-  r={data:r.data.filter(function(z){return String(z.day||'').slice(0,7)===_cur})};
-  $('#mine',gate).innerHTML='<div class="gt-c"><h2>'+esc(t('my'))+'</h2>'+(window.__empMoSel||'')+'<div class="gt-tw"><table><tr><th>'+esc(t('days'))+'</th><th>'+esc(t('inn'))+'</th><th>'+esc(t('outt'))+'</th><th>'+esc(t('late2'))+'</th></tr>'+r.data.map(function(x){return '<tr><td>'+esc(x.day)+'</td><td>'+esc(String(x.first_in||'').slice(0,5))+'</td><td>'+esc(String(x.last_out||'').slice(0,5))+'</td><td>'+esc(x.late_min)+'</td></tr>'}).join('')+'</table></div></div>'}
+ async function mine(){
+ var _eid=(window.__mpEmpRow&&window.__mpEmpRow.id)||null;
+ var _q=sb.from('attendance_days').select('day,first_in,last_out,late_min,early_min,employee_id').order('day',{ascending:false}).limit(400);
+ if(_eid)_q=_q.eq('employee_id',_eid);
+ var r=await _q;
+ var host=$('#mine',gate);
+ if(!host)return;
+ if(r.error||!r.data||!r.data.length){host.innerHTML='<div class="gt-c"><h2>'+esc(t('my'))+'</h2><div class="gt-hint">'+esc((window.__mpNoEmpRow===1&&!((window.__mpEmpRow||{}).id))?LL('\u062d\u0633\u0627\u0628\u0643 \u0645\u0634 \u0645\u0631\u0628\u0648\u0637 \u0628\u0645\u0644\u0641 \u0645\u0648\u0638\u0641 \u0644\u0633\u0647. \u0627\u0637\u0644\u0628 \u0645\u0646 \u0627\u0644\u0645\u062f\u064a\u0631 \u064a\u0636\u064a\u0641\u0643 \u0641\u064a \u0634\u0627\u0634\u0629 \u0627\u0644\u0645\u0648\u0638\u0641\u064a\u0646.','Your account is not linked to an employee record yet. Ask your manager to add you from the Employees screen.'):LL('\u0645\u0641\u064a\u0634 \u0633\u062c\u0644\u0627\u062a \u062d\u0636\u0648\u0631 \u0644\u0633\u0647.','No attendance records yet.'))+'</div></div>';return}
+ var _mos=[];r.data.forEach(function(z){var m=String(z.day||'').slice(0,7);if(m&&_mos.indexOf(m)<0)_mos.push(m)});
+ var _cur=(window.__empMo&&_mos.indexOf(window.__empMo)>=0)?window.__empMo:_mos[0];
+ window.__empMo=_cur;
+ var rows=r.data.filter(function(z){return String(z.day||'').slice(0,7)===_cur});
+ var sel=(_mos.length>1?('<select id="emp-mo" style="margin:0 0 10px">'+_mos.map(function(m){return '<option value="'+esc(m)+'"'+(m===_cur?' selected':'')+'>'+esc(m)+'</option>'}).join('')+'</select>'):'');
+ host.innerHTML='<div class="gt-c"><h2>'+esc(t('my'))+'</h2>'+sel+'<div class="gt-tw"><table class="xt-myt"><tr><th>'+esc(t('days'))+'</th><th>'+esc(t('inn'))+'</th><th>'+esc(t('outt'))+'</th><th>'+esc(t('late2'))+'</th><th>'+esc(LL('\u0627\u0644\u062d\u0627\u0644\u0629','Status'))+'</th></tr>'+rows.map(function(x){
+  var st=(!x.first_in&&!x.last_out)?LL('\u063a\u0627\u0626\u0628','Absent'):((+x.late_min>0)?LL('\u0645\u062a\u0623\u062e\u0631','Late'):LL('\u062d\u0627\u0636\u0631','Present'));
+  return '<tr><td>'+esc(x.day)+'</td><td>'+esc(String(x.first_in||'').slice(0,5))+'</td><td>'+esc(String(x.last_out||'').slice(0,5))+'</td><td>'+esc(x.late_min==null?'':x.late_min)+'</td><td>'+esc(st)+'</td></tr>'}).join('')+'</table></div></div>';
+ var _s=document.getElementById('emp-mo');
+ if(_s)_s.onchange=function(){window.__empMo=this.value;mine()};
+}
  mine()}
 /* ---------- routing ---------- */
 /* v9-0-91-base: the explicit admin choice is navigation intent only. Authority stays is_platform_admin(). */
@@ -6318,20 +6331,25 @@ function rendEmp(P,photo){
   }catch(e){$('#st',gate).innerHTML=msg('er',e.message)}
   $('#bi',gate).disabled=$('#bo',gate).disabled=false}}
  if($('#bi',gate)){$('#bi',gate).onclick=act('in');$('#bo',gate).onclick=act('out');mine()}
- async function mine(){var r=await sb.from('attendance_days').select('day,first_in,last_out,late_min,early_min').order('day',{ascending:false}).limit(400);
-  if(r.error||!r.data||!r.data.length){var _mh=document.getElementById('mine');if(_mh)_mh.innerHTML='<div class="gt-c"><h2>'+esc(t('my'))+'</h2><div class="gt-hint">'+esc((window.__mpNoEmpRow===1&&empJsonId(window.__mpEmpRow)===null)?LL('حسابك مش مربوط بملف موظف لسه. اطلب من المدير يضيفك في شاشة الموظفين.','Your account is not linked to an employee record yet. Ask your manager to add you from the Employees screen.'):LL('مفيش سجلات حضور لسه.','No attendance records yet.'))+'</div></div>';return}
-  var _mos=[];r.data.forEach(function(z){var m=String(z.day||'').slice(0,7);if(m&&_mos.indexOf(m)<0)_mos.push(m)});
-  var _cur=(window.__empMo&&_mos.indexOf(window.__empMo)>=0)?window.__empMo:_mos[0];
-  window.__empMo=_cur;
-  r={data:r.data.filter(function(z){return String(z.day||'').slice(0,7)===_cur})};
-  var adj=[],rq=false;
-  try{var er2=await sb.from('employees').select('data').eq('user_id',USER.id);(er2.data||[]).forEach(function(row){var d2=row&&row.data;if(d2&&typeof d2==='object'){if(d2.reqout)rq=true;[].forEach.call(d2.portal_adj||[],function(x2){adj.push(x2)})}})}catch(e){}
-  var byD={},noDed=0,noBon=0;
-  adj.forEach(function(x2){if(!x2||!x2.k)return;var av=+x2.a||0;if(!av)return;if(x2.d){var o=byD[x2.d]=byD[x2.d]||{ded:0,bon:0};if(x2.k==='ded')o.ded+=av;else o.bon+=av}else{if(x2.k==='ded')noDed+=av;else noBon+=av}});
-  var dc=r.data.some(function(y){return byD[y.day]&&byD[y.day].ded>0}),bc=r.data.some(function(y){return byD[y.day]&&byD[y.day].bon>0});
-  var icD='<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-1px"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>',icB='<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-1px"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>';
-  window.__empMoSel=(_mos.length>1?('<select id="emp-mo" style="margin:0 0 10px">'+_mos.map(function(m){return '<option value="'+esc(m)+'"'+(m===_cur?' selected':'')+'>'+esc(monthName(m))+'</option>'}).join('')+'</select>'):'');
-  $('#mine',gate).innerHTML='<div class="gt-c"><h2>'+esc(t('my'))+'</h2>'+window.__empMoSel+'<div class="gt-tw"><table class="xt-myt"><tr><th>'+esc(t('days'))+'</th><th>'+esc(t('inn'))+'</th><th>'+esc(t('outt'))+'</th><th>'+esc(t('late2'))+'</th>'+(dc?'<th class="xt-thd" title="'+esc(x('ded_c'))+'">'+icD+'</th>':'')+(bc?'<th class="xt-thb" title="'+esc(x('bon_c'))+'">'+icB+'</th>':'')+'</tr>'+r.data.map(function(y){var o=byD[y.day]||{ded:0,bon:0};return '<tr><td>'+esc(y.day)+'</td><td>'+esc(String(y.first_in||'').slice(0,5))+'</td><td>'+(y.last_out?esc(String(y.last_out).slice(0,5)):(rq&&y.first_in?'<span class="xt-inc">'+esc(x('inc_d'))+'</span>':''))+'</td><td>'+esc(y.late_min)+'</td>'+(dc?'<td class="xt-ded">'+(o.ded?esc(fmtMoney(o.ded)):'')+'</td>':'')+(bc?'<td class="xt-bon">'+(o.bon?esc(fmtMoney(o.bon)):'')+'</td>':'')+'</tr>'}).join('')+'</table>'+((noDed||noBon)?'<div class="gt-hint" style="margin-top:6px">'+esc(x('noday'))+': '+(noDed?esc(x('ded_c'))+' '+esc(fmtMoney(noDed))+' ':'')+(noBon?esc(x('bon_c'))+' '+esc(fmtMoney(noBon)):'')+'</div>':'')+'</div></div>'}
+ async function mine(){
+ var _eid=(window.__mpEmpRow&&window.__mpEmpRow.id)||null;
+ var _q=sb.from('attendance_days').select('day,first_in,last_out,late_min,early_min,employee_id').order('day',{ascending:false}).limit(400);
+ if(_eid)_q=_q.eq('employee_id',_eid);
+ var r=await _q;
+ var host=$('#mine',gate);
+ if(!host)return;
+ if(r.error||!r.data||!r.data.length){host.innerHTML='<div class="gt-c"><h2>'+esc(t('my'))+'</h2><div class="gt-hint">'+esc((window.__mpNoEmpRow===1&&!((window.__mpEmpRow||{}).id))?LL('\u062d\u0633\u0627\u0628\u0643 \u0645\u0634 \u0645\u0631\u0628\u0648\u0637 \u0628\u0645\u0644\u0641 \u0645\u0648\u0638\u0641 \u0644\u0633\u0647. \u0627\u0637\u0644\u0628 \u0645\u0646 \u0627\u0644\u0645\u062f\u064a\u0631 \u064a\u0636\u064a\u0641\u0643 \u0641\u064a \u0634\u0627\u0634\u0629 \u0627\u0644\u0645\u0648\u0638\u0641\u064a\u0646.','Your account is not linked to an employee record yet. Ask your manager to add you from the Employees screen.'):LL('\u0645\u0641\u064a\u0634 \u0633\u062c\u0644\u0627\u062a \u062d\u0636\u0648\u0631 \u0644\u0633\u0647.','No attendance records yet.'))+'</div></div>';return}
+ var _mos=[];r.data.forEach(function(z){var m=String(z.day||'').slice(0,7);if(m&&_mos.indexOf(m)<0)_mos.push(m)});
+ var _cur=(window.__empMo&&_mos.indexOf(window.__empMo)>=0)?window.__empMo:_mos[0];
+ window.__empMo=_cur;
+ var rows=r.data.filter(function(z){return String(z.day||'').slice(0,7)===_cur});
+ var sel=(_mos.length>1?('<select id="emp-mo" style="margin:0 0 10px">'+_mos.map(function(m){return '<option value="'+esc(m)+'"'+(m===_cur?' selected':'')+'>'+esc(m)+'</option>'}).join('')+'</select>'):'');
+ host.innerHTML='<div class="gt-c"><h2>'+esc(t('my'))+'</h2>'+sel+'<div class="gt-tw"><table class="xt-myt"><tr><th>'+esc(t('days'))+'</th><th>'+esc(t('inn'))+'</th><th>'+esc(t('outt'))+'</th><th>'+esc(t('late2'))+'</th><th>'+esc(LL('\u0627\u0644\u062d\u0627\u0644\u0629','Status'))+'</th></tr>'+rows.map(function(x){
+  var st=(!x.first_in&&!x.last_out)?LL('\u063a\u0627\u0626\u0628','Absent'):((+x.late_min>0)?LL('\u0645\u062a\u0623\u062e\u0631','Late'):LL('\u062d\u0627\u0636\u0631','Present'));
+  return '<tr><td>'+esc(x.day)+'</td><td>'+esc(String(x.first_in||'').slice(0,5))+'</td><td>'+esc(String(x.last_out||'').slice(0,5))+'</td><td>'+esc(x.late_min==null?'':x.late_min)+'</td><td>'+esc(st)+'</td></tr>'}).join('')+'</table></div></div>';
+ var _s=document.getElementById('emp-mo');
+ if(_s)_s.onchange=function(){window.__empMo=this.value;mine()};
+}
  var ab=$('#af-b',gate);if(ab)ab.onclick=async function(){var n=$('#af-n',gate).value.trim(),m=$('#af-m',gate);if(!n)return;ab.disabled=true;
   var r=await sb.rpc('request_join',{p_name:n});ab.disabled=false;if(r.error){m.innerHTML=msg('er',errText(r.error));return}
   m.innerHTML=msg('ok',x('reqsent'));vEmployee2()};
@@ -10193,7 +10211,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x191';
+ var BUILD='v9-0-91-x193';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -13526,7 +13544,7 @@ function PERF(p){
 
 /* v8-5-99: overall performance (month + branch + employees + team number) */
 /* v8-5-99: team gauge — one headline ring + criteria rows + staff chips (shape 2) */
-function PFGCSS(){try{if(document.getElementById('pfg-css'))return;var st=document.createElement('style');st.id='pfg-css';
+function PFGCSS(){try{if(!document.getElementById('mpx-card-fix')){var _ms=document.createElement('style');_ms.id='mpx-card-fix';document.head.appendChild(_ms)}if(document.getElementById('pfg-css'))return;var st=document.createElement('style');st.id='pfg-css';
  st.textContent='.pfg-wrap{background:#fff;border-radius:16px;padding:13px 12px 12px;box-shadow:0 1px 3px rgba(11,43,51,.07)}'+
  '.pfg{display:flex;flex-direction:column;align-items:center;gap:14px}'+
  '.pfg-stage{position:relative;width:186px;height:186px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}'+
@@ -17356,7 +17374,7 @@ function PFBONUM06(p){
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
-/* v9-0-91-x191: text inputs follow the language direction (Arabic right, English left) */
+/* v9-0-91-x192: text inputs follow the language direction (Arabic right, English left) */
 (function(){try{
  if(document.getElementById('xm-rtl184-css'))return;
  var st=document.createElement('style');st.id='xm-rtl184-css';
