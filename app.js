@@ -399,7 +399,7 @@ function PFNOW(){var d=new Date();return d.getFullYear()+'-'+PFP2(d.getMonth()+1
 function PFTODAY(){var d=new Date();return d.getFullYear()+'-'+PFP2(d.getMonth()+1)+'-'+PFP2(d.getDate())}
 function PFNEXTMONTH(){var d=new Date();d.setMonth(d.getMonth()+1);return d.getFullYear()+'-'+PFP2(d.getMonth()+1)}
 function PFNUM(v){v=String(v==null?'':v).replace(/[٠-٩]/g,function(c){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))}).replace(/[,\s]/g,'');return v}
-function PFEDIT(){try{var _r=String(window.__mpRole||'');if(_r==='owner'||_r==='manager'||_r==='admin'||_r==='owner_admin')return true;if(window.__mpIsOwner&&window.__mpIsOwner())return true;if(window.__attAdmin&&window.__attAdmin())return true;return !!(window.__attCan&&window.__attCan('empEdit'))}catch(e){return false}}
+function PFEDIT(){try{var _r=String(window.__mpRole||'');if(_r==='owner'||_r==='admin'||_r==='owner_admin')return true;if(window.__mpIsOwner&&window.__mpIsOwner())return true;if(window.__attAdmin&&window.__attAdmin())return true;if(window.__attCan&&window.__attCan('empEdit'))return true;if(window.__empAddOK&&window.__empAddOK())return true;return false}catch(e){return false}}
 function PFCLOSED(ym){var c=PFRD('attapp:cl.v2',{m:{}});var e=(c.m||{})[ym];return !!(e&&e.st==='closed')}
 function PFCRIT(){var o=PFRD('attapp:perf.v1',{next:1,list:[]});if(!o.list)o.list=[];if(!o.next)o.next=1;return o}
 function PFROWS(){var o=PFRD('attapp:perfd.v1',{list:[]});if(!o.list)o.list=[];return o}
@@ -1405,7 +1405,7 @@ function PERF(p){
 
 /* v8-5-99: overall performance (month + branch + employees + team number) */
 /* v8-5-99: team gauge — one headline ring + criteria rows + staff chips (shape 2) */
-(function(){try{if(window.__mpxAvFix)return;window.__mpxAvFix=1;var fix=function(){var cs=document.querySelectorAll('.gc-card.xm-avcard,.gc-card');for(var ci=0;ci<cs.length;ci++){cs[ci].style.setProperty('padding-top','150px','important')};var els=document.querySelectorAll('.gc-card .gc-av');for(var i=0;i<els.length;i++){var e=els[i];if(e.getAttribute('data-mpxfix'))continue;e.setAttribute('data-mpxfix','1');e.style.setProperty('position','absolute','important');e.style.setProperty('top','38px','important');e.style.setProperty('right','12px','important');e.style.setProperty('left','auto','important');e.style.setProperty('transform','none','important');e.style.setProperty('width','108px','important');e.style.setProperty('height','108px','important');e.style.setProperty('min-width','108px','important');e.style.setProperty('min-height','108px','important');e.style.setProperty('max-width','108px','important');e.style.setProperty('max-height','108px','important');e.style.setProperty('margin','0','important');e.style.setProperty('z-index','6','important');e.style.setProperty('display','flex','important');e.style.setProperty('align-items','center','important');e.style.setProperty('justify-content','center','important');var jb=e.parentNode.querySelector('.gc-job');if(jb){jb.style.setProperty('position','static','important');jb.style.setProperty('margin','8px auto 0','important');jb.style.setProperty('display','flex','important');jb.style.setProperty('justify-content','center','important');jb.style.setProperty('right','auto','important');jb.style.setProperty('left','auto','important')}var tg=e.parentNode.querySelector('.gc-tags');if(tg){tg.style.setProperty('max-width','calc(100% - 78px)','important');tg.style.setProperty('overflow','hidden','important');tg.style.setProperty('min-width','0','important');var tgg=tg.querySelector('.gc-tag');if(tgg){tgg.style.setProperty('max-width','100%','important');tgg.style.setProperty('overflow','hidden','important');tgg.style.setProperty('min-width','0','important');var ts=tgg.querySelector('span');if(ts){ts.style.setProperty('max-width','100%','important');ts.style.setProperty('overflow','hidden','important');ts.style.setProperty('text-overflow','ellipsis','important');ts.style.setProperty('white-space','nowrap','important');ts.style.setProperty('display','block','important')}}}var chip=e.parentNode.querySelector('.att-chip');if(chip){chip.style.setProperty('flex','0 0 auto','important');chip.style.setProperty('margin-right','0','important')}var rb=e.parentNode.querySelector('.pfbest64,.pfbest');if(rb){rb.style.setProperty('left','auto','important');rb.style.setProperty('right','24px','important');rb.style.setProperty('top','26px','important');rb.style.setProperty('transform','none','important');rb.style.setProperty('z-index','8','important')}var sp=e.querySelector('span');if(sp){sp.style.setProperty('font-size','26px','important');sp.style.setProperty('line-height','1','important');sp.style.setProperty('display','block','important');sp.style.setProperty('max-width','100%','important');sp.style.setProperty('overflow','hidden','important')}}};fix();try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})}catch(e){setInterval(fix,500)}}catch(e){}})();
+(function(){try{if(window.__mpxAvFix)return;window.__mpxAvFix=1;var fix=function(){var cs=document.querySelectorAll('.gc-card.xm-avcard,.gc-card');for(var ci=0;ci<cs.length;ci++){cs[ci].style.setProperty('padding-top','150px','important')};var els=document.querySelectorAll('.gc-card .gc-av');for(var i=0;i<els.length;i++){var e=els[i];if(e.getAttribute('data-mpxfix'))continue;e.setAttribute('data-mpxfix','1');e.style.setProperty('position','absolute','important');e.style.setProperty('top','2px','important');e.style.setProperty('right','12px','important');e.style.setProperty('left','auto','important');e.style.setProperty('transform','none','important');e.style.setProperty('width','108px','important');e.style.setProperty('height','108px','important');e.style.setProperty('min-width','108px','important');e.style.setProperty('min-height','108px','important');e.style.setProperty('max-width','108px','important');e.style.setProperty('max-height','108px','important');e.style.setProperty('margin','0','important');e.style.setProperty('z-index','6','important');e.style.setProperty('display','flex','important');e.style.setProperty('align-items','center','important');e.style.setProperty('justify-content','center','important');var jb=e.parentNode.querySelector('.gc-job');if(jb){jb.style.setProperty('position','static','important');jb.style.setProperty('margin','8px auto 0','important');jb.style.setProperty('display','flex','important');jb.style.setProperty('justify-content','center','important');jb.style.setProperty('right','auto','important');jb.style.setProperty('left','auto','important')}var tg=e.parentNode.querySelector('.gc-tags');if(tg){var _nar2=(window.innerWidth||0)<=560;tg.style.setProperty('max-width',_nar2?'calc(100% - 64px)':'calc(100% - 78px)','important');tg.style.setProperty('overflow',_nar2?'visible':'hidden','important');tg.style.setProperty('min-width','0','important');var tgg=tg.querySelector('.gc-tag');if(tgg){tgg.style.setProperty('max-width','100%','important');tgg.style.setProperty('overflow','hidden','important');tgg.style.setProperty('min-width','0','important');var ts=tgg.querySelector('span');if(ts){var _nar=(window.innerWidth||0)<=560;ts.style.setProperty('max-width','100%','important');ts.style.setProperty('overflow',_nar?'visible':'hidden','important');ts.style.setProperty('text-overflow',_nar?'clip':'ellipsis','important');ts.style.setProperty('white-space',_nar?'normal':'nowrap','important');ts.style.setProperty('display','block','important');if(_nar)ts.style.setProperty('line-height','1.35','important')}}}var chip=e.parentNode.querySelector('.att-chip');if(chip){chip.style.setProperty('flex','0 0 auto','important');chip.style.setProperty('margin-right','0','important')}var dn=e.parentNode.querySelector('.emp-donut');if(dn){dn.style.setProperty('top','2px','important');dn.style.setProperty('left','20px','important');dn.style.setProperty('right','auto','important')}var dnp=e.parentNode.querySelector('.emp-donut-per');if(dnp){dnp.style.setProperty('top','66px','important');dnp.style.setProperty('left','-6px','important');dnp.style.setProperty('right','auto','important');dnp.style.setProperty('margin-left','0','important');dnp.style.setProperty('transform','none','important');dnp.style.setProperty('text-align','center','important')}var nm=e.parentNode.querySelector('.gc-name');if(nm){nm.style.setProperty('text-align','center','important');nm.style.setProperty('width','100%','important');nm.style.setProperty('display','block','important');nm.style.setProperty('margin-left','auto','important');nm.style.setProperty('margin-right','auto','important')}try{var _crd=e.parentNode,_cb=_crd.getBoundingClientRect(),_ab=e.getBoundingClientRect(),_cr=_crd.querySelector('.xm-crown');if(!_cr){_cr=document.createElement('div');_cr.className='xm-crown';_cr.setAttribute('aria-label','أفضل أداء');_cr.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 22" width="32" height="22"><defs><linearGradient id="xmcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffeec6"/><stop offset="1" stop-color="#e5a63c"/></linearGradient></defs><path d="M2.6 14.6 L4.8 8.2 L8.6 11.4 L11.6 6.4 L16 3.4 L20.4 6.4 L23.4 11.4 L27.2 8.2 L29.4 14.6 Z" fill="url(#xmcg)" stroke="#a9701a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/><rect x="2.6" y="14.6" width="26.8" height="3.6" rx="1.8" fill="url(#xmcg)" stroke="#a9701a" stroke-width="1"/><circle cx="16" cy="11.4" r="2.3" fill="#31accc" stroke="#8a5c12" stroke-width=".9"/><circle cx="15.3" cy="10.6" r=".7" fill="#eafaff" opacity=".9"/></svg>';_crd.appendChild(_cr)}_cr.style.cssText='position:absolute;width:32px;height:22px;line-height:0;z-index:30;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(150,100,20,.4))';_cr.style.setProperty('left',Math.round(_ab.left-_cb.left+(_ab.width/2)-16)+'px','important');_cr.style.setProperty('top','-14px','important');try{_crd.style.setProperty('overflow','visible','important')}catch(_co){}}catch(_ce){}var rb=e.parentNode.querySelector('.pfbest64,.pfbest');if(rb){rb.style.setProperty('right','auto','important');rb.style.setProperty('transform','none','important');rb.style.setProperty('transform','scale(.84)','important');rb.style.setProperty('transform-origin','center center','important');try{var _cw=e.parentNode.clientWidth||0,_rw=rb.offsetWidth||0;if(_cw>0)rb.style.setProperty('left',Math.max(0,Math.round((_cw-_rw)/2)-8)+'px','important')}catch(e2){};rb.style.setProperty('top','0px','important');rb.style.setProperty('transform','none','important');rb.style.setProperty('z-index','8','important')}var sp=e.querySelector('span');if(sp){sp.style.setProperty('font-size','26px','important');sp.style.setProperty('line-height','1','important');sp.style.setProperty('display','block','important');sp.style.setProperty('max-width','100%','important');sp.style.setProperty('overflow','hidden','important')}}};fix();try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})}catch(e){setInterval(fix,500)}}catch(e){}})();
 window.__attNorm=function(x){return String(x||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/\s+/g,'').trim()};
 window.__attLocalRec=function(empId,ym,facNo,day){try{var d=String(+String(day).slice(8,10)),pre=String(empId)+'.'+d+'.';var keys=['attapp:a.'+ym+'.'+facNo];try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('attapp:a.')===0&&keys.indexOf(k)<0)keys.push(k)})}catch(e){}for(var ki=0;ki<keys.length;ki++){var o=null;try{o=JSON.parse(localStorage.getItem(keys[ki])||'{}')}catch(e){o=null}if(!o)continue;for(var k in o){if(k.indexOf(pre)===0){var q=String(o[k]||'').split(','),sk=/^S[01]$/.test(q[0]);return {st:sk?'S':(q[0]||''),sp:sk?q[0][1]:'',i:q[1]||'',o:q[2]||'',late:+q[3]||0,early:+q[4]||0,note:q.slice(5).join(',')}}}}}catch(e){}return null};
 window.__attCloudRec=function(empId,day,empName){try{var m=window.__attCloud||{},pm=window.__empInfo||{},pid=String(empId),nm=window.__attNorm(empName),base=new Date(String(day)+'T00:00:00').getTime();for(var k in m){var q=k.split('|'),uuid=q[0],d=q[1];if(!d)continue;var t=new Date(String(d)+'T00:00:00').getTime();if(isNaN(t)||Math.abs(t-base)>86400000)continue;var info=pm[uuid]||{};if(String(info.pid)!==pid&&String(uuid)!==pid&&(!nm||window.__attNorm(info.name)!==nm))continue;var r=m[k]||{};return {st:'P',i:String(r.fi||'').slice(0,5),o:String(r.lo||'').slice(0,5),late:+r.lm||0,early:0,note:'',__cloud:1}}}catch(e){}return null};
@@ -3644,7 +3644,7 @@ window.__mpBranchAllowed=function(no){
   if(!rl||rl==='owner')return true;
   /* x55: a general admin acts only inside the facilities he is linked to */
   if(rl==='admin')return !!window.__mpAdminLinked(+no);
-  if(rl!=='manager'){var ac=(window.__attClinics&&window.__attClinics());if(ac&&ac.length)return ac.indexOf(+no)>=0;return true}
+  if(rl!=='manager'&&rl!=='assistant'&&rl!=='manager_br'&&rl!=='branches_manager'){var ac=(window.__attClinics&&window.__attClinics());if(ac&&ac.length)return ac.indexOf(+no)>=0;return true}
   /* not in the team file at all (never synced here) → do not lock anyone out */
   if(!window.__mpMyEntry())return true;
   var cfg={};try{cfg=JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}')}catch(e){}
@@ -4770,7 +4770,7 @@ var D={ar:{short:'مساعد الحضور والرواتب',title:'مساعد ا
  pushed:'تم الرفع',pulled:'تم التنزيل',readonly:'دورك لا يسمح بالتعديل في النسخة الاحتياطية.',
  s2:'2) المنشآت',nolat:'بدون موقع',setloc:'استخدم موقعي الحالي',rad:'النطاق (متر)',syncc:'مزامنة المنشآت',
  s3:'3) الموظفون',empmail:'البريد الإلكتروني للموظف',canview:'يرى سجله',syncE:'حفظ ومزامنة الموظفين',
- hint3:'الموظف يفتح نفس الرابط ويسجل حساب جديد بنفس البريد، فيظهر له زر الحضور والانصراف. الرواتب لا تُنقل لحسابه.',
+ hint3:'صاحب المنشأة أو المدير (لو عنده صلاحية الإضافة) بيعمل حساب الموظف من شاشة الحسابات بنفس البريد، وبعدها بيظهر له زر الحضور والانصراف. الرواتب لا تُنقل لحسابه.',
  claimed:'مفعّل',waiting:'بانتظار تسجيله',nocl:'بدون منشأة',noemails:'لا يوجد موظفون.',
  s4:'4) استيراد الحضور من تسجيل الحضور',month:'الشهر',preview:'معاينة',impclean:'استيراد السليم فقط',impall:'استيراد الكل (بما فيه ما يحتاج مراجعة)',
  pv:function(a){return 'جاهز: '+a.ok+' · يحتاج مراجعة: '+a.rev+' · موجود مسبقًا (تخطي): '+a.skip+' · شهر مقفل: '+a.closed+' · غير مربوط: '+a.unk},
@@ -4792,7 +4792,7 @@ en:{short:'Mosaed Payroll & Attendance',title:'Mosaed Payroll & Attendance',sub:
  pushed:'Uploaded',pulled:'Downloaded',readonly:'Your role cannot edit the backup.',
  s2:'2) Facilities',nolat:'No location',setloc:'Use my current location',rad:'Radius (m)',syncc:'Sync facilities',
  s3:'3) Employees',empmail:'Employee email',canview:'Can see own records',syncE:'Save and sync employees',
- hint3:'The employee opens the same link and signs up with the same email, then sees the check-in and check-out buttons. Salaries are not sent to their account.',
+ hint3:'The facility owner (or a manager with the add-employee permission) creates the employee account from the Accounts screen with the same email; the check-in and check-out buttons then appear for them. Salaries are not sent to their account.',
  claimed:'Active',waiting:'Waiting for sign-up',nocl:'No facility',noemails:'No employees.',
  s4:'4) Import attendance from check-in',month:'Month',preview:'Preview',impclean:'Import clean only',impall:'Import all (including needs review)',
  pv:function(a){return 'Ready: '+a.ok+' · Needs review: '+a.rev+' · Already there (skipped): '+a.skip+' · Closed month: '+a.closed+' · Not linked: '+a.unk},
@@ -5089,6 +5089,7 @@ async function route(){
   try{__mpPing(1);__mpPingStart()}catch(e){}
   try{var o=await mpRetry(function(){return sb.from('orgs').select('name').eq('id',ORG.id).limit(1)},500,'orgs');if(o&&o.data&&o.data[0])ORG.name=o.data[0].name}catch(eo){mpNetLog('orgs',eo)}
   try{await loadPlan()}catch(el){mpNetLog('loadPlan',el)}
+  try{if(window.__rpPull)window.__rpPull().then(function(ch){if(ch)location.reload()},function(){})}catch(e){}
   return managerEnter()}
  /* x175: المسار الحقيقي للموظف — مفيش عضوية ومفيش ربط user_id.
     بنحاول نلاقي صف الموظف بـ user_id، وبعدين بالإيميل، وبعدين بالاسم،
@@ -5180,7 +5181,7 @@ function getKB(){var m=getMeta();return m.kb||{}}
 Storage.prototype.setItem=function(k,v){if(this===LS&&!PULLING&&syncable(k)&&PULLP[k]){try{v=mpMergeKey(PULLP[k].base,PULLP[k].fresh,v)}catch(e){v=PULLP[k].fresh}}rawSet.call(this,k,v);if(this===LS&&!PULLING&&syncable(k)){dirty[k]=1;delete delk[k];touchKT(k);schedule();savePending()}};
 Storage.prototype.removeItem=function(k){if(this===LS&&!PULLING&&syncable(k)&&PULLP[k]){dirty[k]=1;delete delk[k];touchKT(k);schedule();savePending();return}rawRem.call(this,k);if(this===LS&&!PULLING&&syncable(k)){delk[k]=1;delete dirty[k];touchKT(k);schedule();savePending()}};
 var retryT=null,retryN=0; function rearm(ms){try{clearTimeout(retryT)}catch(e){}retryT=setTimeout(function(){retryT=null;try{autoPush()}catch(e){}},ms)} function schedule(){var m=getMeta();if(!ORG||m.auto===false||!m.synced||!canWrite()||!LS.getItem('attapp:emp.v2'))return;clearTimeout(timer);timer=setTimeout(autoPush,4000)}
-function canWrite(){return ORG&&!ORG.expired&&(ORG.role==='owner'||ORG.role==='manager'||(ORG.role==='assistant'&&!ORG.suspended&&anyPerm()))}
+function canWrite(){try{if(!ORG||ORG.expired)return false;if(String(window.__mpRole||'')==='owner')return true;if(ORG.suspended)return false;var role=(typeof rpMyRole==='function')?rpMyRole():null;if(!role)return false;try{if(typeof rpOff==='function'&&rpOff(role))return false}catch(e){}var p=(typeof rpOf==='function')?rpOf(role):null;if(role==='manager_br'&&(!p||p.empEdit!==true)){var _alt=rpOf('manager');if(_alt&&_alt.empEdit===true)p=_alt}if(!p)return false;for(var k in p){if(k!=='clinics'&&p[k]===true)return true}return false}catch(e){return false}}
 function localKeys(){var o=[];for(var i=0;i<LS.length;i++){var k=LS.key(i);if(syncable(k))o.push(k)}return o}
 async function cloudMax(){var r=await sb.from('app_data').select('updated_at').eq('org_id',ORG.id).order('updated_at',{ascending:false}).limit(1);return(r.data&&r.data[0])?r.data[0].updated_at:null}
 
@@ -5485,7 +5486,7 @@ async function syncEmployees(){window.__clinicNoContact=!1;window.__clinicNoExtr
  saveEmails(em);
  try{await sb.rpc('claim_employee')}catch(e){}}
 
-async function addEmployee(){var g=function(i){return $(i,cl)},nm=g('#nf-n').value.trim(),C=cfg().clinics||[],box='#nf-m2';
+async function addEmployee(){if(!(window.__empAddOK&&window.__empAddOK())){try{alert(LL('الإضافة لصاحب المنشأة أو مدير عنده صلاحية الإضافة بس.','Adding employees is for the facility owner or a manager with the add permission.'))}catch(_ae){}return}var g=function(i){return $(i,cl)},nm=g('#nf-n').value.trim(),C=cfg().clinics||[],box='#nf-m2';
  if(!nm)return status(box,'er',t('needname'));if(!C.length)return status(box,'er',t('needclinic'));
  var cid=+g('#nf-c').value,c=C.filter(function(x){return x.id===cid})[0]||C[0],sh=+g('#nf-h').value||0,start=g('#nf-d').value||new Date().toISOString().slice(0,10),sal=String(+g('#nf-s').value||0);
  var raw;try{raw=JSON.parse(LS.getItem('attapp:emp.v2')||'null')}catch(e){raw=null}raw=raw&&Array.isArray(raw.list)?raw:{next:1,list:[]};
@@ -5917,10 +5918,10 @@ function vLogin2(note){
  }else if(!fix){
   body=mpRegBody(S);
  }else{
-  body='<div class="xt-kind"><button type="button" data-k="employee" class="'+(kind==='employee'?'on':'')+'"><span>'+IC2.user+'</span><b>'+esc(x('t_emp'))+'</b><i>'+esc(x('t_emp_d'))+'</i></button><button type="button" data-k="owner" class="'+(kind==='owner'?'on':'')+'"><span>'+IC2.building+'</span><b>'+esc(x('t_own'))+'</b><i>'+esc(x('t_own_d'))+'</i></button></div>'+
+  body='<div class="xt-kind" style="grid-template-columns:1fr"><button type="button" data-k="owner" class="on"><span>'+IC2.building+'</span><b>'+esc(x('t_own'))+'</b><i>'+esc(x('t_own_d'))+'</i></button></div>'+
    F('s_name',x('f_name'),{hint:x('f_name_h'),ac:'name'})+F('s_wa',x('f_wa'),{type:'tel',dir:'ltr',ac:'tel'})+F('s_em',x('f_em'),{type:'email',dir:'ltr',ac:'email'})+F('s_pw',x('f_pw'),{type:'password',dir:'ltr',ac:'new-password'})+
    F('s_gov',x('f_gov'),{sel:1})+AF('s_area','s_gov',x('f_area'))+F('s_addr',x('f_addr'))+
-   (kind==='employee'?'<div class="xt-sep"></div>'+F('s_fac',x('f_fac_e')):
+   (false?'':
     '<div class="xt-sep"></div><h3 class="xt-h3">'+esc(x('f_hq'))+'</h3>'+F('s_fac',x('f_fac'))+F('s_hgov',x('f_hgov'),{sel:1})+AF('s_harea','s_hgov',x('f_harea'))+F('s_haddr',x('f_haddr'),{hint:x('f_haddr_h')})+
     '<label>'+esc(x('f_br'))+'</label><div class="xt-seg"><button type="button" data-b="yes" class="'+(S.s_br==='yes'?'on':'')+'">'+esc(x('yes'))+'</button><button type="button" data-b="no" class="'+(S.s_br==='no'?'on':'')+'">'+esc(x('no'))+'</button></div>')+
    '<label class="gt-chk xt-cons"><input type="checkbox" id="s_cons"'+(S.s_cons?' checked':'')+'><span>'+esc(x('consent'))+'</span></label><details class="xt-priv"><summary>'+esc(x('priv_t'))+'</summary><p>'+esc(x('priv_b'))+'</p></details>';
@@ -6007,9 +6008,9 @@ function vLogin2(note){
   try{
    var a=await TMO(sb.rpc('name_exists',{p_name:nm}),20000);if(a.error)throw a.error;if(a.data===true){b.disabled=false;return lm('er',x('e_dupname'))}
    var f=await TMO(sb.rpc('org_name_exists',{p_name:g('s_fac')}),20000);if(f.error)throw f.error;
-   if(kind==='employee'&&f.data!==true){b.disabled=false;return lm('er',x('e_nofac'))}
+   if(false){b.disabled=false;return lm('er',x('e_nofac'))}
    if(kind==='owner'&&f.data===true){b.disabled=false;return lm('er',x('e_facused'))}
-   var md={kind:kind,full_name:nm,whatsapp:wa,governorate:S.s_gov==='أخرى'?g('s_gov_t'):g('s_gov'),area:S.s_area==='أخرى'?g('s_area_t'):g('s_area'),address:g('s_addr'),facility_name:g('s_fac')};
+   if(String(kind)!=='owner'){b.disabled=false;lm('er',LL('الحساب بيتعمل من إدارة المنشأة — مفيش تسجيل ذاتي للموظفين. اطلب من صاحب المنشأة يعمل لك حساب من شاشة الحسابات.','Accounts are created by the facility owner. There is no employee self sign-up.'));return}var md={kind:kind,full_name:nm,whatsapp:wa,governorate:S.s_gov==='أخرى'?g('s_gov_t'):g('s_gov'),area:S.s_area==='أخرى'?g('s_area_t'):g('s_area'),address:g('s_addr'),facility_name:g('s_fac')};
    if(kind==='owner'){md.hq_gov=S.s_hgov==='أخرى'?g('s_hgov_t'):g('s_hgov');md.hq_area=S.s_harea==='أخرى'?g('s_harea_t'):g('s_harea');md.hq_addr=g('s_haddr');md.has_branches=S.s_br}
    if(fix){b.disabled=true;
     try{var up=await TMO(sb.auth.updateUser({data:md}),20000);if(up.error)throw up.error;
@@ -7091,7 +7092,7 @@ try{window.__flPlay=flPlay;window.__flReset=function(){FL_BUSY=false;if(FL_RA)ca
 /* ---------- management team (owner screen) ---------- */
 function LL(a,e){return (lang()==='en')?e:a}
 var PERMS=[['att','الحضور والانصراف','Attendance'],['join','طلبات الانضمام','Join requests'],['emp','الموظفون','Employees'],['bon','المكافآت','Bonuses'],['adv','السلف','Advances'],['rep','التقارير','Reports'],['set','الإعدادات','Settings'],['pay','الرواتب (حساسة)','Payroll (sensitive)']];
-function myPerm(k){if(!ORG)return false;if(ORG.role==='owner'||ORG.role==='manager')return true;if(ORG.role!=='assistant'||ORG.suspended)return false;return !!(ORG.perms&&ORG.perms[k])}
+var MPKEY={att:'attendance',join:'teamAdmin',emp:'employees',bon:'bonus',adv:'advances',rep:'reports',pay:'payroll',fin:'finance',set:'settings',my:'myfin',perf:'performance',br:'branches',performance:'performance',branches:'branches',acct:'teamAdmin',empEdit:'empEdit',empDel:'empDel',attEdit:'attEdit',attImport:'attImport',perfEdit:'perfEdit',critEdit:'critEdit',finEdit:'finEdit',payroll:'payroll',settings:'settings',teamAdmin:'teamAdmin'};function mpCan(k){try{if(!ORG)return false;if(String(window.__mpRole||'')==='owner')return true;if(ORG.suspended)return false;var role=(typeof rpMyRole==='function')?rpMyRole():null;if(!role||role==='owner')return false;try{if(typeof rpOff==='function'&&rpOff(role))return false}catch(e){}var p=(typeof rpOf==='function')?rpOf(role):null;if(role==='manager_br'&&(!p||p.empEdit!==true)){var _alt2=rpOf('manager');if(_alt2&&_alt2.empEdit===true)p=_alt2}if(!p)return false;var key=MPKEY[k]||k;if(p[key]===true)return true;if(key==='employees'&&p.empEdit===true)return true;return false}catch(e){return false}}function myPerm(k){return mpCan(k)}try{window.__attCan=function(k){return mpCan(k)};window.__attUser=function(){try{return String(window.__mpDispName||(typeof USER!=='undefined'&&USER&&USER.email)||'')}catch(e){return ''}};window.__attAdmin=function(){try{return mpCan('teamAdmin')}catch(e){return false}};window.__attClinics=function(){return null}}catch(e){}
 function teamCard(){if(!IS_ADMIN)return '';return '<div class="gt-c"><button type="button" class="gt-big alt" id="xp-team">'+IC2.users+esc(LL('فريق الإدارة','Management team'))+'</button></div>'}
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('#xp-team');if(t)openTeamPlatform()});
 function TMKEYS(m){
@@ -7150,7 +7151,7 @@ var ROLE='assistant',HH=tmHost();
    toast(LL('تمت إضافة '+rl,'Added as '+rl));
    try{await tmClearLink((rr.data||{}).user_id||(rr.data||{}).id)}catch(e){}
    await openTeam();var m2=tmHost().querySelector('#tm-am');if(m2)m2.innerHTML=msg('ok',LL('تمت إضافة '+nm+' كـ'+rl+'. وصله إشعار داخل التطبيق.','Added '+nm+' as '+rl+'. They got an in-app notification.'))+'<div class="tm-a"><a class="tm-mail" href="'+ml+'" style="flex:1 1 100%;text-align:center;text-decoration:none;min-height:40px;line-height:40px;border-radius:12px;background:#e3f4f9;color:#1e5668;font:600 13px Alexandria,sans-serif">'+esc(LL('أرسل له إشعارًا بالإيميل من بريدك','Email them a notice from your mail app'))+'</a></div>';return}
-  mm.innerHTML=msg(st==='already'?'nt':'er',{not_found:LL('لا يوجد حساب مسجل بهذا الإيميل. اطلب منه إنشاء حساب في التطبيق أولاً ثم أعد المحاولة.','No account is registered with this email. Ask them to sign up in the app first.'),already:LL('هذا الشخص موجود بالفعل في فريقك.','This person is already on your team.'),self:LL('هذا إيميلك أنت.','That is your own email.'),bad_email:LL('صيغة الإيميل غير صحيحة.','The email format is invalid.'),bad_role:LL('الدور غير صحيح.','Invalid role.')}[st]||LL('تعذر التنفيذ.','Could not complete.'))};
+  mm.innerHTML=msg(st==='already'?'nt':'er',{not_found:LL('لا يوجد حساب مسجل بهذا الإيميل. الحساب بيتعمل من إدارة المنشأة — صاحب المنشأة ينشئه من شاشة الحسابات.','No account is registered with this email. Accounts are created by the facility owner from the Accounts screen.'),already:LL('هذا الشخص موجود بالفعل في فريقك.','This person is already on your team.'),self:LL('هذا إيميلك أنت.','That is your own email.'),bad_email:LL('صيغة الإيميل غير صحيحة.','The email format is invalid.'),bad_role:LL('الدور غير صحيح.','Invalid role.')}[st]||LL('تعذر التنفيذ.','Could not complete.'))};
  [].forEach.call(tmHost().querySelectorAll('[data-facs]'),function(cb){cb.onchange=async function(){
    var i9=+cb.getAttribute('data-facs'),list=[];
    [].forEach.call(tmHost().querySelectorAll('[data-facs="'+i9+'"]'),function(x){if(x.checked)list.push(x.getAttribute('data-k'))});
@@ -7234,7 +7235,7 @@ var ROLE='assistant',HH=tmHost();
    toast(LL('تمت إضافة '+rl,'Added as '+rl));
    try{await tmClearLink((rr.data||{}).user_id||(rr.data||{}).id)}catch(e){}
    await openTeamPlatform();var m2=tmHost().querySelector('#tm-am');if(m2)m2.innerHTML=msg('ok',LL('تمت إضافة '+nm+' كـ'+rl+'. وصله إشعار داخل التطبيق.','Added '+nm+' as '+rl+'. They got an in-app notification.'))+'<div class="tm-a"><a class="tm-mail" href="'+ml+'" style="flex:1 1 100%;text-align:center;text-decoration:none;min-height:40px;line-height:40px;border-radius:12px;background:#e3f4f9;color:#1e5668;font:600 13px Alexandria,sans-serif">'+esc(LL('أرسل له إشعارًا بالإيميل من بريدك','Email them a notice from your mail app'))+'</a></div>';return}
-  mm.innerHTML=msg(st==='already'?'nt':'er',{not_found:LL('لا يوجد حساب مسجل بهذا الإيميل. اطلب منه إنشاء حساب في التطبيق أولاً ثم أعد المحاولة.','No account is registered with this email. Ask them to sign up in the app first.'),already:LL('هذا الشخص موجود بالفعل في فريقك.','This person is already on your team.'),self:LL('هذا إيميلك أنت.','That is your own email.'),bad_email:LL('صيغة الإيميل غير صحيحة.','The email format is invalid.'),bad_role:LL('الدور غير صحيح.','Invalid role.')}[st]||LL('تعذر التنفيذ.','Could not complete.'))};
+  mm.innerHTML=msg(st==='already'?'nt':'er',{not_found:LL('لا يوجد حساب مسجل بهذا الإيميل. الحساب بيتعمل من إدارة المنشأة — صاحب المنشأة ينشئه من شاشة الحسابات.','No account is registered with this email. Accounts are created by the facility owner from the Accounts screen.'),already:LL('هذا الشخص موجود بالفعل في فريقك.','This person is already on your team.'),self:LL('هذا إيميلك أنت.','That is your own email.'),bad_email:LL('صيغة الإيميل غير صحيحة.','The email format is invalid.'),bad_role:LL('الدور غير صحيح.','Invalid role.')}[st]||LL('تعذر التنفيذ.','Could not complete.'))};
  [].forEach.call(tmHost().querySelectorAll('[data-facs]'),function(cb){cb.onchange=async function(){
    var i9=+cb.getAttribute('data-facs'),list=[];
    [].forEach.call(tmHost().querySelectorAll('[data-facs="'+i9+'"]'),function(x){if(x.checked)list.push(x.getAttribute('data-k'))});
@@ -7296,7 +7297,15 @@ var XMPG=[
   {k:'bonus',l:['مكافأة أو خصم','Bonus or deduction'],def:true,cap:'maxDed'},
   {k:'advances',l:['تسجيل سلفة','Record an advance'],def:true,cap:'maxAdv'}
  ]},
- {t:['الإعدادات','Settings'],items:[
+ {t:['الأداء العام والفروع','Performance overview and branches'],items:[
+   {k:'performance',l:['الأداء العام (كل الموظفين)','Performance overview (all staff)'],def:false},
+   {k:'branches',l:['الفروع','Branches'],def:false}
+  ]},
+  {t:['التقارير وأموالي','Reports and my money'],items:[
+   {k:'reports',l:['عرض التقارير','View reports'],def:true},
+   {k:'myfin',l:['أموالي (السلف والمصروفات)','My money (advances and expenses)'],def:true}
+  ]},
+  {t:['الإعدادات','Settings'],items:[
   {k:'settings',l:['إعدادات المنشأة','Facility settings'],def:false,note:['الإعدادات بتغيّر حسابات كل الناس','Settings change everyone’s numbers']},
   {k:'teamAdmin',l:['إدارة الفريق والصلاحيات','Manage the team and permissions'],def:false,note:['بيتحكم في مين يشوف إيه','Controls who sees what']}
  ]}
@@ -7306,15 +7315,18 @@ var XMPG=[
 var RPKEY='attapp:roleperms.v1';
 var ROLES=[{k:'manager',l:'مدير فرع'},{k:'manager_br',l:'مدير فروع'},{k:'assistant',l:'شؤون عاملين'},{k:'employee',l:'موظف'}];
 function rpAll(){try{return JSON.parse(localStorage.getItem(RPKEY)||'{}')||{}}catch(e){return{}}}
-function rpOf(role){var a=rpAll(),r=a[role]||{};return XMPDEF({perms:r})}
-function rpSave(role,p){var a=rpAll();a[role]=p;try{localStorage.setItem(RPKEY,JSON.stringify(a))}catch(e){}}
+function rpRaw(role){var a=rpAll();return a[role]||{}}
+function rpOff(role){try{var r=rpRaw(role);return !!(r&&r.__off===true)}catch(e){return false}}
+function rpOf(role){var a=rpAll(),r=a[role]||{};var p=XMPDEF({perms:r});if(role&&role!=='owner'){try{XMPG.forEach(function(g){g.items.forEach(function(it){if(r[it.k]===undefined)p[it.k]=false})})}catch(e){}}if(role&&role!=='owner'&&r.__off===true){try{XMPG.forEach(function(g){g.items.forEach(function(it){p[it.k]=false})})}catch(e){}p.__off=true}return p}
+function rpSave(role,p){var a=rpAll();a[role]=p;try{localStorage.setItem(RPKEY,JSON.stringify(a))}catch(e){}try{window.__rpPush&&window.__rpPush()}catch(e){}}window.__rpPush=async function(){try{if(!ORG||typeof sb==='undefined'||!sb)return false;var v=localStorage.getItem(RPKEY);if(!v)return false;var r=await sb.from('app_data').upsert({org_id:ORG.id,k:RPKEY,v:{s:v},updated_at:new Date().toISOString()},{onConflict:'org_id,k'});return !(r&&r.error)}catch(e){return false}};window.__rpPull=async function(){try{if(!ORG||typeof sb==='undefined'||!sb)return false;var r=await sb.from('app_data').select('v,updated_at').eq('org_id',ORG.id).eq('k',RPKEY).limit(1);if(r&&r.error)return false;var row=(r&&r.data&&r.data[0])||null;if(row&&row.v&&typeof row.v.s==='string'&&row.v.s.length>2){if(localStorage.getItem(RPKEY)!==row.v.s){try{localStorage.setItem(RPKEY,row.v.s)}catch(e2){}return true}return false}if(!localStorage.getItem(RPKEY))return false;try{if(sessionStorage.getItem('mp.rppush')==='1')return false;sessionStorage.setItem('mp.rppush','1')}catch(e3){}try{await window.__rpPush()}catch(e4){}return false}catch(e){return false}};
+var ROLEKEY={manager:'manager',manager_br:'manager_br',branches_manager:'manager_br',manager_branches:'manager_br',assistant:'assistant',hr:'assistant',employee:'employee',owner:'owner'};
+function normRole(r){var k=String(r||'').trim().toLowerCase();if(!k)return null;if(ROLEKEY[k])return ROLEKEY[k];try{var a=rpAll();if(a&&a[k])return k}catch(e){}return null}
 function rpMyRole(){
  var r=String(window.__mpRole||'');
- if(r==='owner')return 'owner';
- if(r==='manager'){var p=(ORG&&ORG.perms)||{};return p.br?'manager_br':'manager'}
- if(r==='assistant')return 'assistant';
- if(r==='employee')return 'employee';
- return null;
+ var k=normRole(r);if(!k)return null;
+ if(k==='owner')return 'owner';
+ if(k==='manager'){var p=(ORG&&ORG.perms)||{};return p.br?'manager_br':'manager'}
+ return k;
 }
 window.__rpOf=function(role){return rpOf(role||rpMyRole()||'employee')};
 function XMPDEF(m){
@@ -7417,18 +7429,28 @@ window.__aprOpen=function(){
   window.__aprOpen();
  });
 };
+function rpBaseKeys(){return ['manager','manager_br','assistant','employee','owner']}
+function rpRoles(){var out=ROLES.slice();var a={};try{a=rpAll()}catch(e){a={}}
+ Object.keys(a||{}).forEach(function(k){if(!k||rpBaseKeys().indexOf(k)>=0)return;
+  var lbl=String((a[k]&&a[k].__label)||k);out.push({k:k,l:lbl})});return out}
+window.__xmpRoles=function(){return rpRoles()};
 window.__xmTeamOpen=function(){
  var cfg=null;try{cfg=JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}')}catch(e){cfg={}}
  var cl=(cfg&&cfg.clinics)||[];
  var own=!!(window.__mpIsOwner&&window.__mpIsOwner());
  var en=false;try{en=(JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}').lang==='en')}catch(e){}
  function T(a,b){return en?b:a}
- var h='<style>.xmp-c{background:#fff;border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 6px 18px rgba(30,86,104,.08)}.xmp-s{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}.xmp-s::-webkit-details-marker{display:none}.xmp-av{width:40px;height:40px;border-radius:50%;background:#e3f4f9;display:grid;place-items:center;font-weight:700;color:#1e5668;flex:none;font-size:15px}.xmp-tx{flex:1 1 auto;min-width:0}.xmp-tx b{display:block;font-size:14.5px}.xmp-tx small{display:block;font-size:11.5px;color:#5a7380}.xmp-g h4{margin:12px 0 4px;font-size:12.5px;color:#1e5668}.xmp-r{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #eef4f6;flex-wrap:wrap}.xmp-lw{flex:1 1 auto;min-width:0}.xmp-l{font-size:13px}.xmp-n{display:block;font-size:11px;color:#8a6d3b;line-height:1.5}.xmp-sw{min-width:64px;min-height:32px;border-radius:10px;border:1.5px solid #b9dbe6;background:#fff;color:#1e5668;font:700 12px Alexandria,sans-serif}.xmp-sw.on{background:#1b8a4b;border-color:#1b8a4b;color:#fff}.xmp-sw[disabled]{opacity:.55}.xmp-cap{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#5a7380}.xmp-cap input{width:82px;min-height:32px;border:1.5px solid #b9dbe6;border-radius:9px;padding:4px 6px;font:inherit}</style>';
+ var h='<style>.xmp-c{background:#fff;border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 6px 18px rgba(30,86,104,.08)}.xmp-s{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}.xmp-s::-webkit-details-marker{display:none}.xmp-av{width:40px;height:40px;border-radius:50%;background:#e3f4f9;display:grid;place-items:center;font-weight:700;color:#1e5668;flex:none;font-size:15px}.xmp-tx{flex:1 1 auto;min-width:0}.xmp-tx b{display:block;font-size:14.5px}.xmp-tx small{display:block;font-size:11.5px;color:#5a7380}.xmp-g h4{margin:12px 0 4px;font-size:12.5px;color:#1e5668}.xmp-r{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #eef4f6;flex-wrap:wrap}.xmp-lw{flex:1 1 auto;min-width:0}.xmp-l{font-size:13px}.xmp-n{display:block;font-size:11px;color:#8a6d3b;line-height:1.5}.xmp-sw{min-width:64px;min-height:32px;border-radius:10px;border:1.5px solid #b9dbe6;background:#fff;color:#1e5668;font:700 12px Alexandria,sans-serif}.xmp-sw.on{background:#1b8a4b;border-color:#1b8a4b;color:#fff}.xmp-sw[disabled]{opacity:.55}.att-chips .rt.off{opacity:.55}.xmp-cap{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#5a7380}.xmp-cap input{width:82px;min-height:32px;border:1.5px solid #b9dbe6;border-radius:9px;padding:4px 6px;font:inherit}</style>';
  h+='<p class="gt-hint">'+esc(own?T('الصلاحيات بقت على الدور: كل اللي شايل الدور بياخد نفس الصلاحيات، ومفيش صلاحيات شخص لوحده. اضغط على أي دور تفتح قايمته.','Permissions belong to the role: everyone holding it gets the same set, with no per-person overrides. Tap a role to open its list.'):T('الشاشة دي لصاحب المنشأة — للعرض بس.','This screen belongs to the owner — read only.'))+'</p>';
- ROLES.forEach(function(r,ix){
-  var p=rpOf(r.k),n=0,on=0;
+ var _roles=rpRoles();var _sel=String(window.__xmpSel||'manager');
+ var _hit=false;_roles.forEach(function(r){if(r.k===_sel)_hit=true});if(!_hit)_sel=_roles[0].k;window.__xmpSel=_sel;
+ h+='<div class="att-chips xmp-tabs" style="margin:6px 0 10px">'+_roles.map(function(r){var _o=rpOff(r.k);return '<button type="button" class="rt'+((r.k===_sel)?' on':'')+(_o?' off':'')+'" data-sel="'+esc(r.k)+'">'+esc(r.l)+(_o?' · '+esc(T('موقوف','Paused')):'')+'</button>'}).join('')+'</div>';
+ if(own)h+='<div style="margin:0 0 8px"><button type="button" class="xmp-sw" id="xmp-add" style="min-width:0;padding:0 12px;border-style:dashed">+ '+esc(T('إضافة دور','Add a role'))+'</button></div>';
+ _roles.forEach(function(r,ix){
+  if(r.k!==_sel)return;
+  var _raw=rpRaw(r.k),_off=(_raw.__off===true),p=_raw,n=0,on=0;
   XMPG.forEach(function(g){g.items.forEach(function(it){n++;if(p[it.k])on++})});
-  h+='<details class="xmp-c"><summary class="xmp-s"><span class="xmp-av">'+esc(r.l.charAt(0))+'</span><span class="xmp-tx"><b>'+esc(r.l)+'</b><small>'+on+' / '+n+' '+T('مفعّل','on')+'</small></span><span>▾</span></summary>';
+  h+='<details class="xmp-c" open><summary class="xmp-s"><span class="xmp-av">'+esc(String(r.l).charAt(0))+'</span><span class="xmp-tx"><b>'+esc(r.l)+'</b><small>'+(_off?T('موقوف — الصلاحيات متوقفة','Paused — permissions inactive')+' · ':'')+on+' / '+n+' '+T('مفعّل','on')+'</small></span>'+(own?'<button type="button" class="xmp-sw'+(_off?'':' on')+'" data-off="'+esc(r.k)+'" style="min-width:70px;margin-inline-start:6px">'+esc(_off?T('موقوف','Paused'):T('مفعّل','Active'))+'</button>':'')+'<span>▾</span></summary>';
   XMPG.forEach(function(g){
    h+='<div class="xmp-g"><h4>'+esc(T(g.t[0],g.t[1]))+'</h4>';
    g.items.forEach(function(it){
@@ -7442,20 +7464,31 @@ window.__xmTeamOpen=function(){
   });
   h+='</details>';
  });
- ovOpen(T('صلاحيات فريق العمل','Team permissions'),h);
+ ovOpen(T('المهام وصلاحيات فريق العمل','Tasks and team permissions'),h);
  var host=tmHost()||$('#ov-b',ov);
- host.addEventListener('click',function(ev){
+ if(!host.__xmpWired){host.__xmpWired=1;host.addEventListener('click',function(ev){
+  var sl=ev.target.closest?ev.target.closest('[data-sel]'):null;
+  if(sl){window.__xmpSel=sl.getAttribute('data-sel');window.__xmTeamOpen();return}
+  var ad=ev.target.closest?ev.target.closest('#xmp-add'):null;
+  if(ad){if(!own)return;var nm=prompt(T('اسم الدور الجديد:','New role name:'),'');if(nm==null)return;nm=String(nm).trim().replace(/\s+/g,' ');if(!nm){try{toast(T('اكتب اسم للدور','Type a role name'))}catch(e){}return}
+   var _dup=false;try{rpRoles().forEach(function(r){if(String(r.l).trim()===nm)_dup=true})}catch(e){}
+   if(_dup){try{toast(T('فيه دور بنفس الاسم','A role with that name already exists'))}catch(e){}return}
+   var k='role_'+Date.now().toString(36);var np={__label:nm};rpSave(k,np);window.__xmpSel=k;
+   try{window.__oplog&&window.__oplog({area:'employees',action:'إضافة دور',note:nm,after:'دور جديد'})}catch(e){}
+   window.__xmTeamOpen();return}
+  var of2=ev.target.closest?ev.target.closest('[data-off]'):null;
+  if(of2){ev.preventDefault();ev.stopPropagation();if(!own)return;var rk=of2.getAttribute('data-off');var raw=rpRaw(rk);raw.__off=!raw.__off;rpSave(rk,raw);try{toast(T(raw.__off?'الدور اتوقف':'الدور اتنشّط','Saved'))}catch(e){}window.__xmTeamOpen();return}
   var b=ev.target.closest?ev.target.closest('[data-k]'):null;if(!b||!own)return;
-  var role=b.getAttribute('data-role'),k=b.getAttribute('data-k'),p=rpOf(role);
+  var role=b.getAttribute('data-role'),k=b.getAttribute('data-k'),p=rpRaw(role);
   p[k]=!p[k];if(k==='payroll')p.pay=p[k];
   rpSave(role,p);
   b.classList.toggle('on',!!p[k]);b.textContent=p[k]?T('مفعّل','On'):T('مقفول','Off');
   try{toast(T('اتحفظ','Saved'))}catch(e){}
   try{window.__oplog&&window.__oplog({area:'employees',action:'تعديل صلاحيات دور',note:role+' · '+k,after:p[k]?'مفعّل':'مقفول'})}catch(e){}
- });
+ });}
  host.addEventListener('change',function(ev){
   var inp=ev.target;if(!inp||!inp.getAttribute||!inp.getAttribute('data-cap')||!own)return;
-  var role=inp.getAttribute('data-role'),p=rpOf(role),v=inp.value;
+  var role=inp.getAttribute('data-role'),p=rpRaw(role),v=inp.value;
   if(v==='')delete p[inp.getAttribute('data-cap')];else p[inp.getAttribute('data-cap')]=+v;
   rpSave(role,p);
   try{toast(T('اتحفظ','Saved'))}catch(e){}
@@ -7555,12 +7588,14 @@ try{var _st=document.createElement('style');_st.textContent='.xt-kind{display:no
 
 /* ---------- x51: إنشاء حساب جوه المنشأة (بالهيكل، مش تسجيل ذاتي) ---------- */
 var ACC={open:false};
-function accLevel(){
+window.__empAddOK=function(){try{var r=String(window.__mpRole||'');if(r==='owner')return true;var _nr=normRole(r);if(_nr&&typeof rpOff==='function'&&rpOff(_nr))return false;if(_nr!=='manager'&&_nr!=='manager_br')return false;if(_nr==='manager_br'){var _pb=(typeof rpOf==='function')?rpOf('manager_br'):null;if(_pb&&_pb.empEdit===true)return true;var _pa=(typeof rpOf==='function')?rpOf('manager'):null;if(_pa&&_pa.empEdit===true)return true;return false}if(window.__attCan&&window.__attCan('empEdit'))return true;var p=null;try{p=(typeof rpOf==='function')?rpOf('manager'):(window.__rpOf?window.__rpOf('manager'):null)}catch(e0){}if(p&&p.empEdit===true)return true;var q=(typeof ORG!=='undefined'&&ORG&&ORG.perms)||{};return q.empEdit===true}catch(e){return false}};function accLevel(){
  var r=String(window.__mpRole||'');
  if(r==='owner')return 4;
- if(r==='manager'){var p=(ORG&&ORG.perms)||{};return p.br?3:2}
- if(r==='assistant')return 1;
- return 0;
+ try{var _lk=normRole(r);if(_lk&&typeof rpOff==='function'&&rpOff(_lk))return 0}catch(e){}
+ var ok=false;try{ok=!!(window.__empAddOK&&window.__empAddOK())}catch(e){ok=false}
+ if(!ok)return 0;
+ var _k=normRole(r);if(_k==='manager_br')return 3;if(_k==='manager'){var p=(ORG&&ORG.perms)||{};return p.br?3:2}
+ return 1;
 }
 function accGen(){var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',o='';try{var b=new Uint8Array(10);(window.crypto||{}).getRandomValues(b);for(var i=0;i<10;i++)o+=a[b[i]%a.length]}catch(e){for(var j=0;j<10;j++)o+=a[Math.floor(Math.random()*a.length)]}return o||'Mosaed2345'}
 function accFacs(){
@@ -7574,18 +7609,21 @@ function accFacs(){
 var ACC_ANY_ROLE=true;
 function accRoles(){
  var L=accLevel(),all=[{k:'manager',l:'مدير'},{k:'manager_branches',l:'مدير فروع'},{k:'assistant',l:'مساعد'},{k:'employee',l:'موظف'}];
+ var _base={manager:1,manager_branches:1,manager_br:1,branches_manager:1,assistant:1,hr:1,employee:1,owner:1};
+ try{var _a=rpAll()||{};Object.keys(_a).forEach(function(k){if(!k||_base[k])return;all.push({k:k,l:String((_a[k]&&_a[k].__label)||k)})})}catch(e){}
+ try{all.forEach(function(r){var _n=normRole(r.k)||r.k;r.off=rpOff(r.k)||rpOff(_n)})}catch(e){}
  if(L<1)return [];
  if(ACC_ANY_ROLE)return all;
  if(L>=4)return all;
- if(L>=2)return [{k:'assistant',l:'مساعد'},{k:'employee',l:'موظف'}];
- return [{k:'employee',l:'موظف'}];
+ if(L>=2)return all.filter(function(r){return r.k==='assistant'||r.k==='employee'});
+ return all.filter(function(r){return r.k==='employee'});
 }
 window.__accOpen=function(){
  var L=accLevel();
  if(L<1){try{toast('مش من حقك تنشئ حسابات.')}catch(e){}return}
  var roles=accRoles(),facs=accFacs();
  var h='<style>.acc-f label{display:block;font-size:12.5px;color:#1e5668;margin:10px 0 4px;font-weight:700}.acc-f input,.acc-f select{width:100%;min-height:44px;border:1.5px solid #b9dbe6;border-radius:12px;padding:8px 10px;font:inherit;box-sizing:border-box}.acc-f .rw{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.acc-chip{min-height:36px;border-radius:10px;border:1.5px solid #b9dbe6;background:#fff;color:#1e5668;font:600 12px Alexandria,sans-serif;padding:0 10px}.acc-chip.on{background:#2892af;border-color:#2892af;color:#fff;box-shadow:inset 0 0 0 2px #1e5668}.acc-chip.on::before{content:"\2713  ";font-weight:700}.acc-b{width:100%;min-height:48px;border:0;border-radius:14px;background:#1e5668;color:#fff;font:700 15px Alexandria,sans-serif;margin-top:14px}.acc-e{color:#a4262c;font-size:12.5px;margin-top:8px}.acc-m{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 4px 14px rgba(30,86,104,.08)}.acc-pw{font:700 20px ui-monospace,monospace;letter-spacing:2px;background:#f2f9fb;border:1.5px dashed #2892af;border-radius:12px;padding:12px;text-align:center;margin:10px 0;direction:ltr}</style>';
- h+='<div class="acc-f"><label>الاسم الرباعي</label><input id="acc-n" placeholder="الاسم الأول والأب والجد والعائلة"><label>رقم الموبايل</label><input id="acc-p" type="tel" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx"><label>إيميل الدخول (اختياري)</label><input id="acc-em" type="email" dir="ltr" autocomplete="off" placeholder="name@example.com"><label>الوظيفة (نص على الملف)</label><input id="acc-j" placeholder="مثال: أخصائي أشعة"><label>الدور</label><select id="acc-r">'+roles.map(function(r){return '<option value="'+r.k+'">'+esc(r.l)+'</option>'}).join('')+'</select><label>الفروع</label><div class="rw" id="acc-b">'+(facs.length?facs.map(function(c){return '<button type="button" class="acc-chip" data-k="'+esc(c.k)+'">'+esc(c.n)+'</button>'}).join(''):'<span style="font-size:12px;color:#8a6d3b">مفيش فروع معرّفة</span>')+'</div><label>كلمة المرور (تتغير لو حبيت)</label><div style="display:flex;gap:6px"><input id="acc-w" dir="ltr" value="'+esc(accGen())+'"><button type="button" class="acc-chip" id="acc-g">توليد</button></div><div id="acc-e" class="acc-e"></div><button type="button" class="acc-b" id="acc-go">إنشاء الحساب</button></div>';
+ h+='<div class="acc-f"><label>الاسم الرباعي</label><input id="acc-n" placeholder="الاسم الأول والأب والجد والعائلة"><label>رقم الموبايل</label><input id="acc-p" type="tel" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx"><label>إيميل الدخول (اختياري)</label><input id="acc-em" type="email" dir="ltr" autocomplete="off" placeholder="name@example.com"><label>الوظيفة (نص على الملف)</label><input id="acc-j" placeholder="مثال: أخصائي أشعة"><label>الدور</label><select id="acc-r">'+roles.map(function(r){return '<option value="'+r.k+'"'+(r.off?' disabled':'')+'>'+esc(r.l)+(r.off?' (موقوف)':'')+'</option>'}).join('')+'</select><label>الفروع</label><div class="rw" id="acc-b">'+(facs.length?facs.map(function(c){return '<button type="button" class="acc-chip" data-k="'+esc(c.k)+'">'+esc(c.n)+'</button>'}).join(''):'<span style="font-size:12px;color:#8a6d3b">مفيش فروع معرّفة</span>')+'</div><label>كلمة المرور (تتغير لو حبيت)</label><div style="display:flex;gap:6px"><input id="acc-w" dir="ltr" value="'+esc(accGen())+'"><button type="button" class="acc-chip" id="acc-g">توليد</button></div><div id="acc-e" class="acc-e"></div><button type="button" class="acc-b" id="acc-go">إنشاء الحساب</button></div>';
  h+='<div id="acc-out"></div>';
  ovOpen('إضافة حساب',h);
  var host=tmHost()||$('#ov-b',ov),picked={};
@@ -7670,13 +7708,13 @@ var SB={open:false,el:null,hd:null,ov:null,tm:0};
 var SB_IC={dash:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',att:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>',pay:'<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="M6 9v7M18 9v7"/>',fin:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',adv:'<path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/>',acct:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M17 8v6M14 11h6"/>',emp:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.3 2.3 3.5 5"/>',rep:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>',ov:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',cl:'<path d="M4 21V5l8-2v18M12 8l8 2v11M3 21h18M8 9h1M8 13h1M16 14h1M16 18h1"/>',pl:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',py:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',rq:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',an:'<path d="M4 10v4h3l7 4V6L7 10zM17 9a4 4 0 0 1 0 6"/>',nt:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>',sh:'<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/>'};
 function sbIc(k){return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(SB_IC[k]||SB_IC.dash)+'</svg>'}
 var APP_KEYS=['dash','att','pay','fin','adv','emp','rep','set'];
-var TAB_LB={'الرئيسية':'dash','Home':'dash','الحضور':'att','Attendance':'att','الرواتب':'pay','Payroll':'pay','المالية':'fin','Finance':'fin','السلف':'adv','Advances':'adv','الموظفون':'emp','Staff':'emp','التقارير':'rep','Reports':'rep','الإعدادات':'set','Settings':'set'};
+var TAB_LB={'الرئيسية':'dash','Home':'dash','الحضور':'att','Attendance':'att','الرواتب':'pay','Payroll':'pay','المالية':'fin','Finance':'fin','السلف':'adv','Advances':'adv','الموظفون':'emp','Staff':'emp','التقارير':'rep','Reports':'rep','الإعدادات':'set','Settings':'set','الأداء العام':'perf','Performance':'perf','الفروع':'br','Branches':'br'};
 function tabKey(b){if(b.id==='xa-tab')return 'acct';return TAB_LB[(b.textContent||'').trim()]||null}
-function permFor(k){if(k==='acct')return !!(ORG&&ORG.role==='owner');if(!ORG||ORG.role==='owner'||ORG.role==='manager')return true;var p=function(a){return myPerm(a)};
- return {dash:true,att:p('att'),pay:p('pay'),fin:p('pay')||p('adv')||p('bon'),adv:p('adv')||p('pay'),emp:p('emp'),rep:p('rep'),set:p('set')}[k]!==false&&({dash:true,att:p('att'),pay:p('pay'),fin:p('pay')||p('adv')||p('bon'),adv:p('adv')||p('pay'),emp:p('emp'),rep:p('rep'),set:p('set')})[k]}
+function permFor(k){if(k==='acct')return !!(ORG&&ORG.role==='owner');if(!ORG)return false;if(String(window.__mpRole||'')==='owner')return true;var m={dash:true,att:mpCan('att'),pay:mpCan('pay'),fin:mpCan('pay')||mpCan('adv')||mpCan('bon'),adv:mpCan('adv')||mpCan('pay'),emp:mpCan('emp'),rep:mpCan('rep'),set:mpCan('set'),perf:mpCan('perf'),br:mpCan('br')};
+ return m[k]!==false&&m[k]}
 function sbTabs(){return document.querySelector('.att-tabs8')}
 function sbCtx(){if(!gate.hidden&&(gate.querySelector('.xt-adh')||gate.querySelector('.xt-tabs')))return 'adm';if(gate.hidden&&ORG&&sbTabs()&&!document.documentElement.classList.contains('att-locked')&&!document.querySelector('#mp-gate:not([hidden])'))return 'app';return null}
-function sbHideTabs(){var t=sbTabs();if(!t||!ORG||ORG.role!=='assistant')return;[].forEach.call(t.children,function(b){var k=tabKey(b);if(k&&k!=='acct')b.style.display=permFor(k)?'':'none'})}
+function sbHideTabs(){var t=sbTabs();if(!t||!ORG||String(window.__mpRole||'')==='owner')return;[].forEach.call(t.children,function(b){var k=tabKey(b);if(k&&k!=='acct')b.style.display=permFor(k)?'':'none'})}
 function sbCss(){if(document.getElementById('xs-css'))return;var s=document.createElement('style');s.id='xs-css';
  s.textContent=".xs-h{position:fixed;right:4px;top:46%;z-index:2147483050;width:44px;height:64px;border:0;border-radius:14px 0 0 14px;touch-action:manipulation;background:#31accc;color:#fff;display:none;align-items:center;justify-content:center;box-shadow:-2px 2px 10px rgba(0,0,0,.18);cursor:pointer;padding:0;opacity:.92}.xs-h.on{display:flex}.xs-h svg{width:18px;height:18px}"+
  ".xs-ov{position:fixed;inset:0;z-index:2147483001;background:rgba(10,30,40,.38);opacity:0;pointer-events:none;transition:opacity .2s}.xs-ov.on{opacity:1;pointer-events:auto}"+
@@ -7699,8 +7737,8 @@ function sbItems(){var c=sbCtx(),L=[];
  if(c==='adm'){[['ov','ad_ov'],['cl','ad_cl'],['pl','ad_pl'],['py','ad_py'],['rq','ad_rq'],['an','ad_an'],['nt','ad_nt'],['tm','tm_tab']].forEach(function(a){L.push({ic:a[0],lb:x(a[1]),cur:ADM.tab===a[0],go:function(){ADM.cf='';ADM.tab=a[0];admRender()}})});
   L.push({sep:1},{ic:'dash',lb:x('role_switch'),go:function(){try{setRoleDay('org');sessionStorage.setItem('mp.noadmin','1')}catch(e){}route()}});return L}
  if(c==='app'){var t=sbTabs();[].forEach.call(t.children,function(b){var k=tabKey(b);if(!k||k==='adv'||!permFor(k)||b.style.display==='none')return;L.push({ic:k,lb:(b.textContent||'').trim(),cur:/is-on|on/.test(b.className)&&b.className.indexOf('is-on')>-1,go:function(){b.click()}})});
-  try{if(window.__mpIsOwner&&window.__mpIsOwner()){L.push({sep:1},{ic:'sh',lb:'صلاحيات فريق العمل',go:function(){try{window.__xmTeamOpen&&window.__xmTeamOpen()}catch(e){}}});L.push({ic:'an',lb:'سجل العمليات',go:function(){try{window.__oplogOpen&&window.__oplogOpen()}catch(e){}}})}
-  if((window.__mpRole==='owner'||window.__mpRole==='manager'||window.__mpRole==='assistant'))L.push({ic:'emp',lb:'إضافة حساب',go:function(){try{window.__accOpen&&window.__accOpen()}catch(e){}}})
+  try{if(window.__mpIsOwner&&window.__mpIsOwner()){L.push({sep:1},{ic:'sh',lb:'المهام وصلاحيات فريق العمل',go:function(){try{window.__xmTeamOpen&&window.__xmTeamOpen()}catch(e){}}});L.push({ic:'an',lb:'سجل العمليات',go:function(){try{window.__oplogOpen&&window.__oplogOpen()}catch(e){}}})}
+  if(window.__empAddOK&&window.__empAddOK())L.push({ic:'emp',lb:'إضافة حساب',go:function(){try{window.__accOpen&&window.__accOpen()}catch(e){}}})
   if((window.__mpOwnerFor?window.__mpOwnerFor(null):(window.__mpIsOwner&&window.__mpIsOwner()))||window.__mpRole==='manager')L.push({ic:'nt',lb:'موافقات الحسابات',go:function(){try{window.__aprOpen&&window.__aprOpen()}catch(e){}}})}catch(e){}
   if(IS_ADMIN){L.push({sep:1},{ic:'sh',lb:x('ad_t'),adm:1,go:function(){sessionStorage.removeItem('mp.noadmin');setRoleDay('adm');location.reload()}})}return L}
  return L}
@@ -7709,6 +7747,25 @@ function sbRender(){var L=sbItems();SB.el.innerHTML='<div class="xs-t"><span>'+e
 function sbOpen(){if(!sbCtx())return;sbRender();SB.open=true;SB.el.classList.add('on');SB.ov.classList.add('on')}
 function sbClose(){SB.open=false;if(SB.el){SB.el.classList.remove('on');SB.ov.classList.remove('on')}}
 function sbToggle(){SB.open?sbClose():sbOpen()}
+/* x214: «المهام وصلاحيات فريق العمل» tile on the home grid (owner only) */
+(function(){
+
+ function owner(){try{return !!(window.__mpIsOwner&&window.__mpIsOwner())}catch(e){return false}}
+ function grid(){var bs=document.querySelectorAll('.att-tabs8');for(var i=0;i<bs.length;i++){var c=' '+(bs[i].className||'')+' ';if(c.indexOf('att-subtabs')>=0||c.indexOf('att-office')>=0||c.indexOf('pt-tabs')>=0)continue;if((bs[i].textContent||'').indexOf('الرئيسية')>=0)return bs[i]}return null}
+ function mk(){var b=document.createElement('button');b.type='button';b.className='att-seg';b.id='xm-team-tab';b.setAttribute('role','tab');b.setAttribute('data-xmteam','1');
+  b.innerHTML=(typeof sbIc==='function'?sbIc('sh'):'').replace('<svg','<svg class="gi"')+'<span style="white-space:normal;line-height:1.15;text-align:center">المهام وصلاحيات فريق العمل</span>';
+  b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();try{window.__xmTeamOpen&&window.__xmTeamOpen()}catch(e){}});return b}
+ function sync(){try{var g=grid();var b=document.getElementById('xm-team-tab');
+  if(!owner()){if(b&&b.parentNode)b.parentNode.removeChild(b);return}
+  if(!g)return;
+  if(!b){b=mk();g.appendChild(b)}else if(b.parentNode!==g){g.appendChild(b)}
+  b.style.setProperty('grid-column','auto','important');b.style.setProperty('flex','0 0 auto','important');
+  var w=(window.innerWidth||1280),pr=w<=600?30:44;
+  b.style.setProperty('padding','6px '+pr+'px 6px 6px','important');
+  b.style.setProperty('max-width','210px','important');
+  var sp=b.querySelector('span');if(sp)sp.textContent=(w<=600?'صلاحيات الفريق':'المهام وصلاحيات فريق العمل')}catch(e){}}
+ setInterval(sync,1200);setTimeout(sync,900);document.addEventListener('click',function(){setTimeout(sync,80)},true);
+})();
 
 /* x29: silent presence ping. Facility members only; never the system-admin dashboard. */
 var __mpPingLast=0,__mpPingTimer=null;
@@ -10231,9 +10288,12 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
  try{setInterval(function(){try{if(typeof ANN!=='undefined'&&ANN&&ANN.length&&typeof mountTicker==='function')mountTicker()}catch(e){}},1500)}catch(e){}
 })();
 
+/* x209: mobile card grid - one column under 561px so the name and branch never truncate */
+(function(){try{if(window.__xmGrid209)return;window.__xmGrid209=1;var st=document.createElement('style');st.id='xm-grid209';st.textContent='@media (max-width:560px){html body #root .gc-grid{grid-template-columns:minmax(0,1fr)!important}}@media (min-width:561px) and (max-width:900px){html body #root .gc-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}';(document.head||document.documentElement).appendChild(st)}catch(e){}})();
+
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x198';
+ var BUILD='v9-0-91-x214';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -11978,7 +12038,7 @@ setInterval(tick,30000);
   function ds(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
   function nows(){var d=new Date();return ds(d)+' '+p2(d.getHours())+':'+p2(d.getMinutes())}
   function who(){try{return (window.__attUser&&window.__attUser())||''}catch(e){return ''}}
-  function canEdit(){try{return !!(window.__attCan&&window.__attCan('empEdit'))}catch(e){return false}}
+  function canEdit(){try{if(window.__attCan&&window.__attCan('empEdit'))return true;if(window.__empAddOK&&window.__empAddOK())return true;return false}catch(e){return false}}
   function isOwner(){try{return String(window.__mpRole||'')==='owner'}catch(e){return false}}
   function facKeyOf(no){
     try{
@@ -12674,7 +12734,7 @@ function PFNOW(){var d=new Date();return d.getFullYear()+'-'+PFP2(d.getMonth()+1
 function PFTODAY(){var d=new Date();return d.getFullYear()+'-'+PFP2(d.getMonth()+1)+'-'+PFP2(d.getDate())}
 function PFNEXTMONTH(){var d=new Date();d.setMonth(d.getMonth()+1);return d.getFullYear()+'-'+PFP2(d.getMonth()+1)}
 function PFNUM(v){v=String(v==null?'':v).replace(/[٠-٩]/g,function(c){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))}).replace(/[,\s]/g,'');return v}
-function PFEDIT(){try{var _r=String(window.__mpRole||'');if(_r==='owner'||_r==='manager'||_r==='admin'||_r==='owner_admin')return true;if(window.__mpIsOwner&&window.__mpIsOwner())return true;if(window.__attAdmin&&window.__attAdmin())return true;return !!(window.__attCan&&window.__attCan('empEdit'))}catch(e){return false}}
+function PFEDIT(){try{var _r=String(window.__mpRole||'');if(_r==='owner'||_r==='admin'||_r==='owner_admin')return true;if(window.__mpIsOwner&&window.__mpIsOwner())return true;if(window.__attAdmin&&window.__attAdmin())return true;if(window.__attCan&&window.__attCan('empEdit'))return true;if(window.__empAddOK&&window.__empAddOK())return true;return false}catch(e){return false}}
 function PFCLOSED(ym){var c=PFRD('attapp:cl.v2',{m:{}});var e=(c.m||{})[ym];return !!(e&&e.st==='closed')}
 function PFCRIT(){var o=PFRD('attapp:perf.v1',{next:1,list:[]});if(!o.list)o.list=[];if(!o.next)o.next=1;return o}
 function PFROWS(){var o=PFRD('attapp:perfd.v1',{list:[]});if(!o.list)o.list=[];return o}
