@@ -7430,9 +7430,13 @@ window.__aprOpen=function(){
  });
 };
 function rpBaseKeys(){return ['manager','manager_br','assistant','employee','owner']}
+function rpOrd(k){try{var a=rpAll()||{},v=a[k]?a[k].__ord:null;if(v===null||v===undefined||v==='')return null;var n=+v;return isNaN(n)?null:n}catch(e){return null}}
 function rpRoles(){var out=ROLES.slice();var a={};try{a=rpAll()}catch(e){a={}}
+ var _def={'manager_br':1,'manager':2,'assistant':3,'employee':4};
  Object.keys(a||{}).forEach(function(k){if(!k||rpBaseKeys().indexOf(k)>=0)return;
-  var lbl=String((a[k]&&a[k].__label)||k);out.push({k:k,l:lbl})});return out}
+  var lbl=String((a[k]&&a[k].__label)||k);out.push({k:k,l:lbl})});
+ out.forEach(function(r,i){var o=rpOrd(r.k);r.o=(o===null?(_def[r.k]||50):o);r.i=i});
+ out.sort(function(x1,x2){return (x1.o-x2.o)||(x1.i-x2.i)});return out}
 window.__xmpRoles=function(){return rpRoles()};
 window.__xmTeamOpen=function(){
  var cfg=null;try{cfg=JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}')}catch(e){cfg={}}
@@ -7450,7 +7454,7 @@ window.__xmTeamOpen=function(){
   if(r.k!==_sel)return;
   var _raw=rpRaw(r.k),_off=(_raw.__off===true),p=_raw,n=0,on=0;
   XMPG.forEach(function(g){g.items.forEach(function(it){n++;if(p[it.k])on++})});
-  h+='<details class="xmp-c" open><summary class="xmp-s"><span class="xmp-av">'+esc(String(r.l).charAt(0))+'</span><span class="xmp-tx"><b>'+esc(r.l)+'</b><small>'+(_off?T('موقوف — الصلاحيات متوقفة','Paused — permissions inactive')+' · ':'')+on+' / '+n+' '+T('مفعّل','on')+'</small></span>'+(own?'<button type="button" class="xmp-sw'+(_off?'':' on')+'" data-off="'+esc(r.k)+'" style="min-width:70px;margin-inline-start:6px">'+esc(_off?T('موقوف','Paused'):T('مفعّل','Active'))+'</button>':'')+'<span>▾</span></summary>';
+  h+='<details class="xmp-c" open><summary class="xmp-s"><span class="xmp-av">'+esc(String(r.l).charAt(0))+'</span><span class="xmp-tx"><b>'+esc(r.l)+'</b><small>'+(_off?T('موقوف — الصلاحيات متوقفة','Paused — permissions inactive')+' · ':'')+on+' / '+n+' '+T('مفعّل','on')+'</small></span>'+((own?'<span class="xmp-cap" style="margin-inline-start:6px"><span>'+esc(T('ترتيب','Order'))+'</span><input type="number" min="1" inputmode="numeric" data-ord="'+esc(r.k)+'" value="'+esc(String(r.o))+'"></span>':'')+(own?'<button type="button" class="xmp-sw'+(_off?'':' on')+'" data-off="'+esc(r.k)+'" style="min-width:70px;margin-inline-start:6px">'+esc(_off?T('موقوف','Paused'):T('مفعّل','Active'))+'</button>':''))+'<span>▾</span></summary>';
   XMPG.forEach(function(g){
    h+='<div class="xmp-g"><h4>'+esc(T(g.t[0],g.t[1]))+'</h4>';
    g.items.forEach(function(it){
@@ -7464,7 +7468,7 @@ window.__xmTeamOpen=function(){
   });
   h+='</details>';
  });
- ovOpen(T('المهام وصلاحيات فريق العمل','Tasks and team permissions'),h);
+ ovOpen(T('المهام والصلاحيات','Tasks and permissions'),h);
  var host=tmHost()||$('#ov-b',ov);
  if(!host.__xmpWired){host.__xmpWired=1;host.addEventListener('click',function(ev){
   var sl=ev.target.closest?ev.target.closest('[data-sel]'):null;
@@ -7473,7 +7477,9 @@ window.__xmTeamOpen=function(){
   if(ad){if(!own)return;var nm=prompt(T('اسم الدور الجديد:','New role name:'),'');if(nm==null)return;nm=String(nm).trim().replace(/\s+/g,' ');if(!nm){try{toast(T('اكتب اسم للدور','Type a role name'))}catch(e){}return}
    var _dup=false;try{rpRoles().forEach(function(r){if(String(r.l).trim()===nm)_dup=true})}catch(e){}
    if(_dup){try{toast(T('فيه دور بنفس الاسم','A role with that name already exists'))}catch(e){}return}
-   var k='role_'+Date.now().toString(36);var np={__label:nm};rpSave(k,np);window.__xmpSel=k;
+   var _mx=0;try{rpRoles().forEach(function(r){if(r.o>_mx)_mx=r.o})}catch(e){}
+   var od=prompt(T('ترتيب الظهور (رقم) — فاضي يعني آخر الشريط:','Display order (number) — empty means last:'),String(_mx+1));
+   var k='role_'+Date.now().toString(36);var np={__label:nm};if(od!=null&&String(od).trim()!==''){var _n=+String(od).trim();if(!isNaN(_n))np.__ord=_n}rpSave(k,np);window.__xmpSel=k;
    try{window.__oplog&&window.__oplog({area:'employees',action:'إضافة دور',note:nm,after:'دور جديد'})}catch(e){}
    window.__xmTeamOpen();return}
   var of2=ev.target.closest?ev.target.closest('[data-off]'):null;
@@ -7487,6 +7493,10 @@ window.__xmTeamOpen=function(){
   try{window.__oplog&&window.__oplog({area:'employees',action:'تعديل صلاحيات دور',note:role+' · '+k,after:p[k]?'مفعّل':'مقفول'})}catch(e){}
  });}
  host.addEventListener('change',function(ev){
+  var inp0=ev.target;if(inp0&&inp0.getAttribute&&inp0.getAttribute('data-ord')&&own){
+   var rk0=inp0.getAttribute('data-ord'),raw0=rpRaw(rk0),v0=String(inp0.value||'').trim();
+   if(v0===''){delete raw0.__ord}else{raw0.__ord=+v0}rpSave(rk0,raw0);try{toast(T('اتحفظ','Saved'))}catch(e){}
+   window.__xmTeamOpen();return}
   var inp=ev.target;if(!inp||!inp.getAttribute||!inp.getAttribute('data-cap')||!own)return;
   var role=inp.getAttribute('data-role'),p=rpRaw(role),v=inp.value;
   if(v==='')delete p[inp.getAttribute('data-cap')];else p[inp.getAttribute('data-cap')]=+v;
@@ -7608,10 +7618,12 @@ function accFacs(){
    لتقييد المساعدين بعدين: خلي ACC_ANY_ROLE=false وحدّد المستويات في accLevelsAllowed. */
 var ACC_ANY_ROLE=true;
 function accRoles(){
- var L=accLevel(),all=[{k:'manager',l:'مدير'},{k:'manager_branches',l:'مدير فروع'},{k:'assistant',l:'مساعد'},{k:'employee',l:'موظف'}];
+ var L=accLevel(),all=[{k:'manager_branches',l:'مدير فروع'},{k:'manager',l:'مدير'},{k:'assistant',l:'مساعد'},{k:'employee',l:'موظف'}];
  var _base={manager:1,manager_branches:1,manager_br:1,branches_manager:1,assistant:1,hr:1,employee:1,owner:1};
  try{var _a=rpAll()||{};Object.keys(_a).forEach(function(k){if(!k||_base[k])return;all.push({k:k,l:String((_a[k]&&_a[k].__label)||k)})})}catch(e){}
  try{all.forEach(function(r){var _n=normRole(r.k)||r.k;r.off=rpOff(r.k)||rpOff(_n)})}catch(e){}
+ var _d2={'manager_branches':1,'manager_br':1,'manager':2,'assistant':3,'employee':4};
+ try{all.forEach(function(r,i){var o=rpOrd(r.k);r.o=(o===null?(_d2[r.k]||50):o);r.i=i});all.sort(function(x1,x2){return (x1.o-x2.o)||(x1.i-x2.i)})}catch(e){}
  if(L<1)return [];
  if(ACC_ANY_ROLE)return all;
  if(L>=4)return all;
@@ -7737,7 +7749,7 @@ function sbItems(){var c=sbCtx(),L=[];
  if(c==='adm'){[['ov','ad_ov'],['cl','ad_cl'],['pl','ad_pl'],['py','ad_py'],['rq','ad_rq'],['an','ad_an'],['nt','ad_nt'],['tm','tm_tab']].forEach(function(a){L.push({ic:a[0],lb:x(a[1]),cur:ADM.tab===a[0],go:function(){ADM.cf='';ADM.tab=a[0];admRender()}})});
   L.push({sep:1},{ic:'dash',lb:x('role_switch'),go:function(){try{setRoleDay('org');sessionStorage.setItem('mp.noadmin','1')}catch(e){}route()}});return L}
  if(c==='app'){var t=sbTabs();[].forEach.call(t.children,function(b){var k=tabKey(b);if(!k||k==='adv'||!permFor(k)||b.style.display==='none')return;L.push({ic:k,lb:(b.textContent||'').trim(),cur:/is-on|on/.test(b.className)&&b.className.indexOf('is-on')>-1,go:function(){b.click()}})});
-  try{if(window.__mpIsOwner&&window.__mpIsOwner()){L.push({sep:1},{ic:'sh',lb:'المهام وصلاحيات فريق العمل',go:function(){try{window.__xmTeamOpen&&window.__xmTeamOpen()}catch(e){}}});L.push({ic:'an',lb:'سجل العمليات',go:function(){try{window.__oplogOpen&&window.__oplogOpen()}catch(e){}}})}
+  try{if(window.__mpIsOwner&&window.__mpIsOwner()){L.push({sep:1},{ic:'sh',lb:'المهام والصلاحيات',go:function(){try{window.__xmTeamOpen&&window.__xmTeamOpen()}catch(e){}}});L.push({ic:'an',lb:'سجل العمليات',go:function(){try{window.__oplogOpen&&window.__oplogOpen()}catch(e){}}})}
   if(window.__empAddOK&&window.__empAddOK())L.push({ic:'emp',lb:'إضافة حساب',go:function(){try{window.__accOpen&&window.__accOpen()}catch(e){}}})
   if((window.__mpOwnerFor?window.__mpOwnerFor(null):(window.__mpIsOwner&&window.__mpIsOwner()))||window.__mpRole==='manager')L.push({ic:'nt',lb:'موافقات الحسابات',go:function(){try{window.__aprOpen&&window.__aprOpen()}catch(e){}}})}catch(e){}
   if(IS_ADMIN){L.push({sep:1},{ic:'sh',lb:x('ad_t'),adm:1,go:function(){sessionStorage.removeItem('mp.noadmin');setRoleDay('adm');location.reload()}})}return L}
@@ -7747,13 +7759,13 @@ function sbRender(){var L=sbItems();SB.el.innerHTML='<div class="xs-t"><span>'+e
 function sbOpen(){if(!sbCtx())return;sbRender();SB.open=true;SB.el.classList.add('on');SB.ov.classList.add('on')}
 function sbClose(){SB.open=false;if(SB.el){SB.el.classList.remove('on');SB.ov.classList.remove('on')}}
 function sbToggle(){SB.open?sbClose():sbOpen()}
-/* x214: «المهام وصلاحيات فريق العمل» tile on the home grid (owner only) */
+/* x214: «المهام والصلاحيات» tile on the home grid (owner only) */
 (function(){
 
  function owner(){try{return !!(window.__mpIsOwner&&window.__mpIsOwner())}catch(e){return false}}
  function grid(){var bs=document.querySelectorAll('.att-tabs8');for(var i=0;i<bs.length;i++){var c=' '+(bs[i].className||'')+' ';if(c.indexOf('att-subtabs')>=0||c.indexOf('att-office')>=0||c.indexOf('pt-tabs')>=0)continue;if((bs[i].textContent||'').indexOf('الرئيسية')>=0)return bs[i]}return null}
  function mk(){var b=document.createElement('button');b.type='button';b.className='att-seg';b.id='xm-team-tab';b.setAttribute('role','tab');b.setAttribute('data-xmteam','1');
-  b.innerHTML=(typeof sbIc==='function'?sbIc('sh'):'').replace('<svg','<svg class="gi"')+'<span style="white-space:normal;line-height:1.15;text-align:center">المهام وصلاحيات فريق العمل</span>';
+  b.innerHTML=(typeof sbIc==='function'?sbIc('sh'):'').replace('<svg','<svg class="gi"')+'<span style="white-space:normal;line-height:1.15;text-align:center">المهام والصلاحيات</span>';
   b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();try{window.__xmTeamOpen&&window.__xmTeamOpen()}catch(e){}});return b}
  function sync(){try{var g=grid();var b=document.getElementById('xm-team-tab');
   if(!owner()){if(b&&b.parentNode)b.parentNode.removeChild(b);return}
@@ -7763,7 +7775,7 @@ function sbToggle(){SB.open?sbClose():sbOpen()}
   var w=(window.innerWidth||1280),pr=w<=600?30:44;
   b.style.setProperty('padding','6px '+pr+'px 6px 6px','important');
   b.style.setProperty('max-width','210px','important');
-  var sp=b.querySelector('span');if(sp)sp.textContent=(w<=600?'صلاحيات الفريق':'المهام وصلاحيات فريق العمل')}catch(e){}}
+  var sp=b.querySelector('span');if(sp)sp.textContent='المهام والصلاحيات'}catch(e){}}
  setInterval(sync,1200);setTimeout(sync,900);document.addEventListener('click',function(){setTimeout(sync,80)},true);
 })();
 
@@ -10293,7 +10305,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x214';
+ var BUILD='v9-0-91-x216';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
