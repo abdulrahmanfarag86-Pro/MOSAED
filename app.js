@@ -9226,19 +9226,38 @@ window.__qcMarkAll=function(){try{return qcMarkAll()}catch(e){}};
 
 
 
-/* x242: on a narrow window (or high zoom) the attendance split squeezes the employee cards into half a screen
-   and leaves the other half empty, so only one card is visible. Below 1200px the list goes full width and first,
-   and the side block follows underneath. Wide screens keep the exact layout they had. */
+/* x243: on a narrow window the split squeezes the cards; on a short window the stack above the list
+   (banner + two date bars + chips) pushes the first card below the fold. Below 1200px wide the list goes
+   full width (no reordering); below 760px tall the date bars compact and the list is brought into view once. */
 (function(){try{
- if(window.__x242)return;window.__x242=1;
+ if(window.__x243)return;window.__x243=1;
  var css='@media (max-width:1200px){'+
   '#root .att-card.mp-nohov.xm-split{display:flex!important;flex-direction:column!important;gap:10px!important}'+
-  '#root .att-card.mp-nohov.xm-split>.att-list{order:-1!important;width:100%!important;max-width:100%!important}'+
+  '#root .att-card.mp-nohov.xm-split>.att-list{width:100%!important;max-width:100%!important}'+
   '#root .att-card.mp-nohov.xm-split>.xm-blk{width:100%!important;max-width:100%!important;translate:none!important}'+
   '#root .att-card.mp-nohov.xm-split>.att-list>.att-card{width:100%!important}'+
+ '}'+
+ '@media (max-height:760px){'+
+  '#root .att-datebar{min-height:62px!important;padding:4px 8px!important}'+
+  '#root .att-datebar .att-date strong{font-size:15px!important}'+
+  '#root .att-datebar .att-date .att-sub{display:none!important}'+
+  '#root .att-tabs8.is-one{min-height:56px!important}'+
  '}';
- var st=document.createElement('style');st.id='x242-css';st.textContent=css;document.head.appendChild(st);
+ var st=document.createElement('style');st.id='x243-css';st.textContent=css;document.head.appendChild(st);
+ var shown=0;
+ function pull(){
+   try{
+     if(shown)return;
+     var list=document.querySelector('.att-card.mp-nohov.xm-split>.att-list');
+     if(!list||!list.children.length)return;
+     var r=list.getBoundingClientRect();
+     if(r.top>window.innerHeight-140){shown=1;var y=r.top+window.scrollY-290;window.scrollTo(0,y>0?y:0)}
+     else if(r.top>=0){shown=1}
+   }catch(e){}
+ }
+ setInterval(pull,900);
 }catch(e){}})();
+
 
 function qcTick(){return;
  var on=false;
@@ -11058,7 +11077,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-97-x242';
+ var BUILD='v9-0-98-x243';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
