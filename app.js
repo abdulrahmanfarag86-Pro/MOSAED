@@ -8686,7 +8686,7 @@ window.__qcMarkAll=function(){try{return qcMarkAll()}catch(e){}};
     if(V==='A'){var w0=document.getElementById('xm-bfw');if(w0&&row.parentNode===w0){w0.parentNode.insertBefore(row,w0);w0.parentNode.removeChild(w0)}}
     return}
   fixArrows();
-  centerDate();
+  /*x229 disabled*/;
   var host=row;
   if(V==='A'){host=wrapRow(row);}
   shapeRow(row);
@@ -8975,8 +8975,96 @@ window.__qcMarkAll=function(){try{return qcMarkAll()}catch(e){}};
    left.style.height=H+'px';first.style.height=H+'px';
    left.setAttribute('data-x228h',String(H));
  }catch(e){}}
- function tick(){centerBars();alignRow()}
+ function tick(){alignRow()}
  setInterval(tick,700);setTimeout(tick,1200);
+}catch(e){}})();
+
+
+
+/* x229: month/day label centred without the flicker — the old loop cleared translate and forced a reflow on every tick; this one measures the label with its current offset and only writes when the value actually changes */
+(function(){try{
+ if(window.__x229)return;window.__x229=1;
+ var CSS='html body #root .att-datebar{position:relative!important}';
+ var st=document.createElement('style');st.id='x229-css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);
+ function centerBars(){try{
+   var bars=[].slice.call(document.querySelectorAll('.att-datebar'));
+   for(var i=0;i<bars.length;i++){var bar=bars[i];var blk=bar.querySelector('.att-date');if(!blk)continue;
+     var cq=bar.getBoundingClientRect(),bq=blk.getBoundingClientRect();
+     if(!cq.height||!bq.height)continue;
+     var ty=0,t=blk.style.translate||'',m=t.match(/(-?\d+(?:\.\d+)?)px\s*$/);
+     if(m)ty=parseFloat(m[1]);
+     var natural=bq.top-ty;
+     var d=Math.round(((cq.height-bq.height)/2)-(natural-cq.top));
+     if(Math.abs(d-ty)>0.5)blk.style.translate='0px '+d+'px';
+   }
+ }catch(e){}}
+ setInterval(centerBars,700);setTimeout(centerBars,1200);
+}catch(e){}})();
+
+
+
+/* x230: facility card pins as a second sticky line directly under the pinned tab row; the tab row paints above it, the cards below it */
+(function(){try{
+ if(window.__x230)return;window.__x230=1;
+ var CSS='html body #root #xm-perf .xm-c133-sticky{position:sticky!important;z-index:30!important;top:var(--x230top,76px)!important}'+
+  'html body #root .att-tabs8{position:sticky!important;z-index:40!important}'+
+  '@media(max-width:600px){#xm-perf .xm-c133-sticky{max-height:none!important;overflow:visible!important}}';
+ var st=document.createElement('style');st.id='x230-css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);
+ function pin(){try{
+   var row=document.querySelector('.att-tabs8'),card=document.querySelector('#xm-perf .xm-c133-sticky');
+   if(!row||!card)return;
+   var rt=parseFloat(getComputedStyle(row).top)||0;
+   var h=Math.round(row.getBoundingClientRect().height);
+   var want=(rt+h)+'px';
+   if(card.style.getPropertyValue('--x230top')!==want)card.style.setProperty('--x230top',want);
+   card.setAttribute('data-x230row',String(h));
+ }catch(e){}}
+ setInterval(pin,600);setTimeout(pin,900);
+}catch(e){}})();
+
+
+
+/* x231: the «الأداء العام» title row is the one that stays pinned; the subtabs row scrolls under it; the facility card sticks under the title row */
+(function(){try{
+ if(window.__x231)return;window.__x231=1;
+ var CSS='html body #root .att-tabs8.att-subtabs{position:static!important;top:auto!important;z-index:auto!important}'+
+  'html body #root .att-tabs8.is-one{position:sticky!important;top:190px!important;z-index:60!important}'+
+  'html body #root #xm-perf .xm-c133-sticky{position:sticky!important;z-index:30!important;top:var(--x231top,266px)!important}'+
+  '@media(max-width:600px){#xm-perf .xm-c133-sticky{max-height:none!important;overflow:visible!important}}';
+ var st=document.createElement('style');st.id='x231-css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);
+ function pin(){try{
+   var row=document.querySelector('.att-tabs8.is-one'),card=document.querySelector('#xm-perf .xm-c133-sticky');
+   if(!row||!card)return;
+   var rt=parseFloat(getComputedStyle(row).top)||0;
+   var h=Math.round(row.getBoundingClientRect().height);
+   var want=(rt+h)+'px';
+   if(card.style.getPropertyValue('--x231top')!==want)card.style.setProperty('--x231top',want);
+ }catch(e){}}
+ setInterval(pin,600);setTimeout(pin,900);
+}catch(e){}})();
+
+
+
+/* x232: three pinned lines on الأداء العام — title row, then tabs row, then the facility card, each measured from the one above */
+(function(){try{
+ if(window.__x232)return;window.__x232=1;
+ var CSS='html body #root .att-tabs8.is-one{position:sticky!important;top:190px!important;z-index:60!important}'+
+  'html body #root .att-tabs8.att-subtabs{position:sticky!important;top:var(--x232tabs,266px)!important;z-index:50!important}'+
+  'html body #root #xm-perf .xm-c133-sticky{position:sticky!important;top:var(--x232card,338px)!important;z-index:30!important}'+
+  '@media(max-width:600px){#xm-perf .xm-c133-sticky{max-height:none!important;overflow:visible!important}}';
+ var st=document.createElement('style');st.id='x232-css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);
+ function pin(){try{
+   var t=document.querySelector('.att-tabs8.is-one'),s=document.querySelector('.att-tabs8.att-subtabs'),c=document.querySelector('#xm-perf .xm-c133-sticky');
+   if(!t||!s||!c)return;
+   var tt=parseFloat(getComputedStyle(t).top)||0;
+   var th=Math.round(t.getBoundingClientRect().height);
+   var tabsTop=tt+th;
+   var sh=Math.round(s.getBoundingClientRect().height);
+   var cardTop=tabsTop+sh;
+   s.style.setProperty('--x232tabs',tabsTop+'px');
+   c.style.setProperty('--x232card',cardTop+'px');
+ }catch(e){}}
+ setInterval(pin,600);setTimeout(pin,900);
 }catch(e){}})();
 
 function qcTick(){return;
@@ -10797,7 +10885,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x228';
+ var BUILD='v9-0-91-x232';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
