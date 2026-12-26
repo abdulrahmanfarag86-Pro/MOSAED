@@ -8967,7 +8967,8 @@ window.__qcMarkAll=function(){try{return qcMarkAll()}catch(e){}};
      if(blk.style.translate!==t)blk.style.translate=t;
    }
  }catch(e){}}
- function alignRow(){try{
+   function alignRow(){try{
+    if(window.innerWidth<1200)return;
    var list=document.querySelector('.att-card.mp-nohov.xm-split .att-list');if(!list)return;
    var grid=list.parentElement;if(!grid)return;
    var left=null,ks=grid.children;
@@ -9222,6 +9223,22 @@ window.__qcMarkAll=function(){try{return qcMarkAll()}catch(e){}};
  document.body.appendChild(btn);
 }catch(e){}})();
 
+
+
+
+/* x242: on a narrow window (or high zoom) the attendance split squeezes the employee cards into half a screen
+   and leaves the other half empty, so only one card is visible. Below 1200px the list goes full width and first,
+   and the side block follows underneath. Wide screens keep the exact layout they had. */
+(function(){try{
+ if(window.__x242)return;window.__x242=1;
+ var css='@media (max-width:1200px){'+
+  '#root .att-card.mp-nohov.xm-split{display:flex!important;flex-direction:column!important;gap:10px!important}'+
+  '#root .att-card.mp-nohov.xm-split>.att-list{order:-1!important;width:100%!important;max-width:100%!important}'+
+  '#root .att-card.mp-nohov.xm-split>.xm-blk{width:100%!important;max-width:100%!important;translate:none!important}'+
+  '#root .att-card.mp-nohov.xm-split>.att-list>.att-card{width:100%!important}'+
+ '}';
+ var st=document.createElement('style');st.id='x242-css';st.textContent=css;document.head.appendChild(st);
+}catch(e){}})();
 
 function qcTick(){return;
  var on=false;
@@ -11041,7 +11058,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-96-x241';
+ var BUILD='v9-0-97-x242';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
