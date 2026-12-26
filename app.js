@@ -9156,6 +9156,56 @@ window.__qcMarkAll=function(){try{return qcMarkAll()}catch(e){}};
  setTimeout(pin,900);
 }catch(e){}})();
 
+
+
+/* x236: read-only attendance diagnostic — why each employee is or is not in the attendance column for the selected day and branch. Writes nothing. */
+(function(){try{
+ if(window.__x236)return;window.__x236=1;
+ var F="Alexandria,Tahoma,sans-serif";
+ var btn=document.createElement('button');
+ btn.id='x236-btn';btn.type='button';btn.textContent='تشخيص الحضور';
+ btn.style.cssText='position:fixed;left:10px;bottom:132px;z-index:2147483001;background:#0f7f99;color:#fff;border:0;border-radius:12px;padding:9px 14px;font:700 12.5px '+F+';cursor:pointer;box-shadow:0 4px 12px rgba(30,86,104,.25)';
+ function g(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+ function esc(v){return String(v==null?'':v).replace(/[&<>]/g,function(c){return c==='&'?'&amp;':c==='<'?'&lt;':'&gt;'})}
+ function open(){
+   var old=document.getElementById('x236-p');if(old){old.remove();return}
+   var list=((g('attapp:emp.v2',{})||{}).list)||[];
+   var chips=[].slice.call(document.querySelectorAll('.xm-bf-c'));
+   var on=chips.filter(function(b){return /(^|\s)on(\s|$)/.test(b.className)})[0]||chips[0]||null;
+   var raw=on?on.getAttribute('data-k'):null;
+   var cn=raw!=null?+raw:null;
+   var bdi=document.querySelector('.att-date strong bdi');
+   var dt=bdi?(bdi.textContent||'').trim():'';
+   var day=/^\d{4}-\d{2}-\d{2}$/.test(dt)?dt:(new Date().toISOString().slice(0,10));
+   var rows=list.map(function(e){
+     var ls=(e&&e.links)||[];
+     var linkRaw=null,linkNum=null;
+     for(var i=0;i<ls.length;i++){if(ls[i]&&ls[i].c===raw)linkRaw=ls[i];if(ls[i]&&ls[i].c===cn)linkNum=ls[i]}
+     var link=linkRaw||linkNum;
+     var verdict='ظاهر',why='';
+     if(!link){verdict='مش ظاهر';why='مفيش رابط مطابق للفرع '+esc(raw)+' (نوع القيمة في الرابط: '+(ls.length?typeof ls[0].c:'—')+')'}
+     else if(link.end&&day>String(link.end).slice(0,10)){verdict='مش ظاهر';why='آخر يوم في الرابط '+esc(link.end)+' قبل اليوم '+esc(day)}
+     else if(e.status==='S'){verdict='مش ظاهر';why='الحالة S'}
+     else if((e.status==='E'||e.status==='D')&&e.end&&day>String(e.end).slice(0,10)){verdict='مش ظاهر';why='الحالة '+esc(e.status)+' وآخر يوم عمل '+esc(e.end)+' قبل اليوم '+esc(day)}
+     return '<tr><td>'+esc(e.name||e.id)+'</td><td>'+esc(e.status||'-')+'</td><td>'+esc(e.end||'—')+
+       '</td><td style="direction:ltr">'+ls.map(function(l){return esc(l.c)+' ('+typeof l.c+') '+esc(l.start||'-')+'→'+esc(l.end||'-')}).join('<br>')+
+       '</td><td>'+esc(raw)+' / '+esc(cn)+'</td><td>'+(linkRaw?'مطابق نصي':(linkNum?'مطابق رقمي':'لا'))+
+       '</td><td style="font-weight:800;color:'+(verdict==='ظاهر'?'#1a7f4b':'#b3261e')+'">'+verdict+'</td><td>'+why+'</td></tr>';
+   }).join('');
+   var p=document.createElement('div');p.id='x236-p';
+   p.style.cssText='position:fixed;inset:8px;z-index:2147483002;background:#fff;border:1px solid #dbe9f0;border-radius:14px;box-shadow:0 10px 30px rgba(24,74,92,.25);overflow:auto;direction:rtl;font:12.5px '+F+';padding:10px';
+   p.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:15px">تشخيص الحضور — للقراءة فقط</b><span style="color:#5b8b9b">اليوم: '+esc(day)+' · الفرع: '+esc(raw)+' (رقم '+esc(cn)+') · موظفين: '+list.length+'</span><button id="x236-x" style="border:0;background:#eef4f6;border-radius:10px;padding:6px 12px;font:700 12px '+F+';cursor:pointer">إغلاق</button></div>'+
+     '<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#f2f8fa;color:#17505f">'+
+     ['الاسم','الحالة','آخر يوم عمل','روابط الفرع (c كما هو مخزّن)','cn المطلوب','qcLink','القرار','السبب'].map(function(h){return '<th style="border:1px solid #e3f0f5;padding:6px;text-align:right">'+h+'</th>'}).join('')+
+     '</tr></thead><tbody>'+rows+'</tbody></table>'+
+     '<div style="margin-top:8px;color:#5b8b9b">الشاشة دي بتقرأ من التخزين ومالهاش أي كتابة.</div>';
+   document.body.appendChild(p);
+   document.getElementById('x236-x').onclick=function(){p.remove()};
+ }
+ btn.onclick=open;
+ document.body.appendChild(btn);
+}catch(e){}})();
+
 function qcTick(){return;
  var on=false;
  try{
@@ -10974,7 +11024,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x235';
+ var BUILD='v9-0-91-x236';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
