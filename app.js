@@ -7186,19 +7186,7 @@ try{window.__flPlay=flPlay;window.__flReset=function(){FL_BUSY=false;if(FL_RA)ca
 /* ---------- management team (owner screen) ---------- */
 function LL(a,e){return (lang()==='en')?e:a}
 var PERMS=[['att','الحضور والانصراف','Attendance'],['join','طلبات الانضمام','Join requests'],['emp','الموظفون','Employees'],['bon','المكافآت','Bonuses'],['adv','السلف','Advances'],['rep','التقارير','Reports'],['set','الإعدادات','Settings'],['pay','الرواتب (حساسة)','Payroll (sensitive)']];
-var MPKEY={att:'attendance',join:'teamAdmin',emp:'employees',bon:'bonus',adv:'advances',rep:'reports',pay:'payroll',fin:'finance',set:'settings',my:'myfin',perf:'performance',br:'branches',performance:'performance',branches:'branches',acct:'teamAdmin',empEdit:'empEdit',empDel:'empDel',attEdit:'attEdit',attImport:'attImport',perfEdit:'perfEdit',critEdit:'critEdit',finEdit:'finEdit',payroll:'payroll',settings:'settings',teamAdmin:'teamAdmin'};function mpCan(k){try{if(!ORG)return false;if(String(window.__mpRole||'')==='owner')return true;if(ORG.suspended)return false;var role=(typeof rpMyRole==='function')?rpMyRole():null;if(!role||role==='owner')return false;try{if(typeof rpOff==='function'&&rpOff(role))return false}catch(e){}var p=(typeof rpOf==='function')?rpOf(role):null;if(role==='manager_br'&&(!p||p.empEdit!==true)){var _alt2=rpOf('manager');if(_alt2&&_alt2.empEdit===true)p=_alt2}if(!p)return false;var key=MPKEY[k]||k;if(p[key]===true)return true;if(key==='employees'&&p.empEdit===true)return true;return false}catch(e){return false}}function myPerm(k){return mpCan(k)}try{window.__attCan=function(k){return mpCan(k)};window.__attUser=function(){try{return String(window.__mpDispName||(typeof USER!=='undefined'&&USER&&USER.email)||'')}catch(e){return ''}};window.__attAdmin=function(){try{return mpCan('teamAdmin')}catch(e){return false}};window.__attClinics=function(){
- try{
-  var rl=String(window.__mpRole||'');
-  if(!rl||rl==='owner')return null;
-  var cfg={};try{cfg=JSON.parse(localStorage.getItem('attapp:cfg.v2')||'{}')||{}}catch(e){}
-  var cl=(cfg.clinics||[]),all=[],out=[],i;
-  for(i=0;i<cl.length;i++)all.push(i+1);
-  for(i=0;i<all.length;i++){if(!window.__mpBranchAllowed||window.__mpBranchAllowed(all[i]))out.push(all[i])}
-  if(!out.length)return null;
-  if(out.length===all.length)return null;
-  return out;
- }catch(e){return null}
-}}catch(e){}
+var MPKEY={att:'attendance',join:'teamAdmin',emp:'employees',bon:'bonus',adv:'advances',rep:'reports',pay:'payroll',fin:'finance',set:'settings',my:'myfin',perf:'performance',br:'branches',performance:'performance',branches:'branches',acct:'teamAdmin',empEdit:'empEdit',empDel:'empDel',attEdit:'attEdit',attImport:'attImport',perfEdit:'perfEdit',critEdit:'critEdit',finEdit:'finEdit',payroll:'payroll',settings:'settings',teamAdmin:'teamAdmin'};function mpCan(k){try{if(!ORG)return false;if(String(window.__mpRole||'')==='owner')return true;if(ORG.suspended)return false;var role=(typeof rpMyRole==='function')?rpMyRole():null;if(!role||role==='owner')return false;try{if(typeof rpOff==='function'&&rpOff(role))return false}catch(e){}var p=(typeof rpOf==='function')?rpOf(role):null;if(role==='manager_br'&&(!p||p.empEdit!==true)){var _alt2=rpOf('manager');if(_alt2&&_alt2.empEdit===true)p=_alt2}if(!p)return false;var key=MPKEY[k]||k;if(p[key]===true)return true;if(key==='employees'&&p.empEdit===true)return true;return false}catch(e){return false}}function myPerm(k){return mpCan(k)}try{window.__attCan=function(k){return mpCan(k)};window.__attUser=function(){try{return String(window.__mpDispName||(typeof USER!=='undefined'&&USER&&USER.email)||'')}catch(e){return ''}};window.__attAdmin=function(){try{return mpCan('teamAdmin')}catch(e){return false}};window.__attClinics=function(){return null}}catch(e){}
 function teamCard(){if(!IS_ADMIN)return '';return '<div class="gt-c"><button type="button" class="gt-big alt" id="xp-team">'+IC2.users+esc(LL('فريق الإدارة','Management team'))+'</button></div>'}
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('#xp-team');if(t)openTeamPlatform()});
 function TMKEYS(m){
@@ -11049,7 +11037,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-92-x237';
+ var BUILD='v9-0-94-x239';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
