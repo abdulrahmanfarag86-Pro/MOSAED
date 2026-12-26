@@ -9244,18 +9244,6 @@ window.__qcMarkAll=function(){try{return qcMarkAll()}catch(e){}};
   '#root .att-tabs8.is-one{min-height:56px!important}'+
  '}';
  var st=document.createElement('style');st.id='x243-css';st.textContent=css;document.head.appendChild(st);
- var shown=0;
- function pull(){
-   try{
-     if(shown)return;
-     var list=document.querySelector('.att-card.mp-nohov.xm-split>.att-list');
-     if(!list||!list.children.length)return;
-     var r=list.getBoundingClientRect();
-     if(r.top>window.innerHeight-140){shown=1;var y=r.top+window.scrollY-290;window.scrollTo(0,y>0?y:0)}
-     else if(r.top>=0){shown=1}
-   }catch(e){}
- }
- setInterval(pull,900);
 }catch(e){}})();
 
 
@@ -11077,7 +11065,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-99-x244';
+ var BUILD='v9-0-100-x245';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
