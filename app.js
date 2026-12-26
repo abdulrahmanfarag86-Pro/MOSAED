@@ -9067,6 +9067,95 @@ window.__qcMarkAll=function(){try{return qcMarkAll()}catch(e){}};
  setInterval(pin,600);setTimeout(pin,900);
 }catch(e){}})();
 
+
+
+/* x233: four pinned lines on الأداء العام — title row, tabs row, month row, then the facility card; each top measured from the block above */
+(function(){try{
+ if(window.__x233)return;window.__x233=1;
+ var CSS='html body #root .att-tabs8.is-one{position:sticky!important;top:190px!important;z-index:60!important}'+
+  'html body #root .att-tabs8.att-subtabs{position:sticky!important;top:var(--x233tabs,266px)!important;z-index:50!important}'+
+  'html body #root #xm-perf .pf06-fields{position:sticky!important;top:var(--x233month,338px)!important;z-index:40!important;background:var(--x233bg,#fff)!important}'+
+  'html body #root #xm-perf .xm-c133-sticky{position:sticky!important;top:var(--x233card,405px)!important;z-index:30!important}'+
+  '@media(max-width:600px){#xm-perf .xm-c133-sticky{max-height:none!important;overflow:visible!important}}';
+ var st=document.createElement('style');st.id='x233-css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);
+ function bgOf(el){try{var e=el;while(e&&e!==document.documentElement){var c=getComputedStyle(e).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)'&&c!=='transparent')return c;e=e.parentElement}return '#ffffff'}catch(e){return '#ffffff'}}
+ function pin(){try{
+   var t=document.querySelector('.att-tabs8.is-one'),
+       s=document.querySelector('.att-tabs8.att-subtabs'),
+       m=document.querySelector('#xm-perf .pf06-fields'),
+       c=document.querySelector('#xm-perf .xm-c133-sticky');
+   if(!t||!s||!c)return;
+   var tt=parseFloat(getComputedStyle(t).top)||0;
+   var tabsTop=tt+Math.round(t.getBoundingClientRect().height);
+   var monthTop=tabsTop+Math.round(s.getBoundingClientRect().height);
+   s.style.setProperty('--x233tabs',tabsTop+'px');
+   if(m){
+     var mh=Math.round(m.getBoundingClientRect().height);
+     m.style.setProperty('--x233month',monthTop+'px');
+     var bg=bgOf(m.parentElement);
+     if(m.style.getPropertyValue('--x233bg')!==bg)m.style.setProperty('--x233bg',bg);
+     c.style.setProperty('--x233card',(monthTop+mh)+'px');
+   }else{
+     c.style.setProperty('--x233card',monthTop+'px');
+   }
+ }catch(e){}}
+ setInterval(pin,600);setTimeout(pin,900);
+}catch(e){}})();
+
+
+
+/* x234: each branch card header sticks as the fourth line and is pushed off by the next one — sticky inside its own card, offset measured from the bottom of the pinned facility card */
+(function(){try{
+ if(window.__x234)return;window.__x234=1;
+ var CSS='html body #root #xm-perf .xm-c133-card .xm-c133-h{position:sticky!important;top:var(--x235hdr,405px)!important;z-index:20!important;background:#f7fcfd!important}'+
+  'html body #root #xm-perf .xm-c133-card{overflow:visible!important}'+
+  'html body #root #xm-perf .xm-c133-card.on .xm-c133-h{top:var(--x235hdr,405px)!important}';
+ var st=document.createElement('style');st.id='x234-css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);
+ function pin(){try{
+   var c=document.querySelector('#xm-perf .xm-c133-sticky');
+   if(!c)return;
+   var q=c.getBoundingClientRect();
+   var top=Math.round(q.top+q.height);
+   if(!q.height)return;
+   var cards=document.querySelectorAll('#xm-perf .xm-c133-card');
+   for(var i=0;i<cards.length;i++){
+     var h=cards[i].querySelector('.xm-c133-h');
+     if(h&&h.style.getPropertyValue('--x234top')!==top+'px')h.style.setProperty('--x234top',top+'px');
+   }
+ }catch(e){}}
+ setInterval(pin,600);setTimeout(pin,900);
+}catch(e){}})();
+
+
+
+/* x235: the fourth pinned line is dynamic — the facility card holds it first, then leaves as the first branch card arrives, and each branch header takes it in turn */
+(function(){try{
+ if(window.__x235)return;window.__x235=1;
+ var CSS='html body #root #xm-perf .xm-c133-sticky{position:sticky!important;top:var(--x235card,405px)!important;z-index:30!important}'+
+  'html body #root #xm-perf .xm-c133-card .xm-c133-h{position:sticky!important;top:var(--x235hdr,405px)!important;z-index:20!important;background:#f7fcfd!important}'+
+  'html body #root #xm-perf .xm-c133-card{overflow:visible!important}'+
+  '@media(max-width:600px){#xm-perf .xm-c133-sticky{max-height:none!important;overflow:visible!important}}';
+ var st=document.createElement('style');st.id='x235-css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);
+ function pin(){try{
+   var month=document.querySelector('#xm-perf .pf06-fields');
+   var card=document.querySelector('#xm-perf .xm-c133-sticky');
+   var first=document.querySelector('#xm-perf .xm-c133-card');
+   if(!month||!card||!first)return;
+   var mq=month.getBoundingClientRect();
+   var pinTop=Math.round(mq.bottom);
+   var firstTop=first.getBoundingClientRect().top+window.pageYOffset;
+   var overlap=Math.max(0,(window.pageYOffset+pinTop)-firstTop);
+   var want=(pinTop-overlap)+'px';
+   if(card.style.getPropertyValue('--x235card')!==want)card.style.setProperty('--x235card',want);
+   var hs=document.querySelectorAll('#xm-perf .xm-c133-card .xm-c133-h');
+   var hp=pinTop+'px';
+   for(var i=0;i<hs.length;i++){if(hs[i].style.getPropertyValue('--x235hdr')!==hp)hs[i].style.setProperty('--x235hdr',hp)}
+ }catch(e){}}
+ setInterval(pin,500);
+ window.addEventListener('scroll',function(){pin()},{passive:true});
+ setTimeout(pin,900);
+}catch(e){}})();
+
 function qcTick(){return;
  var on=false;
  try{
@@ -10885,7 +10974,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x232';
+ var BUILD='v9-0-91-x235';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
