@@ -8979,14 +8979,7 @@ window.__mpG.__qcMarkAll=window.__qcMarkAll=function(){try{return qcMarkAll()}ca
    var lt=left.getBoundingClientRect(),ft=first.getBoundingClientRect();
    var dl=Math.round(ft.top-lt.top);
    if(Math.abs(dl)>0.5){var cm=parseFloat(getComputedStyle(left).marginTop)||0;left.style.marginTop=(cm+dl)+'px'}
-   var done=left.getAttribute('data-x228h');
-   if(done&&Math.abs(left.getBoundingClientRect().height-parseFloat(done))<0.6&&Math.abs(first.getBoundingClientRect().height-parseFloat(done))<0.6)return;
-   left.style.height='';first.style.height='';void left.offsetHeight;
-   var lh=left.getBoundingClientRect().height,fh=first.getBoundingClientRect().height;
-   var H=Math.max(lh,fh);
-   left.style.boxSizing='border-box';first.style.boxSizing='border-box';
-   left.style.height=H+'px';first.style.height=H+'px';
-   left.setAttribute('data-x228h',String(H));
+   /* x251: no explicit heights — aligning must never stretch a card or the list */
  }catch(e){}}
  function tick(){alignRow()}
  setInterval(tick,700);setTimeout(tick,1200);
@@ -11066,7 +11059,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-105-x250';
+ var BUILD='v9-0-108-x253';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -18384,3 +18377,14 @@ try{window.__pfDay122=function(emp,d){try{return PFDAYSCORE07(emp,d,PFFACEMPS07(
 
 try{window.__pfDflt122=function(crit,row,monthly){return PFDFLT06(crit,row,monthly)};}catch(e){}
 ;try{for(var _mpk in window.__mpG){window[_mpk]=window.__mpG[_mpk]}}catch(e){}
+/* x253: the date bars jump 99 -> 80 for ~300ms after every day/month change. Measured cause:
+   a fixer writes an inline style on .att-datebar that carries display:flex; the stable bar has
+   no inline display and lays out as two rows (98.5px). While the inline display:flex is on the
+   element the bar collapses to its 80px min-height and everything below jumps. The inline
+   display is never the stable state, so it is dropped as soon as it appears (same tick, before
+   paint). display:none, used by the team view to hide the bars, is left alone. */
+(function(){try{if(window.__x253)return;window.__mpG.__x253=window.__x253=1;
+ function fix(b){try{var d=b.style.display;if(d&&d!=='none')b.style.removeProperty('display')}catch(e){}}
+ var mo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.classList&&t.classList.contains('att-datebar'))fix(t)}});
+ function hook(){var bs=document.querySelectorAll('.att-datebar');for(var i=0;i<bs.length;i++){if(!bs[i].__x253){bs[i].__x253=1;mo.observe(bs[i],{attributes:true,attributeFilter:['style']});fix(bs[i])}}}
+ hook();setInterval(hook,300);}catch(e){}})();
