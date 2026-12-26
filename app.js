@@ -8929,6 +8929,56 @@ window.__qcMarkAll=function(){try{return qcMarkAll()}catch(e){}};
  setInterval(run,900);setTimeout(run,1200);
 }catch(e){}})();
 
+
+
+/* x228: month/day bar — exact vertical centring on every screen, light non-moving hover, and the attendance row cards aligned */
+(function(){try{
+ if(window.__x228)return;window.__x228=1;
+ var CSS=[
+  '@media (hover:hover){',
+  'html body #root .att-datebar .att-btn:hover,html body #root .att-datebar .att-btn:active,html body #root .att-datebar button:hover,html body #root .att-datebar button:active{transform:none!important;translate:none!important;scale:none!important;rotate:none!important;filter:none!important;box-shadow:0 2px 8px rgba(30,86,104,.12)!important;border-color:#bfe6f0!important;transition:box-shadow .2s ease,border-color .2s ease,background-color .2s ease,color .2s ease!important}',
+  'html body #root .att-datebar .att-date:hover,html body #root .att-datebar .att-date:active{filter:none!important;box-shadow:none!important}',
+  'html body #root .att-datebar .att-date:hover strong,html body #root .att-datebar .att-date:hover .att-sub{color:#1f87a4!important;transition:color .2s ease!important}',
+  '}',
+  /* x228: on narrow screens the facility card was capped at 52vh with its own scroll, which hid the branch cards behind a scroll and left a blank area */
+  '@media(max-width:600px){#xm-perf .xm-c133-sticky{max-height:none!important;overflow:visible!important}}',
+  'html body #root #xm-perf .xm-c133-sticky{position:static!important;top:auto!important;z-index:auto!important}'
+ ].join('');
+ var st=document.createElement('style');st.id='x228-css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);
+ function centerBars(){try{
+   var bars=[].slice.call(document.querySelectorAll('.att-datebar'));
+   for(var i=0;i<bars.length;i++){var bar=bars[i];var blk=bar.querySelector('.att-date');if(!blk)continue;
+     var had=blk.style.translate;blk.style.translate='none';void bar.offsetHeight;
+     var cq=bar.getBoundingClientRect(),bq=blk.getBoundingClientRect();
+     if(!cq.height||!bq.height){blk.style.translate=had;continue}
+     var d=Math.round(((cq.height-bq.height)/2)-(bq.top-cq.top));
+     var t=d?('0px '+d+'px'):'none';
+     if(blk.style.translate!==t)blk.style.translate=t;
+   }
+ }catch(e){}}
+ function alignRow(){try{
+   var list=document.querySelector('.att-card.mp-nohov.xm-split .att-list');if(!list)return;
+   var grid=list.parentElement;if(!grid)return;
+   var left=null,ks=grid.children;
+   for(var i=0;i<ks.length;i++){var k=ks[i];if(k!==list&&k.classList&&k.classList.contains('xm-blk')&&!k.classList.contains('att-datebar')&&!k.classList.contains('att-list')){left=k;break}}
+   if(!left)return;
+   var first=list.children[0];if(!first)return;
+   var lt=left.getBoundingClientRect(),ft=first.getBoundingClientRect();
+   var dl=Math.round(ft.top-lt.top);
+   if(Math.abs(dl)>0.5){var cm=parseFloat(getComputedStyle(left).marginTop)||0;left.style.marginTop=(cm+dl)+'px'}
+   var done=left.getAttribute('data-x228h');
+   if(done&&Math.abs(left.getBoundingClientRect().height-parseFloat(done))<0.6&&Math.abs(first.getBoundingClientRect().height-parseFloat(done))<0.6)return;
+   left.style.height='';first.style.height='';void left.offsetHeight;
+   var lh=left.getBoundingClientRect().height,fh=first.getBoundingClientRect().height;
+   var H=Math.max(lh,fh);
+   left.style.boxSizing='border-box';first.style.boxSizing='border-box';
+   left.style.height=H+'px';first.style.height=H+'px';
+   left.setAttribute('data-x228h',String(H));
+ }catch(e){}}
+ function tick(){centerBars();alignRow()}
+ setInterval(tick,700);setTimeout(tick,1200);
+}catch(e){}})();
+
 function qcTick(){return;
  var on=false;
  try{
@@ -10747,7 +10797,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-91-x227';
+ var BUILD='v9-0-91-x228';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
