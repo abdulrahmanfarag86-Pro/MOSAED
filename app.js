@@ -2283,6 +2283,22 @@ function XMEMPCS(){try{
  'html.xm-emp-cards [data-xm-numgrp]{display:none!important}';
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}}
+
+/* x267: «أداء الموظفين» — كروت بتملأ عرض الصف، الكارت الكبير للأعلى أداءً (نسبة 1.39 عرض / 1.33 ارتفاع). */
+function XMEMPCS(){try{
+ if(document.getElementById('xm-fit-css'))return;
+ var st=document.createElement('style');st.id='xm-fit-css';
+ st.textContent=
+ '.xm-fitg{width:100%}'+
+ '.xm-ag-row{display:flex;align-items:flex-end;gap:26px;width:100%}'+
+ '.xm-ag-row+.xm-ag-row{margin-top:26px}'+
+ '.xm-ag-row-top{justify-content:center}'+
+ '.xm-fitg .xm-ag-card{flex:0 0 auto}'+
+ '.xm-fitg .xm-ag-card .pfg-stage,.xm-fitg .xm-ag-card .pfg-svg{transform:scale(var(--xmg,1))!important;transform-origin:center}'+
+ '.xm-fitg .xm-ag-card.top{border-color:#2892af!important;box-shadow:0 0 0 3px rgba(40,146,175,.45),0 0 0 9px rgba(40,146,175,.16),0 12px 26px rgba(30,86,104,.16),inset 0 1px 0 #fff!important}'+
+ 'html.xm-emp-cards [data-xm-numgrp]{display:none!important}';
+ (document.head||document.documentElement).appendChild(st);
+}catch(e){}}
 function __c133EMP(p){
  __c133CSS();XMAGCSS();XMEMPCS();
  var h=(p&&p.h)||El.createElement, L=(p&&p.L)||function(a){return a};
@@ -2352,9 +2368,129 @@ function __c133EMP(p){
   var rr=rowsFrom(mb);
   return {id:String(e.id),name:String(e.name||''),pct:(mb&&mb.pct!=null)?mb.pct:null,sub:bn,crit:(rr.length||(D.act||[]).length),rows:rr};
  });
+ cards.sort(function(a,b){
+  if(a.pct==null&&b.pct==null)return 0;
+  if(a.pct==null)return 1;
+  if(b.pct==null)return -1;
+  return ord==='pct_asc'?(a.pct-b.pct):(b.pct-a.pct);
+ });
+ function sub(c){return (c.sub?c.sub+' · ':'')+String(c.crit)+' '+L('معايير','criteria')}
+ if(open!=null&&cards[open]){
+  var c=cards[open];
+  return h('div',{key:'det',className:'xm-ag-wrap'},[
+   h('div',{key:'g',className:'xm-ag-dg'},[h(PFGAUGE,{key:'g',pct:c.pct,rows:null})]),
+   h('div',{key:'n',className:'xm-ag-dnm'},c.name),
+   h('div',{key:'s',className:'xm-ag-dsub'},sub(c)),
+   h('div',{key:'c',className:'xm-ag-dbox'},[
+    h('div',{key:'t',className:'xm-ag-dttl'},L('المعايير','Criteria')),
+    h('div',{key:'r',className:'xm-ag-drows'},[h(PFGAUGE,{key:'r',pct:c.pct,rows:c.rows})])
+   ])
+  ]);
+ }
+ function cardEl(c,i,w,ht){
+  var gv=Math.round(w*0.79);
+  return h('div',{key:'c'+(c.id||i),className:'xm-ag-card'+(c.big?' top':''),role:'button',tabIndex:0,
+   style:{width:w+'px',height:ht+'px','--xmg':String(gv/230)},
+   onClick:function(){setOpen(i)},
+   onKeyDown:function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();setOpen(i)}}},[
+   h('div',{key:'g',className:'xm-ag-g',style:{width:gv+'px',height:gv+'px'}},[h(PFGAUGE,{key:'g',pct:c.pct,rows:null})]),
+   h('div',{key:'n',className:'xm-ag-nm'},c.name),
+   h('div',{key:'s',className:'xm-ag-sub'},sub(c))
+  ]);
+ }
+ /* x275: same size for every card (223x262 at 1220). The first row holds everyone on the top score
+    (up to five), centred; any extra ties drop into the normal grid. From the second row on it is
+    five per row (gap 26), RTL, by performance; a short last row stays on the right. */
  var best=null;
  cards.forEach(function(c){if(c.pct!=null&&(best==null||c.pct>best))best=c.pct});
- cards.forEach(function(c){c.big=(best!=null&&c.pct===best)});
+ var bigs=[],smalls=[];
+ cards.forEach(function(c,i){
+  if(best!=null&&c.pct===best)c.big=1;
+  (c.big?bigs:smalls).push([c,i]);
+ });
+ var top=bigs.slice(0,5), over=bigs.slice(5);
+ var rest=over.concat(smalls);
+ var baseW=gw>0?((gw-4*26)/5):0;
+ var baseH=baseW*(342/291);
+ var rowsOut=[];
+ if(top.length){
+  rowsOut.push(h('div',{key:'r0',className:'xm-ag-row xm-ag-row-top'},top.map(function(ci){return cardEl(ci[0],ci[1],baseW,baseH)})));
+ }
+ for(var k0=0;k0<rest.length;k0+=5){
+  var grp=rest.slice(k0,k0+5);
+  rowsOut.push(h('div',{key:'r'+(1+k0),className:'xm-ag-row'},grp.map(function(ci){return cardEl(ci[0],ci[1],baseW,baseH)})));
+ }
+ return h('div',{key:'grid',className:'xm-ag-wrap xm-fitg',ref:gref},rowsOut);
+}
+function __c133EMPX(p){
+ __c133CSS();XMAGCSS();XMEMPCS();
+ var h=(p&&p.h)||El.createElement, L=(p&&p.L)||function(a){return a};
+ var s1=El.useState(XMAGMO()),ym=s1[0],setYm=s1[1];
+ var s2=El.useState(null),open=s2[0],setOpen=s2[1];
+ var s3=El.useState('pct_desc'),ord=s3[0],setOrd=s3[1];
+ var gref=El.useRef(null);
+ var s5=El.useState(0),gw=s5[0],setGw=s5[1];
+ El.useEffect(function(){
+  var iv=setInterval(function(){var c=XMAGMO();if(c!==ym)setYm(c)},700);
+  return function(){try{clearInterval(iv)}catch(e){}};
+ },[ym]);
+ El.useEffect(function(){
+  function cur(){
+   try{var b=document.querySelector('button[data-x224g="pct"][aria-pressed="true"]');var v=b?String(b.getAttribute('data-x224v')||''):'';if(v==='pct_asc'||v==='pct_desc')return v}catch(e){}
+   return 'pct_desc';
+  }
+  function tick(){var c=cur();setOrd(function(pr){return pr===c?pr:c})}
+  tick();var iv=setInterval(tick,400);
+  document.addEventListener('click',tick,true);
+  return function(){try{clearInterval(iv)}catch(e){}try{document.removeEventListener('click',tick,true)}catch(e){}};
+ },[]);
+ El.useEffect(function(){
+  function m(){try{var w=gref.current?gref.current.clientWidth:0;if(w&&Math.abs(w-gw)>2)setGw(w)}catch(e){}}
+  m();var iv=setInterval(m,500);
+  return function(){try{clearInterval(iv)}catch(e){}};
+ },[gw]);
+ El.useEffect(function(){
+  /* employee screen only: keep just the «الأداء» filter group */
+  try{document.documentElement.classList.add('xm-emp-cards')}catch(e){}
+  function tag(){
+   try{
+    var HIDE=['عدد الموظفين','تاريخ الإنشاء'];
+    var subs=document.querySelectorAll('.att-sub');
+    for(var i=0;i<subs.length;i++){
+     var tx=String(subs[i].textContent||'').replace(/\s+/g,' ').trim();
+     if(HIDE.indexOf(tx)>=0){var g=subs[i].parentElement;if(g&&!g.getAttribute('data-xm-numgrp'))g.setAttribute('data-xm-numgrp','1')}
+    }
+   }catch(e){}
+  }
+  tag();var iv=setInterval(tag,800);
+  return function(){
+   try{clearInterval(iv)}catch(e){}
+   try{document.documentElement.classList.remove('xm-emp-cards')}catch(e){}
+   try{var gs=document.querySelectorAll('[data-xm-numgrp]');for(var i=0;i<gs.length;i++)gs[i].removeAttribute('data-xm-numgrp')}catch(e){}
+  };
+ },[]);
+ El.useEffect(function(){
+  if(open==null)return;
+  function hd(ev){try{var t=ev.target&&ev.target.closest?ev.target.closest('.xback'):null;if(t){ev.preventDefault();ev.stopPropagation();setOpen(null)}}catch(e){}}
+  document.addEventListener('click',hd,true);
+  return function(){try{document.removeEventListener('click',hd,true)}catch(e){}};
+ },[open]);
+ var D=__c133Data(ym);
+ function r1(v){if(v==null||v==='')return null;var n=Number(v);if(!isFinite(n))return null;return Math.round(n)}
+ function monthOf(id){
+  try{var b=PFMONTHBLOCK06(ym,0,id);return b||null}catch(e){return null}
+ }
+ function rowsFrom(b){
+  var out=[];
+  ((b&&b.rows)?b.rows:[]).forEach(function(r,ix){out.push({id:r.id,name:String(r.name||''),pct:(r.pct==null?null:r.pct),color:PFCRITCOL(r.id,ix)})});
+  return out;
+ }
+ var cards=(D.emps||[]).map(function(e){
+  var bn='';try{var b=D.branchOf(e);bn=(b&&D.names[b-1])||''}catch(x){}
+  var mb=monthOf(e.id);
+  var rr=rowsFrom(mb);
+  return {id:String(e.id),name:String(e.name||''),pct:(mb&&mb.pct!=null)?mb.pct:null,sub:bn,crit:(rr.length||(D.act||[]).length),rows:rr};
+ });
  cards.sort(function(a,b){
   if(a.pct==null&&b.pct==null)return 0;
   if(a.pct==null)return 1;
@@ -2483,9 +2619,6 @@ function __c133EMPY(p){
   return {id:String(e.id),name:String(e.name||''),pct:r1(D.empPct(e.id)),sub:bn,crit:(D.act||[]).length,rows:rowsFor(e.id)};
  });
  /* highest performer(s) carry the big card; ties all get it */
- var best=null;
- cards.forEach(function(c){if(c.pct!=null&&(best==null||c.pct>best))best=c.pct});
- cards.forEach(function(c){c.big=(best!=null&&c.pct===best)});
  cards.sort(function(a,b){
   if(a.pct==null&&b.pct==null)return 0;
   if(a.pct==null)return 1;
@@ -11376,7 +11509,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-120-x268';
+ var BUILD='v9-0-121-x275';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -15585,6 +15718,22 @@ function XMEMPCS(){try{
  'html.xm-emp-cards [data-xm-numgrp]{display:none!important}';
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}}
+
+/* x267: «أداء الموظفين» — كروت بتملأ عرض الصف، الكارت الكبير للأعلى أداءً (نسبة 1.39 عرض / 1.33 ارتفاع). */
+function XMEMPCS(){try{
+ if(document.getElementById('xm-fit-css'))return;
+ var st=document.createElement('style');st.id='xm-fit-css';
+ st.textContent=
+ '.xm-fitg{width:100%}'+
+ '.xm-ag-row{display:flex;align-items:flex-end;gap:26px;width:100%}'+
+ '.xm-ag-row+.xm-ag-row{margin-top:26px}'+
+ '.xm-ag-row-top{justify-content:center}'+
+ '.xm-fitg .xm-ag-card{flex:0 0 auto}'+
+ '.xm-fitg .xm-ag-card .pfg-stage,.xm-fitg .xm-ag-card .pfg-svg{transform:scale(var(--xmg,1))!important;transform-origin:center}'+
+ '.xm-fitg .xm-ag-card.top{border-color:#2892af!important;box-shadow:0 0 0 3px rgba(40,146,175,.45),0 0 0 9px rgba(40,146,175,.16),0 12px 26px rgba(30,86,104,.16),inset 0 1px 0 #fff!important}'+
+ 'html.xm-emp-cards [data-xm-numgrp]{display:none!important}';
+ (document.head||document.documentElement).appendChild(st);
+}catch(e){}}
 function __c133EMP(p){
  __c133CSS();XMAGCSS();XMEMPCS();
  var h=(p&&p.h)||El.createElement, L=(p&&p.L)||function(a){return a};
@@ -15654,9 +15803,129 @@ function __c133EMP(p){
   var rr=rowsFrom(mb);
   return {id:String(e.id),name:String(e.name||''),pct:(mb&&mb.pct!=null)?mb.pct:null,sub:bn,crit:(rr.length||(D.act||[]).length),rows:rr};
  });
+ cards.sort(function(a,b){
+  if(a.pct==null&&b.pct==null)return 0;
+  if(a.pct==null)return 1;
+  if(b.pct==null)return -1;
+  return ord==='pct_asc'?(a.pct-b.pct):(b.pct-a.pct);
+ });
+ function sub(c){return (c.sub?c.sub+' · ':'')+String(c.crit)+' '+L('معايير','criteria')}
+ if(open!=null&&cards[open]){
+  var c=cards[open];
+  return h('div',{key:'det',className:'xm-ag-wrap'},[
+   h('div',{key:'g',className:'xm-ag-dg'},[h(PFGAUGE,{key:'g',pct:c.pct,rows:null})]),
+   h('div',{key:'n',className:'xm-ag-dnm'},c.name),
+   h('div',{key:'s',className:'xm-ag-dsub'},sub(c)),
+   h('div',{key:'c',className:'xm-ag-dbox'},[
+    h('div',{key:'t',className:'xm-ag-dttl'},L('المعايير','Criteria')),
+    h('div',{key:'r',className:'xm-ag-drows'},[h(PFGAUGE,{key:'r',pct:c.pct,rows:c.rows})])
+   ])
+  ]);
+ }
+ function cardEl(c,i,w,ht){
+  var gv=Math.round(w*0.79);
+  return h('div',{key:'c'+(c.id||i),className:'xm-ag-card'+(c.big?' top':''),role:'button',tabIndex:0,
+   style:{width:w+'px',height:ht+'px','--xmg':String(gv/230)},
+   onClick:function(){setOpen(i)},
+   onKeyDown:function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();setOpen(i)}}},[
+   h('div',{key:'g',className:'xm-ag-g',style:{width:gv+'px',height:gv+'px'}},[h(PFGAUGE,{key:'g',pct:c.pct,rows:null})]),
+   h('div',{key:'n',className:'xm-ag-nm'},c.name),
+   h('div',{key:'s',className:'xm-ag-sub'},sub(c))
+  ]);
+ }
+ /* x275: same size for every card (223x262 at 1220). The first row holds everyone on the top score
+    (up to five), centred; any extra ties drop into the normal grid. From the second row on it is
+    five per row (gap 26), RTL, by performance; a short last row stays on the right. */
  var best=null;
  cards.forEach(function(c){if(c.pct!=null&&(best==null||c.pct>best))best=c.pct});
- cards.forEach(function(c){c.big=(best!=null&&c.pct===best)});
+ var bigs=[],smalls=[];
+ cards.forEach(function(c,i){
+  if(best!=null&&c.pct===best)c.big=1;
+  (c.big?bigs:smalls).push([c,i]);
+ });
+ var top=bigs.slice(0,5), over=bigs.slice(5);
+ var rest=over.concat(smalls);
+ var baseW=gw>0?((gw-4*26)/5):0;
+ var baseH=baseW*(342/291);
+ var rowsOut=[];
+ if(top.length){
+  rowsOut.push(h('div',{key:'r0',className:'xm-ag-row xm-ag-row-top'},top.map(function(ci){return cardEl(ci[0],ci[1],baseW,baseH)})));
+ }
+ for(var k0=0;k0<rest.length;k0+=5){
+  var grp=rest.slice(k0,k0+5);
+  rowsOut.push(h('div',{key:'r'+(1+k0),className:'xm-ag-row'},grp.map(function(ci){return cardEl(ci[0],ci[1],baseW,baseH)})));
+ }
+ return h('div',{key:'grid',className:'xm-ag-wrap xm-fitg',ref:gref},rowsOut);
+}
+function __c133EMPX(p){
+ __c133CSS();XMAGCSS();XMEMPCS();
+ var h=(p&&p.h)||El.createElement, L=(p&&p.L)||function(a){return a};
+ var s1=El.useState(XMAGMO()),ym=s1[0],setYm=s1[1];
+ var s2=El.useState(null),open=s2[0],setOpen=s2[1];
+ var s3=El.useState('pct_desc'),ord=s3[0],setOrd=s3[1];
+ var gref=El.useRef(null);
+ var s5=El.useState(0),gw=s5[0],setGw=s5[1];
+ El.useEffect(function(){
+  var iv=setInterval(function(){var c=XMAGMO();if(c!==ym)setYm(c)},700);
+  return function(){try{clearInterval(iv)}catch(e){}};
+ },[ym]);
+ El.useEffect(function(){
+  function cur(){
+   try{var b=document.querySelector('button[data-x224g="pct"][aria-pressed="true"]');var v=b?String(b.getAttribute('data-x224v')||''):'';if(v==='pct_asc'||v==='pct_desc')return v}catch(e){}
+   return 'pct_desc';
+  }
+  function tick(){var c=cur();setOrd(function(pr){return pr===c?pr:c})}
+  tick();var iv=setInterval(tick,400);
+  document.addEventListener('click',tick,true);
+  return function(){try{clearInterval(iv)}catch(e){}try{document.removeEventListener('click',tick,true)}catch(e){}};
+ },[]);
+ El.useEffect(function(){
+  function m(){try{var w=gref.current?gref.current.clientWidth:0;if(w&&Math.abs(w-gw)>2)setGw(w)}catch(e){}}
+  m();var iv=setInterval(m,500);
+  return function(){try{clearInterval(iv)}catch(e){}};
+ },[gw]);
+ El.useEffect(function(){
+  /* employee screen only: keep just the «الأداء» filter group */
+  try{document.documentElement.classList.add('xm-emp-cards')}catch(e){}
+  function tag(){
+   try{
+    var HIDE=['عدد الموظفين','تاريخ الإنشاء'];
+    var subs=document.querySelectorAll('.att-sub');
+    for(var i=0;i<subs.length;i++){
+     var tx=String(subs[i].textContent||'').replace(/\s+/g,' ').trim();
+     if(HIDE.indexOf(tx)>=0){var g=subs[i].parentElement;if(g&&!g.getAttribute('data-xm-numgrp'))g.setAttribute('data-xm-numgrp','1')}
+    }
+   }catch(e){}
+  }
+  tag();var iv=setInterval(tag,800);
+  return function(){
+   try{clearInterval(iv)}catch(e){}
+   try{document.documentElement.classList.remove('xm-emp-cards')}catch(e){}
+   try{var gs=document.querySelectorAll('[data-xm-numgrp]');for(var i=0;i<gs.length;i++)gs[i].removeAttribute('data-xm-numgrp')}catch(e){}
+  };
+ },[]);
+ El.useEffect(function(){
+  if(open==null)return;
+  function hd(ev){try{var t=ev.target&&ev.target.closest?ev.target.closest('.xback'):null;if(t){ev.preventDefault();ev.stopPropagation();setOpen(null)}}catch(e){}}
+  document.addEventListener('click',hd,true);
+  return function(){try{document.removeEventListener('click',hd,true)}catch(e){}};
+ },[open]);
+ var D=__c133Data(ym);
+ function r1(v){if(v==null||v==='')return null;var n=Number(v);if(!isFinite(n))return null;return Math.round(n)}
+ function monthOf(id){
+  try{var b=PFMONTHBLOCK06(ym,0,id);return b||null}catch(e){return null}
+ }
+ function rowsFrom(b){
+  var out=[];
+  ((b&&b.rows)?b.rows:[]).forEach(function(r,ix){out.push({id:r.id,name:String(r.name||''),pct:(r.pct==null?null:r.pct),color:PFCRITCOL(r.id,ix)})});
+  return out;
+ }
+ var cards=(D.emps||[]).map(function(e){
+  var bn='';try{var b=D.branchOf(e);bn=(b&&D.names[b-1])||''}catch(x){}
+  var mb=monthOf(e.id);
+  var rr=rowsFrom(mb);
+  return {id:String(e.id),name:String(e.name||''),pct:(mb&&mb.pct!=null)?mb.pct:null,sub:bn,crit:(rr.length||(D.act||[]).length),rows:rr};
+ });
  cards.sort(function(a,b){
   if(a.pct==null&&b.pct==null)return 0;
   if(a.pct==null)return 1;
@@ -15785,9 +16054,6 @@ function __c133EMPY(p){
   return {id:String(e.id),name:String(e.name||''),pct:r1(D.empPct(e.id)),sub:bn,crit:(D.act||[]).length,rows:rowsFor(e.id)};
  });
  /* highest performer(s) carry the big card; ties all get it */
- var best=null;
- cards.forEach(function(c){if(c.pct!=null&&(best==null||c.pct>best))best=c.pct});
- cards.forEach(function(c){c.big=(best!=null&&c.pct===best)});
  cards.sort(function(a,b){
   if(a.pct==null&&b.pct==null)return 0;
   if(a.pct==null)return 1;
