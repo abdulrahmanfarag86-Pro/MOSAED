@@ -3706,7 +3706,7 @@ function ADVRD(){try{var v=JSON.parse(localStorage.getItem('attapp:advreq.v1')||
 function ADVWR(d){try{localStorage.setItem('attapp:advreq.v1',JSON.stringify(d))}catch(e){}}
 function ADVwho(){try{return String((window.__attUser&&window.__attUser())||'')}catch(e){return ''}}
 function ADVcap(){try{var r=window.__rpOf&&window.__rpOf();var v=r&&r.maxAdv;return (v==null||v==='')?null:(+v||0)}catch(e){return null}}
-function ADVST(st){return st==='ok'?{c:'ok',a:'معتمد',e:'Approved'}:st==='no'?{c:'bad',a:'مرفوض',e:'Rejected'}:st==='p_mgr'?{c:'inf',a:'بانتظار مدير الفرع',e:'Waiting for the branch manager'}:{c:'inf',a:'بانتظار شؤون العاملين',e:'Waiting for HR'}}
+function ADVST(st){return st==='ok'?{c:'ok',a:'تم الاعتماد',e:'Approved'}:st==='no'?{c:'bad',a:'مرفوض',e:'Rejected'}:st==='p_mgr'?{c:'inf',a:'في انتظار اعتماد مدير المنشأة',e:'Waiting for the facility manager'}:{c:'inf',a:'بانتظار شؤون العاملين',e:'Waiting for HR'}}
 function ADVHUB(){
  var q=Nt(),c=q.tr,cfg=q.cfg||{},emps=(q.emps&&q.emps.list)||[],ym=q.ym,addLog=q.addLog;
  var h=El.createElement;
@@ -3717,24 +3717,58 @@ function ADVHUB(){
  var s5=El.useState(''),note=s5[0],setNote=s5[1];
  var s6=El.useState(''),msg=s6[0],setMsg=s6[1];
  var me=ADVwho(),cap=ADVcap(),D=ADVRD(),L0=D.list.slice().reverse();
+ try{window.__lrMerge&&window.__lrMerge((typeof ORG!=='undefined'&&ORG&&ORG.id)||null,ym,function(){bump(function(x){return x+1})})}catch(e){}
  var isEn=false;try{isEn=(cfg.lang==='en')}catch(e){}
  function T(a,b){return isEn?b:a}
  var name=function(id){var e=emps.filter(function(x){return x&&String(x.id)===String(id)})[0];return e?e.name:('#'+id)};
+ /* x303: loans obey the same month lock as the rest of the app. Nobody but the owner
+    writes into a closed month; the owner's write goes through closedWrite() and is
+    logged in the operations log. A loan never starts its installments in a closed month. */
+ function advLockM(k){try{var m=(JSON.parse(localStorage.getItem('attapp:cl.v2')||'{}').m)||{};return m[String(k||ym).slice(0,7)]||null}catch(e){return null}}
+ function advIsClosed(k){try{var z=advLockM(k);if(!z)return false;if(z.cc){if(!+c){for(var q in z.cc)if(z.cc[q])return true;return false}return !!z.cc[String(+c)]}return z.st==='closed'}catch(e){return false}}
+ function advOpenStart(){try{var y=+String(ym).slice(0,4),mo=+String(ym).slice(5,7);for(var i=0;i<24;i++){var k=y+'-'+('0'+mo).slice(-2);if(!advIsClosed(k))return k;mo++;if(mo>12){mo=1;y++}}return ym}catch(e){return ym}}
+ function advWrite(item,from,to,extra){try{if(!advIsClosed(ym))return true;if(typeof closedWrite!=='function')return false;return !!closedWrite(ym,item,'status',from,to,'adv',extra,c)}catch(e){return false}}
  var myList=L0.filter(function(r){return !me||r.by===me});
+ function ADVSEmp(r,kind,title,amtTxt){try{
+  if(typeof sb==='undefined'||!sb||!ORG||!ORG.id||!r)return;
+  sb.rpc('loan_notif_raise_emp',{p_org:ORG.id,p_req:+r.id,p_emp:(+r.emp||null),p_name:name(r.emp),p_amount:G(r.amt),p_kind:kind,p_title:title,p_body:amtTxt}).then(function(){},function(){});
+ }catch(e){}}
+ function ADVSrv(r,kind,aud,title,body){try{
+  if(typeof sb==='undefined'||!sb||!ORG||!ORG.id||!r)return;
+  sb.rpc('loan_notif_raise',{p_org:ORG.id,p_req:+r.id,p_emp:(+r.emp||null),p_name:name(r.emp),p_amount:G(r.amt),p_kind:kind,p_audience:aud,p_title:title,p_body:body}).then(function(){},function(){});
+ }catch(e){}}
  function send(){
   var a=G(amt),n=Math.max(1,Math.round(G(ins)||1));
   if(!emp){setMsg(T('اختار الموظف الأول.','Pick the employee first.'));return}
   if(!(a>0)){setMsg(T('اكتب مبلغ أكبر من صفر.','Enter an amount above zero.'));return}
-  var d=ADVRD();d.list.push({id:d.next,emp:+emp,amt:String(a),inst:String(n),why:note,by:me,at:Nn(new Date),ym:ym,st:'p_asst',dec:'',decBy:'',note2:''});d.next++;ADVWR(d);
+  if(!advWrite('advance:new','','',{emp:String(emp),amt:String(a)})){setMsg(T('الشهر مقفل — مش ممكن تسجيل سلفة في شهر مقفول.','The month is closed — an advance cannot be recorded in a closed month.'));return}
+  var d=ADVRD();d.list.push({id:((+emp)||0)*100000+(d.next||1),emp:+emp,amt:String(a),inst:String(n),why:note,by:me,at:Nn(new Date),ym:ym,st:'p_asst',dec:'',decBy:'',note2:''});d.next++;ADVWR(d);
+  try{var _sr=d.list[d.list.length-1];window.__lrRaise&&window.__lrRaise({id:_sr.id,emp:_sr.emp,amt:_sr.amt,inst:_sr.inst,ym:_sr.ym,why:_sr.why,name:name(_sr.emp)},(typeof ORG!=='undefined'&&ORG&&ORG.id)||null)}catch(e){}
   setMsg(T('الطلب اتحول لشؤون العاملين.','The request was sent to HR.'));setAmt('');setNote('');bump(function(x){return x+1});
+  try{var _nr=d.list[d.list.length-1]||{};var _nid=_nr.id;if(_nid!=null&&window.__ntAdd){window.__ntAdd('advloan-'+_nid+'-add',T('طلب سلفة جديد','New advance request'),name(+emp)+' · '+Y(a)+' '+T('ج.م','EGP')+' — '+T('بانتظار اعتماد شؤون العاملين','Waiting for HR'));window.__ntRefresh&&window.__ntRefresh()}
+   ADVSrv(_nr,'adv_add',['owner','hr'],T('طلب سلفة جديد','New advance request'),name(+emp)+' · '+Y(a)+' '+T('ج.م','EGP')+' — '+T('بانتظار اعتماد شؤون العاملين','Waiting for HR'))}catch(e){}
   try{addLog&&addLog((T('طلب سلفة','Advance request'))+' '+name(emp)+': '+Y(a),'',0)}catch(e){}
  }
  function decide(r,ok){
+  if(!advWrite('advance:'+r.id,String(r.st||''),ok?'ok':'no',{emp:String(r.emp),amt:String(r.amt)})){setMsg(T('الشهر مقفل — مش ممكن اعتماد سلفة في شهر مقفول.','The month is closed — an advance cannot be approved in a closed month.'));return}
   var d=ADVRD();d.list.forEach(function(x){if(x.id===r.id){x.st=ok?'ok':'no';x.dec=Nn(new Date);x.decBy=me}});ADVWR(d);
-  if(ok&&r.st==='p_mgr'){try{q.setAdvs&&q.setAdvs(function(v){return {next:(v.next||1)+1,list:(v.list||[]).concat([{id:(v.next||1),emp:+r.emp,c:1,amt:String(r.amt),date:Nn(new Date),why:r.why,n:+r.inst,inst:String(Math.ceil(G(r.amt)/Math.max(1,+r.inst))),start:ym,extra:[]}])}})}catch(e){}}
+  if(ok&&r.st==='p_mgr'){try{q.setAdvs&&q.setAdvs(function(v){return {next:(v.next||1)+1,list:(v.list||[]).concat([{id:(v.next||1),emp:+r.emp,c:1,amt:String(r.amt),date:Nn(new Date),why:r.why,n:+r.inst,inst:String(Math.ceil(G(r.amt)/Math.max(1,+r.inst))),start:advOpenStart(),extra:[]}])}})}catch(e){}}
+  try{window.__lrStatus&&window.__lrStatus(r,ok?'ok':'no')}catch(e){}
+  try{if(window.__ntAdd){var _amt=Y(G(r.amt))+' '+T('ج.م','EGP'),_nm=name(r.emp);
+    if(ok){window.__ntAdd('advloan-'+r.id+'-ok',T('تم اعتماد سلفة','Advance approved'),_nm+' · '+_amt+' — '+T('اعتماد نهائي من مدير المنشأة','Final approval by the facility manager'));
+      ADVSrv(r,'adv_ok',['owner','hr'],T('تم اعتماد سلفة','Advance approved'),_nm+' · '+_amt+' — '+T('اعتماد نهائي من مدير المنشأة','Final approval by the facility manager'));
+      ADVSEmp(r,'adv_ok',T('تم اعتماد سلفتك','Your advance was approved'),_amt)}
+    else{window.__ntAdd('advloan-'+r.id+'-no',T('تم رفض طلب سلفة','Advance request rejected'),_nm+' · '+_amt);
+      ADVSrv(r,'adv_no',(r.st==='p_mgr'?['owner','hr','manager']:['owner','hr']),T('تم رفض طلب سلفة','Advance request rejected'),_nm+' · '+_amt);
+      ADVSEmp(r,'adv_no',T('تم رفض طلب سلفتك','Your advance request was rejected'),_amt)}
+    window.__ntRefresh&&window.__ntRefresh()}}catch(e){}
   bump(function(x){return x+1});
  }
- function toMgr(r){var d=ADVRD();d.list.forEach(function(x){if(x.id===r.id){x.st='p_mgr';x.decBy=me}});ADVWR(d);bump(function(x){return x+1})}
+ function toMgr(r){if(!advWrite('advance:'+r.id,String(r.st||''),'p_mgr',{emp:String(r.emp),amt:String(r.amt)})){setMsg(T('الشهر مقفل — مش ممكن تحويل سلفة في شهر مقفول.','The month is closed — an advance cannot be forwarded in a closed month.'));return}
+  try{window.__lrStatus&&window.__lrStatus(r,'p_mgr')}catch(e){}
+  var d=ADVRD();d.list.forEach(function(x){if(x.id===r.id){x.st='p_mgr';x.decBy=me}});ADVWR(d);bump(function(x){return x+1});
+  try{if(window.__ntAdd){window.__ntAdd('advloan-'+r.id+'-hr',T('اعتماد شؤون العاملين لطلب سلفة','HR approved an advance request'),name(r.emp)+' · '+Y(G(r.amt))+' '+T('ج.م','EGP')+' — '+T('بانتظار اعتماد مدير المنشأة','Waiting for the facility manager'));window.__ntRefresh&&window.__ntRefresh()}
+   ADVSrv(r,'adv_hr',['owner','hr','manager'],T('اعتماد شؤون العاملين لطلب سلفة','HR approved an advance request'),name(r.emp)+' · '+Y(G(r.amt))+' '+T('ج.م','EGP')+' — '+T('بانتظار اعتماد مدير المنشأة','Waiting for the facility manager'))}catch(e){}}
  function chip(st){var m=ADVST(st);return h('span',{key:'st'+st,className:'att-chip '+(m.c==='ok'?'on':''),style:{position:'static',margin:'0',background:m.c==='ok'?'#2892af':(m.c==='bad'?'#fdecec':'#eef7fa'),color:m.c==='ok'?'#fff':(m.c==='bad'?'#a11f1f':'#1f6f86'),border:'1px solid '+(m.c==='bad'?'#f6c9c9':'#cfe7ef'),borderRadius:'12px',padding:'3px 10px',fontSize:'12px',fontWeight:'800'}},T(m.a,m.e))}
  function capTag(r){var cp=ADVcap();if(cp==null||!(G(r.amt)>cp))return null;return h('div',{key:'cp',className:'att-sub',style:{color:'#a11f1f',fontWeight:'800',marginTop:'4px'}},T('فوق سقف الدور ('+cp+' ج.م)','Over the role cap ('+cp+')'))}
  function row(r,actions){
@@ -3746,11 +3780,21 @@ function ADVHUB(){
   if(actions)parts.push(h('div',{key:'a',className:'att-actions'},actions));
   return h('div',{key:'r'+r.id,className:'att-card',style:{marginBottom:'8px'}},parts);
  }
+ /* x289: approval tabs are role-gated. «شؤون العاملين» (HR only) holds the p_asst step;
+   «اعتماد المدير» (branch manager only) holds the p_mgr step. A plain employee sees neither.
+   The owner keeps both because he is the org admin, not a plain employee. */
+ var _role=(function(){try{var r=String(window.__mpRole||'');if(r)return r;return String((typeof ORG!=='undefined'&&ORG&&ORG.role)||'')}catch(e){return ''}})();
+ var _isOwner=_role==='owner',
+     _isHR=_isOwner||_role==='assistant',
+     _isMGR=_isOwner||_role==='manager'||_role==='manager_br'||_role==='branches_manager'||_role==='manager_branches';
+ if(tk===1&&!_isHR)s1[1](0);
+ if(tk===3&&!_isMGR)s1[1](0);
  var strip=h('div',{key:'strip',className:'att-tabs8 att-subtabs',role:'tablist'},[
   h('button',{key:'e',type:'button',className:'att-seg'+(tk===0?' is-on':''),'aria-pressed':tk===0,onClick:function(){s1[1](0)}},[IC('emp'),T('الموظف','Employee')]),
-  h('button',{key:'h',type:'button',className:'att-seg'+(tk===1?' is-on':''),'aria-pressed':tk===1,onClick:function(){s1[1](1)}},[IC('user'),T('شؤون العاملين','HR')]),
+  _isHR?h('button',{key:'h',type:'button',className:'att-seg'+(tk===1?' is-on':''),'aria-pressed':tk===1,onClick:function(){s1[1](1)}},[IC('user'),T('شؤون العاملين','HR')]):null,
+  _isMGR?h('button',{key:'m',type:'button',className:'att-seg'+(tk===3?' is-on':''),'aria-pressed':tk===3,onClick:function(){s1[1](3)}},[IC('shield'),T('اعتماد المدير','Manager approval')]):null,
   h('button',{key:'l',type:'button',className:'att-seg'+(tk===2?' is-on':''),'aria-pressed':tk===2,onClick:function(){s1[1](2)}},[IC('list'),T('السجل','Log')])
- ]);
+ ].filter(Boolean));
  var body=null;
  if(tk===0){
   var infoRows=null;
@@ -3775,16 +3819,23 @@ function ADVHUB(){
   body=h('div',{key:'e0'},[body,h('div',{key:'h',className:'xm-blk-h'},T('طلباتي','My requests')),myList.length?myList.map(function(r){return row(r,null)}):h('div',{key:'z',className:'att-sub'},T('مفيش طلبات لسه.','No requests yet.'))]);
  }
  if(tk===1){
-  var pend=L0.filter(function(r){return r.st==='p_asst'||r.st==='p_mgr'});
+  var pend=L0.filter(function(r){return r.st==='p_asst'||r.st==='p_mgr'||r.st==='ok'});
   body=h('div',{key:'b1'},pend.length?pend.map(function(r){
-   var acts=[];
+   var acts=null;
    if(r.st==='p_asst'){
-    acts.push(h(L,{key:'a',kind:'primary',onClick:function(){toMgr(r)}},T('اعتماد وإرسال لمدير الفرع','Approve and send to the branch manager')));
-    acts.push(h(L,{key:'r',kind:'danger',onClick:function(){decide(r,false)}},T('رفض','Reject')));
-   }else{
-    acts.push(h(L,{key:'a',kind:'primary',onClick:function(){decide(r,true)}},T('اعتماد نهائي','Final approval')));
+    acts=[];
+    acts.push(h(L,{key:'a',kind:'primary',onClick:function(){toMgr(r)}},T('اعتماد وإرسال لمدير المنشأة','Approve and send to the facility manager')));
     acts.push(h(L,{key:'r',kind:'danger',onClick:function(){decide(r,false)}},T('رفض','Reject')));
    }
+   return row(r,acts);
+  }):h('div',{key:'z',className:'att-sub'},T('مفيش طلبات معلقة.','Nothing pending.')));
+ }
+ if(tk===3&&_isMGR){
+  var pm=L0.filter(function(r){return r.st==='p_mgr'});
+  body=h('div',{key:'b3'},pm.length?pm.map(function(r){
+   var acts=[];
+   acts.push(h(L,{key:'a',kind:'primary',onClick:function(){decide(r,true)}},T('اعتماد نهائي','Final approval')));
+   acts.push(h(L,{key:'r',kind:'danger',onClick:function(){decide(r,false)}},T('رفض','Reject')));
    return row(r,acts);
   }):h('div',{key:'z',className:'att-sub'},T('مفيش طلبات معلقة.','Nothing pending.')));
  }
@@ -6197,7 +6248,7 @@ var X={
  f_br:['هل للمنشأة فروع؟ (إجباري)','Does the facility have branches? (required)'],yes:['نعم','Yes'],no:['لا','No'],
  consent:['أوافق على سياسة الخصوصية وعلى حفظ بياناتي لأجل تشغيل النظام','I agree to the privacy policy and to storing my data to run the system'],
  priv_t:['سياسة الخصوصية باختصار','Privacy in short'],
- priv_b:['نجمع الاسم ورقم الواتساب والبريد والعنوان فقط لتشغيل الحضور والرواتب. يراها صاحب المنشأة التي تنضم إليها ومدير النظام فقط، ولا تظهر لموظفين آخرين. الصورة اختيارية وتظهر لك فقط. يمكنك حذف حسابك وصورتك في أي وقت من ملفك.','We collect your name, WhatsApp, email and address only to run attendance and payroll. Only the owner of the facility you join and the system admin see them, never other employees. The photo is optional and only you see it. You can delete your account and photo any time from your profile.'],
+ priv_b:['نجمع الاسم ورقم الواتساب والبريد والعنوان فقط لتشغيل الحضور والرواتب. يراها صاحب المنشأة التي تنضم إليها ومدير النظام فقط، ولا تظهر لموظفين آخرين.','We collect your name, WhatsApp, email and address only to run attendance and payroll. Only the owner of the facility you join and the system admin see them, never other employees.'],
  e_sel:['اختر','Select'],e_fill:['أكمل كل الحقول الإجبارية','Fill in all required fields'],
  e_name4:['اكتب الاسم رباعي على الأقل (4 كلمات)','Write at least four name parts'],
  e_dupname:['الاسم موجود مسبقا برجاء اضافة الاسم الخماسي','This name already exists. Please add the fifth name'],
@@ -6213,8 +6264,7 @@ var X={
  myfac:['منشآتي','My facilities'],st_pending:['بانتظار موافقة صاحب المنشأة','Waiting for the owner'],st_approved:['مقبول','Approved'],st_rejected:['مرفوض','Rejected'],st_notlinked:['مقبول وبانتظار ربط سجلك','Approved, record being linked'],
  addfac:['إضافة منشأة أخرى','Join another facility'],addfac_h:['اكتب اسم المنشأة المسجلة مسبقا. سيصل طلب لصاحبها.','Write the name of a registered facility. Its owner gets a request.'],sendreq:['إرسال الطلب','Send request'],reqsent:['تم إرسال الطلب لصاحب المنشأة','Request sent to the owner'],
  nofacy:['لا توجد منشأة مقبولة بعد. عند موافقة صاحب المنشأة سيظهر زر الحضور هنا.','No approved facility yet. The check-in button appears once an owner approves you.'],
- chfac:['المنشأة','Facility'],delacc:['حذف حسابي','Delete my account'],delq:['سيتم حذف حسابك وبياناتك الشخصية نهائيا. متابعة؟','Your account and personal data will be deleted permanently. Continue?'],
- expd:['اشتراك هذه المنشأة منتهٍ، لا يمكن تسجيل الحضور الآن. تواصل مع صاحب المنشأة.','This facility plan has expired, check-in is not available. Contact the owner.'],
+ chfac:['المنشأة','Facility'],expd:['اشتراك هذه المنشأة منتهٍ، لا يمكن تسجيل الحضور الآن. تواصل مع صاحب المنشأة.','This facility plan has expired, check-in is not available. Contact the owner.'],
  whatsapp:['واتساب','WhatsApp'],mail:['البريد','Email'],place:['المكان','Location'],
  jr_t:['طلبات الانضمام','Join requests'],jr_none:['لا توجد طلبات انضمام جديدة','No new join requests'],ok_b:['قبول','Approve'],no_b:['رفض','Reject'],
  jr_done:['تم قبول الموظف وإضافته لقائمتك','Employee approved and added'],jr_rej:['تم رفض الطلب','Request rejected'],jr_needclinic:['أضف منشأة واحدة على الأقل من الإعدادات قبل قبول الموظفين','Add at least one facility in Settings before approving employees'],
@@ -6841,6 +6891,155 @@ function empBlocked(){
  try{empHeader(nm)}catch(e){}
  try{window.__mpG.__mpEmpPainted=window.__mpEmpPainted=1}catch(e){}
 }
+/* x288: employee loan surface — one «السلف» card on the employee home and one «السلف» screen
+   (add a request + previous loans). Same stores as the owner's advances hub
+   (attapp:adv.v2 for approved advances, attapp:advreq.v1 for requests) and the same status
+   chain as it is today: a new request starts at p_asst. The approval chain is untouched. */
+function ELrd(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v||d}catch(e){return d}}
+function ELym(){try{return String(PFTODAY()).slice(0,7)}catch(e){return String(new Date().toISOString()).slice(0,7)}}
+function ELnm(n){var y=+String(n).slice(0,4),m=+String(n).slice(5,7);m+=1;if(m>12){m=1;y++}return y+'-'+('0'+m).slice(-2)}
+function ELadvList(){try{return (ELrd('attapp:adv.v2',{list:[]}).list)||[]}catch(e){return[]}}
+function ELreqStore(){return ELrd('attapp:advreq.v1',{next:1,list:[]})}
+function ELextra(a,ym){var s=0;try{(a.extra||[]).forEach(function(x){if(x&&String(x.ym)<=ym)s+=+(x.amt||0)})}catch(e){}return s}
+function ELinst(a,ym){
+  var amt=+(a.amt||0),per=+(a.inst||0),n=Math.max(1,+(a.n||1));
+  var st=String(a.start||'')||String(a.date||'').slice(0,7); if(!st)return 0;
+  var ex=ELextra(a,ym),paid=0,m=st;
+  for(var i=0;i<n;i++){
+    var left=Math.max(0,Math.min(per,amt-ex-paid)); if(i===n-1)left=Math.max(0,amt-ex-paid);
+    if(m===ym)return Math.round(left*100)/100;
+    paid+=left; if(m>ym)break; m=ELnm(m);
+  }
+  return 0;
+}
+function ELrem(a,ym){
+  var amt=+(a.amt||0),per=+(a.inst||0),n=Math.max(1,+(a.n||1));
+  var st=String(a.start||'')||String(a.date||'').slice(0,7); if(!st)return 0;
+  var ex=ELextra(a,ym),paid=0,m=st;
+  for(var i=0;i<n;i++){
+    if(m>=ym)break;
+    var left=Math.max(0,Math.min(per,amt-ex-paid)); if(i===n-1)left=Math.max(0,amt-ex-paid);
+    paid+=left; m=ELnm(m);
+  }
+  return Math.max(0,Math.round((amt-ex-paid)*100)/100);
+}
+/* x303: the advance stores key employees by the app's numeric id (employees.data->>'pid'),
+   never by the Supabase uuid, so the employee's own rows line up with what the manager sees. */
+function ELdt(){try{var d=new Date(),z=function(n){return (n<10?'0':'')+n};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}catch(e){return ''}}
+function ELclosed(){try{var m=(JSON.parse(localStorage.getItem('attapp:cl.v2')||'{}').m)||{};var z=m[ELym()];if(!z)return false;if(z.st==='closed')return true;if(z.cc){for(var k in z.cc)if(z.cc[k])return true}return false}catch(e){return false}}
+function ELpid(){
+  try{
+    var row=window.__mpEmpRow||null;if(!row)return null;
+    var info=(window.__empInfo||{})[String(row.id)]||{};
+    var p=(info.pid==null?null:info.pid);
+    if(p==null&&row.data&&row.data.pid!=null)p=row.data.pid;
+    if(p==null)return null;
+    var n=+p;return isFinite(n)?n:null;
+  }catch(e){return null}
+}
+function ELmine(){
+  var eid=ELpid();
+  if(eid==null)return {advs:[],reqs:[]};
+  return {
+    advs:ELadvList().filter(function(a){return a&&String(a.emp)===String(eid)}),
+    reqs:(ELreqStore().list||[]).filter(function(r){return r&&String(r.emp)===String(eid)})
+  };
+}
+function ELsum(){var ym=ELym(),m=ELmine(),i=0,r=0;m.advs.forEach(function(a){i+=ELinst(a,ym);r+=ELrem(a,ym)});return{inst:Math.round(i*100)/100,rem:Math.round(r*100)/100}}
+function ELm(v){var n=+v||0;try{return Number(n).toLocaleString('en-US',{maximumFractionDigits:2})}catch(e){return String(Math.round(n*100)/100)}}
+function ELchip(kind,txt){
+  var bg='#eef7fa',fg='#1f6f86',bd='#cfe7ef';
+  if(kind==='ok'){bg='#2892af';fg='#fff';bd='#2892af'}
+  else if(kind==='no'){bg='#fdecec';fg='#a11f1f';bd='#f6c9c9'}
+  else if(kind==='run'){bg='#e6f7ee';fg='#146c3b';bd='#b8e6cc'}
+  return '<span style="display:inline-block;background:'+bg+';color:'+fg+';border:1px solid '+bd+';border-radius:12px;padding:3px 10px;font-size:12px;font-weight:800">'+esc(txt)+'</span>';
+}
+function ELstatusLine(){
+  var s=ELsum();
+  return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#eef7fa;border:1px solid #cfe7ef;border-radius:12px;padding:9px 11px;margin:10px 0 8px;font-size:13.5px;font-weight:800;color:#17505f">'+
+    '<span>'+esc(LL('القسط الشهري','Monthly installment'))+' <bdi dir="ltr">'+esc(ELm(s.inst))+'</bdi> '+esc(LL('ج.م','EGP'))+'</span>'+
+    '<span>'+esc(LL('المتبقي','Remaining'))+' <bdi dir="ltr">'+esc(ELm(s.rem))+'</bdi> '+esc(LL('ج.م','EGP'))+'</span></div>';
+}
+function ELcard(){
+  return '<div class="gt-c" id="emp-loan-card"><h2>'+(IC2.wallet||'')+esc(LL('السلف','Advances'))+'</h2>'+
+    '<button type="button" class="gt-big" id="loan-new" style="width:100%">'+esc(LL('+ طلب سلفة جديدة','+ New advance request'))+'</button>'+
+    ELstatusLine()+
+    '<button type="button" class="gt-big alt" id="loan-list" style="width:100%">'+esc(LL('سجل السلف','Advance log'))+'</button></div>';
+}
+function ELrowAdv(a,ym){
+  var rem=ELrem(a,ym),run=rem>0;
+  var date=String(a.date||a.start||'').slice(0,10);
+  return '<div class="att-card" style="margin-bottom:8px;padding:10px 12px">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong style="font-size:15px"><bdi dir="ltr">'+esc(ELm(+a.amt||0))+' '+esc(LL('ج.م','EGP'))+'</bdi></strong>'+
+      ELchip(run?'run':'ok',run?LL('جاري السداد','Repaying'):LL('مسددة','Settled'))+'</div>'+
+    '<div class="att-sub" style="margin:2px 0 8px">'+esc(date)+(a.why?' · '+esc(a.why):'')+'</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">'+
+      '<div style="background:#f5fafc;border:1px solid #e3eef2;border-radius:10px;padding:6px 8px"><div style="font-size:11px;color:#7b8b95">'+esc(LL('أقساط','Installments'))+'</div><b dir="ltr" style="font-size:13px">'+esc(String(+a.n||1))+'</b></div>'+
+      '<div style="background:#f5fafc;border:1px solid #e3eef2;border-radius:10px;padding:6px 8px"><div style="font-size:11px;color:#7b8b95">'+esc(LL('القسط','Installment'))+'</div><b dir="ltr" style="font-size:13px">'+esc(ELm(+a.inst||0))+'</b></div>'+
+      '<div style="background:#f5fafc;border:1px solid #e3eef2;border-radius:10px;padding:6px 8px"><div style="font-size:11px;color:#7b8b95">'+esc(LL('المتبقي','Remaining'))+'</div><b dir="ltr" style="font-size:13px">'+esc(ELm(rem))+'</b></div>'+
+    '</div></div>';
+}
+function ELrowReq(r){
+  var st=String(r.st||'p_asst');
+  var kind=st==='ok'?'ok':(st==='no'?'no':'p');
+  var lbl=st==='ok'?LL('موافق عليها','Approved'):st==='no'?LL('مرفوضة','Rejected'):st==='p_mgr'?LL('بانتظار مدير الفرع','Waiting for the branch manager'):LL('بانتظار شؤون العاملين','Waiting for HR');
+  return '<div class="att-card" style="margin-bottom:8px;padding:10px 12px">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong style="font-size:15px"><bdi dir="ltr">'+esc(ELm(+r.amt||0))+' '+esc(LL('ج.م','EGP'))+'</bdi></strong>'+ELchip(kind,lbl)+'</div>'+
+    '<div class="att-sub" style="margin:2px 0 0">'+esc(String(r.at||'').slice(0,10))+' · '+esc(LL('أقساط','Installments'))+' '+esc(String(+r.inst||1))+'</div></div>';
+}
+function ELview(){
+ try{window.__lrMerge&&window.__lrMerge((ME&&ME.facilities&&ME.facilities[0]&&ME.facilities[0].org_id)||null,ELym(),function(){try{ELview()}catch(e){}})}catch(e){}
+  var DN=String(window.__mpDispName||'').trim()||LL('موظف','Employee');
+  var ym=ELym(),M=ELmine();
+  var reqs=M.reqs.slice().reverse(),advs=M.advs.slice().reverse();
+  var h='';
+  try{h=tickerHtml()}catch(e){}
+  h+='<div class="xt-me"><div class="xt-ph"><span>'+esc(DN.charAt(0))+'</span></div><div><small>'+esc(LL('أهلا','Hi'))+'</small><b>'+esc(DN)+'</b></div></div>';
+  h+='<div style="display:flex;align-items:center;gap:8px;margin:2px 0 10px">'+
+      '<button type="button" id="loan-back" style="width:40px;height:40px;min-width:40px;border-radius:12px;border:1px solid #cfe7ef;background:#fff;color:#1f6f86;display:flex;align-items:center;justify-content:center;padding:0">'+(IC2.back||'‹')+'</button></div>';
+  h+='<div class="gt-c"><h2>'+(IC2.wallet||'')+esc(LL('السلف','Advances'))+'</h2>'+ELstatusLine()+
+      '<div style="margin:4px 0 6px;font-weight:800;color:#17505f">'+esc(LL('إضافة سلفة','Add an advance'))+'</div>'+
+      '<label for="el-amt">'+esc(LL('المبلغ المطلوب (ج.م)','Amount (EGP)'))+'</label><input id="el-amt" inputmode="numeric" dir="ltr" placeholder="0">'+
+      '<label for="el-ins">'+esc(LL('عدد الأقساط','Installments'))+'</label><select id="el-ins">'+[1,2,3,4,5,6,8,10,12].map(function(n){return '<option value="'+n+'">'+n+'</option>'}).join('')+'</select>'+
+      '<div class="att-kv"><span>'+esc(LL('القسط الشهري','Monthly installment'))+'</span><b><bdi dir="ltr" id="el-per">0 '+esc(LL('ج.م','EGP'))+'</bdi></b></div>'+
+      '<div class="gt-hint">'+esc(LL('الطلب بيروح لشؤون العاملين بعدين لمدير الفرع.','The request goes to HR, then to the branch manager.'))+'</div>'+
+      '<button type="button" class="gt-big" id="el-send" style="width:100%;margin-top:8px">'+esc(LL('إرسال الطلب','Send the request'))+'</button>'+
+      '<div id="el-msg"></div></div>';
+  h+='<div class="gt-c"><h2>'+(IC2.file||'')+esc(LL('سلف سابقة','Previous advances'))+'</h2>';
+  if(reqs.length||advs.length){
+    h+=reqs.map(ELrowReq).join('');
+    h+=advs.map(function(a){return ELrowAdv(a,ym)}).join('');
+  } else h+='<div class="gt-hint">'+esc(LL('مفيش سلف لسه.','No advances yet.'))+'</div>';
+  h+='</div>';
+  frame(h,true);
+  try{var w0=gate.querySelector('.gt-w');if(w0)w0.classList.add('gt-w-wide')}catch(e){}
+  try{empHeader(DN)}catch(e){}
+  var b=document.getElementById('loan-back');if(b)b.onclick=function(){vEmployee2()};
+  var amtEl=document.getElementById('el-amt'),insEl=document.getElementById('el-ins'),perEl=document.getElementById('el-per');
+  function recalc(){var a=+(String(amtEl.value||'').replace(/[^0-9.]/g,''))||0,n=Math.max(1,+insEl.value||1);perEl.textContent=ELm(a>0?Math.ceil(a/n*100)/100:0)+' '+LL('ج.م','EGP')}
+  if(amtEl)amtEl.oninput=recalc; if(insEl)insEl.onchange=recalc;
+  var snd=document.getElementById('el-send');
+  if(snd)snd.onclick=function(){
+    var msgEl=document.getElementById('el-msg');
+    var a=+(String(amtEl.value||'').replace(/[^0-9.]/g,''))||0,n=Math.max(1,Math.round(+insEl.value||1));
+    if(!(a>0)){msgEl.innerHTML=msg('er',LL('اكتب مبلغ أكبر من صفر.','Enter an amount above zero.'));return}
+    var eid=ELpid();
+    if(eid==null){msgEl.innerHTML=msg('er',LL('حسابك مش مربوط بملف موظف لسه.','Your account is not linked to an employee record yet.'));return}
+    if(ELclosed()){msgEl.innerHTML=msg('er',LL('الشهر مقفل — مش ممكن إرسال طلب سلفة في شهر مقفول.','The month is closed — a request cannot be sent in a closed month.'));return}
+    var d=ELreqStore();
+    d.list=d.list||[];
+    d.list.push({id:((+eid)||0)*100000+(d.next||1),emp:+eid,amt:String(a),inst:String(n),why:'',by:'',at:ELdt(),ym:ELym(),st:'p_asst',dec:'',decBy:'',note2:''});
+    d.next=(d.next||1)+1;
+    try{localStorage.setItem('attapp:advreq.v1',JSON.stringify(d))}catch(e){}
+    try{var _erq=d.list[d.list.length-1];var _rid=_erq.id;
+      window.__lrRaise&&window.__lrRaise({id:_erq.id,emp:_erq.emp,amt:_erq.amt,inst:_erq.inst,ym:_erq.ym,why:_erq.why,name:(String(window.__mpDispName||'').trim()||LL('موظف','Employee'))},(ME&&ME.facilities&&ME.facilities[0]&&ME.facilities[0].org_id)||null);if(window.__ntAdd){window.__ntAdd('advloan-'+_rid+'-add',LL('طلب سلفة جديد','New advance request'),(String(window.__mpDispName||'').trim()||LL('موظف','Employee'))+' · '+String(a)+' '+LL('ج.م','EGP')+' — '+LL('بانتظار اعتماد شؤون العاملين','Waiting for HR'));window.__ntRefresh&&window.__ntRefresh()}
+      try{var _org=(ME&&ME.facilities&&ME.facilities[0]&&ME.facilities[0].org_id)||null;if(_org&&sb)sb.rpc('loan_notif_raise',{p_org:_org,p_req:+_erq.id,p_emp:+_erq.emp,p_name:(String(window.__mpDispName||'').trim()||LL('موظف','Employee')),p_amount:+a,p_kind:'adv_add',p_audience:['owner','hr'],p_title:LL('طلب سلفة جديد','New advance request'),p_body:(String(window.__mpDispName||'').trim()||LL('موظف','Employee'))+' · '+String(a)+' '+LL('ج.م','EGP')+' — '+LL('بانتظار اعتماد شؤون العاملين','Waiting for HR')}).then(function(){},function(){})}catch(_e2){}}catch(e){}
+    snd.disabled=true;
+    msgEl.innerHTML=msg('ok',LL('تم إرسال الطلب لشؤون العاملين.','Request sent to HR.'));
+    setTimeout(function(){try{ELview()}catch(e){}},700);
+  };
+}
+
 function rendEmp(P,photo){
  var F=(ME&&ME.facilities)||[],linked=F.filter(function(f){return f.status==='approved'&&f.linked}),legacy=(!P&&window.__mpIsEmp!==1),en=lang()==='en';
  var stTxt=function(f){return f.status==='pending'?x('st_pending'):f.status==='rejected'?x('st_rejected'):(f.linked?x('st_approved'):x('st_notlinked'))},stCls=function(f){return f.status==='rejected'?'bad':f.status==='pending'?'wait':'ok'};
@@ -6860,12 +7059,14 @@ function rendEmp(P,photo){
    '</div><div id="mine"></div>'}
  else h+='<div class="gt-c">'+emptyState('clock',x('nofacy'))+'</div>';
  if(!legacy){
+  h+=ELcard();
   h+='<div class="gt-c"><h2>'+IC2.building+esc(x('myfac'))+'</h2>'+(F.length?F.map(function(f){return '<div class="xt-fr"><b>'+esc(f.name)+'</b><span class="xt-st '+stCls(f)+'">'+esc(stTxt(f))+'</span></div>'}).join(''):'')+
-   '<label for="af-n">'+esc(x('addfac'))+'</label><input id="af-n"><div class="gt-hint">'+esc(x('addfac_h'))+'</div><div id="af-m"></div><button class="gt-big alt" id="af-b">'+IC.plus+esc(x('sendreq'))+'</button></div>';
-  if(P)h+='<div class="gt-c"><h2>'+IC2.user+esc(x('prof'))+'</h2><div class="xt-pr"><div class="xt-ph sm">'+(photo?'<img src="'+esc(photo)+'" alt="">':'<span>'+esc(String(P.full_name).trim().charAt(0))+'</span>')+'</div><div><b>'+esc(x('photo'))+'</b><label class="xt-btn alt" for="ph-f">'+IC2.upload+esc(photo?x('chph'):x('addph'))+'</label><input id="ph-f" type="file" accept="image/*" style="display:none"></div></div><div id="ph-m"></div>'+
-   '<div class="gt-kv"><span>'+esc(x('whatsapp'))+'</span><span dir="ltr">'+esc(P.whatsapp)+'</span></div>'+((function(){var _e=String((P&&P.email)||'').replace(/@mosaed\.local$/i,'');return _e?'<div class="gt-kv"><span>'+esc(x('mail'))+'</span><span dir="ltr">'+esc(_e)+'</span></div>':''})())+'<div class="gt-kv"><span>'+esc(x('place'))+'</span><span>'+esc([P.governorate,P.area,P.address].filter(Boolean).join(' / '))+'</span></div>'+
-   '<button class="gt-big alt xt-danger" id="del-b">'+IC2.trash+esc(x('delacc'))+'</button></div>'}
+   '</div>';
+  /* x287: the employee's own profile card (photo / email / whatsapp / location / delete account) is removed.
+   Only HR and the branch manager add employee data. */}
  frame(h,true);
+ try{var _ln=document.getElementById('loan-new');if(_ln)_ln.onclick=function(){ELview()};
+  var _ll=document.getElementById('loan-list');if(_ll)_ll.onclick=function(){ELview()}}catch(e){}
  try{var w0=gate.querySelector('.gt-w');if(w0)w0.classList.add('gt-w-wide')}catch(e){}
  try{empHeader(DN)}catch(e){}
  try{window.__mpG.__mpEmpPainted=window.__mpEmpPainted=1}catch(e){}
@@ -6923,17 +7124,8 @@ function rendEmp(P,photo){
  var _s=document.getElementById('emp-mo');
  if(_s)_s.onchange=function(){window.__mpG.__empMo=window.__empMo=this.value;mine()};
 }
- var ab=$('#af-b',gate);if(ab)ab.onclick=async function(){var n=$('#af-n',gate).value.trim(),m=$('#af-m',gate);if(!n)return;ab.disabled=true;
-  var r=await sb.rpc('request_join',{p_name:n});ab.disabled=false;if(r.error){m.innerHTML=msg('er',errText(r.error));return}
-  m.innerHTML=msg('ok',x('reqsent'));vEmployee2()};
- var pf=$('#ph-f',gate);if(pf)pf.onchange=async function(){var fl=pf.files&&pf.files[0];if(!fl)return;var m=$('#ph-m',gate);m.innerHTML=msg('nt',t('loading'));
-  try{var pr=await prepFile(fl,480,0.8);if(pr.ext==='pdf')throw new Error(x('pf_type'));var path='avatars/'+USER.id+'/p.jpg';delete URLC[path];
-   var up=await sb.storage.from('private-files').upload(path,pr.blob,{contentType:'image/jpeg',upsert:true});if(up.error)throw up.error;
-   var s=await sb.rpc('set_photo',{p_path:path});if(s.error)throw s.error;vEmployee2()}catch(e){m.innerHTML=msg('er',errText(e))}};
- var db=$('#del-b',gate);if(db)db.onclick=async function(){if(!confirm(x('delq')))return;db.disabled=true;
-  try{if(P&&P.photo_path)await sb.storage.from('private-files').remove([P.photo_path])}catch(e){}
-  var r=await sb.rpc('delete_my_account');if(r.error){db.disabled=false;toast(errText(r.error));return}
-  await sb.auth.signOut();location.reload()}}
+ /* x285: the employee-side join request handler is gone with its box — request_join has no caller here. */
+ /* x287: delete-account handler removed with the profile card. */}
 /* ---------------- system admin panel ---------------- */
 var ADM={tab:'ov',q:'',rqf:'pending',st:null,ok:false,hasOrg:false};
 async function vAdmin(){
@@ -7312,9 +7504,14 @@ X.nt_pick_org=['اختر المنشأة','Pick the facility'];
 X.nt_req=['تفعيل إشعارات المتصفح','Enable browser notifications'];
 function ntTime(s){try{var d=new Date(s),n=Date.now()-d.getTime();if(n<6e4)return lang()==='en'?'now':'الآن';if(n<36e5)return Math.round(n/6e4)+(lang()==='en'?'m':' د');if(n<864e5)return Math.round(n/36e5)+(lang()==='en'?'h':' س');return fmtDate(d)}catch(e){return ''}}
 function ntIcon(k){return k==='pay_new'||k==='pay_approved'||k==='pay_rejected'?IC2.wallet:k==='join_new'||k==='join_approved'||k==='join_rejected'?IC2.user:k==='plan_active'||k==='plan_soon'||k==='plan_expired'?IC2.clock:IC2.mega}
-async function loadNotif(){if(!sb)return;try{var r=await sb.rpc('my_notifications',{p_limit:40});if(r.error)throw r.error;NT=ntLocal().concat(r.data||[])}catch(e){NT=ntLocal();window.__mpG.__ntErr=window.__ntErr=String((e&&e.message)||e)}
+async function loadNotif(){if(!sb)return;var _base=[];var _loan=[];
+ try{var r=await sb.rpc('my_notifications',{p_limit:40});if(r.error)throw r.error;_base=(r.data||[])}catch(e){window.__mpG.__ntErr=window.__ntErr=String((e&&e.message)||e)}
+ try{var q=await sb.rpc('loan_notifs_list',{p_limit:40});if(!q.error){_loan=(q.data||[]).map(function(z){return {id:'advloan-'+z.req_id+'-'+z.kind,title:z.title,body:z.body,created_at:z.created_at,read_at:z.read_at}})}}catch(e2){}
+ var _seen={},_out=[];ntLocal().concat(_loan).concat(_base).forEach(function(n){if(!n||!n.id)return;if(_seen[n.id]){var o=_seen[n.id];if(!o.read_at&&n.read_at)o.read_at=n.read_at;return}_seen[n.id]=n;_out.push(n)});
+ NT=_out;
  window.__mpG.__ntDbg=window.__ntDbg=NT.length;
  NTN=NT.filter(function(n){return !n.read_at}).length;ntBadge();ntMaybePush()}
+window.__mpG.__ntRefresh=window.__ntRefresh=function(){try{loadNotif()}catch(e){}};
 function ntBadge(){document.documentElement.classList.toggle('xm-ring',NTN>0);[].forEach.call(document.querySelectorAll('.xt-bell i'),function(b){b.textContent=NTN>99?'99+':String(NTN);b.style.display=NTN?'flex':'none'})}
 function ntSan(html){
  var OK={B:1,STRONG:1,I:1,EM:1,U:1,UL:1,OL:1,LI:1,BR:1,DIV:1,P:1,FONT:1,SPAN:1};
@@ -7356,7 +7553,7 @@ function openNotif(){
  var sn=document.getElementById('nt-snd');if(sn)sn.onclick=function(){fbToggle();openNotif()};var p=document.getElementById('nt-perm');if(p)p.onclick=function(){ntAsk()}}
 function ntOpen(id){
  var n=NT.filter(function(x2){return x2.id===id})[0];if(!n)return;
- (String(id).indexOf('finopen-')===0?(ntLocalRead(id),Promise.resolve()):sb.rpc('notif_read',{p_id:id})).then(function(){n.read_at=new Date().toISOString();loadNotif()});
+ ((String(id).indexOf('finopen-')===0)?(ntLocalRead(id),Promise.resolve()):(String(id).indexOf('advloan-')===0)?(ntLocalRead(id),(function(){try{var p=String(id).split('-');if(sb)sb.rpc('loan_notif_read',{p_req:+p[1],p_kind:p.slice(2).join('-')}).then(function(){},function(){})}catch(_e){}return Promise.resolve()})()):sb.rpc('notif_read',{p_id:id})).then(function(){n.read_at=new Date().toISOString();loadNotif()});
  ovClose();
  setTimeout(function(){
   if(n.link==='plans')openPlans();
@@ -8501,7 +8698,7 @@ function amPaint(m,b){if(!m||!b)return;var st=amSnap();
     The role is cached (attapp:amrole.v1) so the owner items are there on the very first frame. */
  AMSIG=st.ready?'ready':'cached';var own=st.own,adm=st.adm;
   var it=(st.ready&&own)?[['acc','users',LL('إضافة حساب موظف','Add employee account')],['team','users',LL('فريق الإدارة','Management team')],['my','coin',LL('أموالي','My Money')],['sub','crown',LL('اشتراكي','My subscription')],['cloud','cloud',LL('النسخة الاحتياطية / السحابة','Backup / Cloud')]]:((st.ready&&adm&&typeof ADM!=='undefined'&&ADM.role==='owner')?[['pa','users',LL('فريق النظام','System team')]]:[]);
-  var ac=[['name','user',LL('تعديل الاسم','Edit name')],['pw','lock',LL('تغيير كلمة المرور','Change password')],].concat((adm||window.__mpIsEmp===1||(function(){try{return !!(gate&&gate.querySelector('.xt-me'))}catch(e){return false}})())?[]:[['leave','leave',LL('مغادرة منشأة','Leave a facility')]]).concat([['out','out',LL('تسجيل الخروج','Sign out')]]);
+  var ac=(window.__mpIsEmp===1?[]:[['name','user',LL('تعديل الاسم','Edit name')]]).concat([['pw','lock',LL('تغيير كلمة المرور','Change password')],]).concat((adm||window.__mpIsEmp===1||(function(){try{return !!(gate&&gate.querySelector('.xt-me'))}catch(e){return false}})())?[]:[['leave','leave',LL('مغادرة منشأة','Leave a facility')]]).concat([['out','out',LL('تسجيل الخروج','Sign out')]]);
   var nm0=(AMNAME||(ME&&ME.profile&&ME.profile.full_name)||window.__mpDispName||(document.querySelector('#mp-bar .mp-who b')||{}).textContent||'').trim(),em0=__dispEmail();
   m.dir=dirOf();m.innerHTML='<div class="xa-me"><i>'+esc((nm0||em0||'?').charAt(0))+'</i><div><b id="xa-nm">'+esc(nm0||em0)+'</b><small dir="ltr">'+esc(em0)+'</small></div></div>'+
    it.map(function(a){return '<button type="button" data-s="'+a[0]+'">'+DDI[a[1]]+'<span>'+esc(a[2])+'</span></button>'}).join('')+(it.length?'<hr>':'')+
@@ -9055,6 +9252,23 @@ function qcvApply(){
  }catch(e){}
 }
 setInterval(qcvApply,700);
+
+/* x299: the two attendance columns share one row pitch, in CSS only.
+   The attendance rows (.att-list > .att-card) are 197 tall with a 12px gap = 209 pitch.
+   The performance rows (#xm-perfd .pf-row) were 183 tall with an 8px gap = 191 pitch, and the
+   performance block started 13px lower than the attendance list. Same pitch + same start = every
+   row lands together, at every width, with no script. Nothing else is restyled. */
+(function(){try{
+ if(window.__x299)return;window.__mpG.__x299=window.__x299=1;
+ var st=document.createElement('style');st.id='xm-x299';
+ st.textContent=
+  'html body .att-list{margin-top:0!important}'+
+  'html body #xm-daily-host{padding-top:0!important}'+
+  'html body #xm-perfd{margin-top:-1px!important}'+
+  'html body #xm-perfd .pf-row{min-height:197px!important;margin-bottom:12px!important;box-sizing:border-box!important}';
+ (document.head||document.documentElement).appendChild(st);
+}catch(e){}})();
+
 
 /* x223: amber mark-all icon in the ATTENDANCE branch row, today only.
    Preview variants via ?xmv=A|B|C (no variant = plain x223d layout). */
@@ -11514,7 +11728,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-121-x284';
+ var BUILD='v9-0-121-x303';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -11724,7 +11938,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
  '.att-tabs8,.att-tabs8 .att-seg,.att-tabs8 .att-seg:hover,.att-tabs8 .att-seg:active,.att-tabs8 .att-seg:focus{transform:none!important;translate:none!important;scale:1!important;rotate:0deg!important}'+
  '@media (prefers-reduced-motion:reduce){.att-tabs8 .att-seg:hover .gi,.att-tabs8 .att-seg:hover svg,.att-tabs8 .att-seg:active .gi,.att-tabs8 .att-seg:active svg{animation:none!important;scale:1!important;rotate:0deg!important}}'+
  /* announcements strip: raised, bevelled 3D frame (text and marquee untouched) */
- '.xt-tk{border-color:#f0a92e!important;box-shadow:'+
+ '.xt-tk{border-color:#FDBB5A!important;box-shadow:'+
   'inset 0 1px 0 rgba(255,255,255,1),'+
   'inset 0 -2px 0 rgba(168,104,0,.28),'+
   'inset 0 0 0 2px rgba(253,187,90,.55),'+
@@ -17101,7 +17315,7 @@ function ADVRD(){try{var v=JSON.parse(localStorage.getItem('attapp:advreq.v1')||
 function ADVWR(d){try{localStorage.setItem('attapp:advreq.v1',JSON.stringify(d))}catch(e){}}
 function ADVwho(){try{return String((window.__attUser&&window.__attUser())||'')}catch(e){return ''}}
 function ADVcap(){try{var r=window.__rpOf&&window.__rpOf();var v=r&&r.maxAdv;return (v==null||v==='')?null:(+v||0)}catch(e){return null}}
-function ADVST(st){return st==='ok'?{c:'ok',a:'معتمد',e:'Approved'}:st==='no'?{c:'bad',a:'مرفوض',e:'Rejected'}:st==='p_mgr'?{c:'inf',a:'بانتظار مدير الفرع',e:'Waiting for the branch manager'}:{c:'inf',a:'بانتظار شؤون العاملين',e:'Waiting for HR'}}
+function ADVST(st){return st==='ok'?{c:'ok',a:'تم الاعتماد',e:'Approved'}:st==='no'?{c:'bad',a:'مرفوض',e:'Rejected'}:st==='p_mgr'?{c:'inf',a:'في انتظار اعتماد مدير المنشأة',e:'Waiting for the facility manager'}:{c:'inf',a:'بانتظار شؤون العاملين',e:'Waiting for HR'}}
 function ADVHUB(){
  var q=Nt(),c=q.tr,cfg=q.cfg||{},emps=(q.emps&&q.emps.list)||[],ym=q.ym,addLog=q.addLog;
  var h=El.createElement;
@@ -17112,24 +17326,58 @@ function ADVHUB(){
  var s5=El.useState(''),note=s5[0],setNote=s5[1];
  var s6=El.useState(''),msg=s6[0],setMsg=s6[1];
  var me=ADVwho(),cap=ADVcap(),D=ADVRD(),L0=D.list.slice().reverse();
+ try{window.__lrMerge&&window.__lrMerge((typeof ORG!=='undefined'&&ORG&&ORG.id)||null,ym,function(){bump(function(x){return x+1})})}catch(e){}
  var isEn=false;try{isEn=(cfg.lang==='en')}catch(e){}
  function T(a,b){return isEn?b:a}
  var name=function(id){var e=emps.filter(function(x){return x&&String(x.id)===String(id)})[0];return e?e.name:('#'+id)};
+ /* x303: loans obey the same month lock as the rest of the app. Nobody but the owner
+    writes into a closed month; the owner's write goes through closedWrite() and is
+    logged in the operations log. A loan never starts its installments in a closed month. */
+ function advLockM(k){try{var m=(JSON.parse(localStorage.getItem('attapp:cl.v2')||'{}').m)||{};return m[String(k||ym).slice(0,7)]||null}catch(e){return null}}
+ function advIsClosed(k){try{var z=advLockM(k);if(!z)return false;if(z.cc){if(!+c){for(var q in z.cc)if(z.cc[q])return true;return false}return !!z.cc[String(+c)]}return z.st==='closed'}catch(e){return false}}
+ function advOpenStart(){try{var y=+String(ym).slice(0,4),mo=+String(ym).slice(5,7);for(var i=0;i<24;i++){var k=y+'-'+('0'+mo).slice(-2);if(!advIsClosed(k))return k;mo++;if(mo>12){mo=1;y++}}return ym}catch(e){return ym}}
+ function advWrite(item,from,to,extra){try{if(!advIsClosed(ym))return true;if(typeof closedWrite!=='function')return false;return !!closedWrite(ym,item,'status',from,to,'adv',extra,c)}catch(e){return false}}
  var myList=L0.filter(function(r){return !me||r.by===me});
+ function ADVSEmp(r,kind,title,amtTxt){try{
+  if(typeof sb==='undefined'||!sb||!ORG||!ORG.id||!r)return;
+  sb.rpc('loan_notif_raise_emp',{p_org:ORG.id,p_req:+r.id,p_emp:(+r.emp||null),p_name:name(r.emp),p_amount:G(r.amt),p_kind:kind,p_title:title,p_body:amtTxt}).then(function(){},function(){});
+ }catch(e){}}
+ function ADVSrv(r,kind,aud,title,body){try{
+  if(typeof sb==='undefined'||!sb||!ORG||!ORG.id||!r)return;
+  sb.rpc('loan_notif_raise',{p_org:ORG.id,p_req:+r.id,p_emp:(+r.emp||null),p_name:name(r.emp),p_amount:G(r.amt),p_kind:kind,p_audience:aud,p_title:title,p_body:body}).then(function(){},function(){});
+ }catch(e){}}
  function send(){
   var a=G(amt),n=Math.max(1,Math.round(G(ins)||1));
   if(!emp){setMsg(T('اختار الموظف الأول.','Pick the employee first.'));return}
   if(!(a>0)){setMsg(T('اكتب مبلغ أكبر من صفر.','Enter an amount above zero.'));return}
-  var d=ADVRD();d.list.push({id:d.next,emp:+emp,amt:String(a),inst:String(n),why:note,by:me,at:Nn(new Date),ym:ym,st:'p_asst',dec:'',decBy:'',note2:''});d.next++;ADVWR(d);
+  if(!advWrite('advance:new','','',{emp:String(emp),amt:String(a)})){setMsg(T('الشهر مقفل — مش ممكن تسجيل سلفة في شهر مقفول.','The month is closed — an advance cannot be recorded in a closed month.'));return}
+  var d=ADVRD();d.list.push({id:((+emp)||0)*100000+(d.next||1),emp:+emp,amt:String(a),inst:String(n),why:note,by:me,at:Nn(new Date),ym:ym,st:'p_asst',dec:'',decBy:'',note2:''});d.next++;ADVWR(d);
+  try{var _sr=d.list[d.list.length-1];window.__lrRaise&&window.__lrRaise({id:_sr.id,emp:_sr.emp,amt:_sr.amt,inst:_sr.inst,ym:_sr.ym,why:_sr.why,name:name(_sr.emp)},(typeof ORG!=='undefined'&&ORG&&ORG.id)||null)}catch(e){}
   setMsg(T('الطلب اتحول لشؤون العاملين.','The request was sent to HR.'));setAmt('');setNote('');bump(function(x){return x+1});
+  try{var _nr=d.list[d.list.length-1]||{};var _nid=_nr.id;if(_nid!=null&&window.__ntAdd){window.__ntAdd('advloan-'+_nid+'-add',T('طلب سلفة جديد','New advance request'),name(+emp)+' · '+Y(a)+' '+T('ج.م','EGP')+' — '+T('بانتظار اعتماد شؤون العاملين','Waiting for HR'));window.__ntRefresh&&window.__ntRefresh()}
+   ADVSrv(_nr,'adv_add',['owner','hr'],T('طلب سلفة جديد','New advance request'),name(+emp)+' · '+Y(a)+' '+T('ج.م','EGP')+' — '+T('بانتظار اعتماد شؤون العاملين','Waiting for HR'))}catch(e){}
   try{addLog&&addLog((T('طلب سلفة','Advance request'))+' '+name(emp)+': '+Y(a),'',0)}catch(e){}
  }
  function decide(r,ok){
+  if(!advWrite('advance:'+r.id,String(r.st||''),ok?'ok':'no',{emp:String(r.emp),amt:String(r.amt)})){setMsg(T('الشهر مقفل — مش ممكن اعتماد سلفة في شهر مقفول.','The month is closed — an advance cannot be approved in a closed month.'));return}
   var d=ADVRD();d.list.forEach(function(x){if(x.id===r.id){x.st=ok?'ok':'no';x.dec=Nn(new Date);x.decBy=me}});ADVWR(d);
-  if(ok&&r.st==='p_mgr'){try{q.setAdvs&&q.setAdvs(function(v){return {next:(v.next||1)+1,list:(v.list||[]).concat([{id:(v.next||1),emp:+r.emp,c:1,amt:String(r.amt),date:Nn(new Date),why:r.why,n:+r.inst,inst:String(Math.ceil(G(r.amt)/Math.max(1,+r.inst))),start:ym,extra:[]}])}})}catch(e){}}
+  if(ok&&r.st==='p_mgr'){try{q.setAdvs&&q.setAdvs(function(v){return {next:(v.next||1)+1,list:(v.list||[]).concat([{id:(v.next||1),emp:+r.emp,c:1,amt:String(r.amt),date:Nn(new Date),why:r.why,n:+r.inst,inst:String(Math.ceil(G(r.amt)/Math.max(1,+r.inst))),start:advOpenStart(),extra:[]}])}})}catch(e){}}
+  try{window.__lrStatus&&window.__lrStatus(r,ok?'ok':'no')}catch(e){}
+  try{if(window.__ntAdd){var _amt=Y(G(r.amt))+' '+T('ج.م','EGP'),_nm=name(r.emp);
+    if(ok){window.__ntAdd('advloan-'+r.id+'-ok',T('تم اعتماد سلفة','Advance approved'),_nm+' · '+_amt+' — '+T('اعتماد نهائي من مدير المنشأة','Final approval by the facility manager'));
+      ADVSrv(r,'adv_ok',['owner','hr'],T('تم اعتماد سلفة','Advance approved'),_nm+' · '+_amt+' — '+T('اعتماد نهائي من مدير المنشأة','Final approval by the facility manager'));
+      ADVSEmp(r,'adv_ok',T('تم اعتماد سلفتك','Your advance was approved'),_amt)}
+    else{window.__ntAdd('advloan-'+r.id+'-no',T('تم رفض طلب سلفة','Advance request rejected'),_nm+' · '+_amt);
+      ADVSrv(r,'adv_no',(r.st==='p_mgr'?['owner','hr','manager']:['owner','hr']),T('تم رفض طلب سلفة','Advance request rejected'),_nm+' · '+_amt);
+      ADVSEmp(r,'adv_no',T('تم رفض طلب سلفتك','Your advance request was rejected'),_amt)}
+    window.__ntRefresh&&window.__ntRefresh()}}catch(e){}
   bump(function(x){return x+1});
  }
- function toMgr(r){var d=ADVRD();d.list.forEach(function(x){if(x.id===r.id){x.st='p_mgr';x.decBy=me}});ADVWR(d);bump(function(x){return x+1})}
+ function toMgr(r){if(!advWrite('advance:'+r.id,String(r.st||''),'p_mgr',{emp:String(r.emp),amt:String(r.amt)})){setMsg(T('الشهر مقفل — مش ممكن تحويل سلفة في شهر مقفول.','The month is closed — an advance cannot be forwarded in a closed month.'));return}
+  try{window.__lrStatus&&window.__lrStatus(r,'p_mgr')}catch(e){}
+  var d=ADVRD();d.list.forEach(function(x){if(x.id===r.id){x.st='p_mgr';x.decBy=me}});ADVWR(d);bump(function(x){return x+1});
+  try{if(window.__ntAdd){window.__ntAdd('advloan-'+r.id+'-hr',T('اعتماد شؤون العاملين لطلب سلفة','HR approved an advance request'),name(r.emp)+' · '+Y(G(r.amt))+' '+T('ج.م','EGP')+' — '+T('بانتظار اعتماد مدير المنشأة','Waiting for the facility manager'));window.__ntRefresh&&window.__ntRefresh()}
+   ADVSrv(r,'adv_hr',['owner','hr','manager'],T('اعتماد شؤون العاملين لطلب سلفة','HR approved an advance request'),name(r.emp)+' · '+Y(G(r.amt))+' '+T('ج.م','EGP')+' — '+T('بانتظار اعتماد مدير المنشأة','Waiting for the facility manager'))}catch(e){}}
  function chip(st){var m=ADVST(st);return h('span',{key:'st'+st,className:'att-chip '+(m.c==='ok'?'on':''),style:{position:'static',margin:'0',background:m.c==='ok'?'#2892af':(m.c==='bad'?'#fdecec':'#eef7fa'),color:m.c==='ok'?'#fff':(m.c==='bad'?'#a11f1f':'#1f6f86'),border:'1px solid '+(m.c==='bad'?'#f6c9c9':'#cfe7ef'),borderRadius:'12px',padding:'3px 10px',fontSize:'12px',fontWeight:'800'}},T(m.a,m.e))}
  function capTag(r){var cp=ADVcap();if(cp==null||!(G(r.amt)>cp))return null;return h('div',{key:'cp',className:'att-sub',style:{color:'#a11f1f',fontWeight:'800',marginTop:'4px'}},T('فوق سقف الدور ('+cp+' ج.م)','Over the role cap ('+cp+')'))}
  function row(r,actions){
@@ -17141,11 +17389,21 @@ function ADVHUB(){
   if(actions)parts.push(h('div',{key:'a',className:'att-actions'},actions));
   return h('div',{key:'r'+r.id,className:'att-card',style:{marginBottom:'8px'}},parts);
  }
+ /* x289: approval tabs are role-gated. «شؤون العاملين» (HR only) holds the p_asst step;
+   «اعتماد المدير» (branch manager only) holds the p_mgr step. A plain employee sees neither.
+   The owner keeps both because he is the org admin, not a plain employee. */
+ var _role=(function(){try{var r=String(window.__mpRole||'');if(r)return r;return String((typeof ORG!=='undefined'&&ORG&&ORG.role)||'')}catch(e){return ''}})();
+ var _isOwner=_role==='owner',
+     _isHR=_isOwner||_role==='assistant',
+     _isMGR=_isOwner||_role==='manager'||_role==='manager_br'||_role==='branches_manager'||_role==='manager_branches';
+ if(tk===1&&!_isHR)s1[1](0);
+ if(tk===3&&!_isMGR)s1[1](0);
  var strip=h('div',{key:'strip',className:'att-tabs8 att-subtabs',role:'tablist'},[
   h('button',{key:'e',type:'button',className:'att-seg'+(tk===0?' is-on':''),'aria-pressed':tk===0,onClick:function(){s1[1](0)}},[IC('emp'),T('الموظف','Employee')]),
-  h('button',{key:'h',type:'button',className:'att-seg'+(tk===1?' is-on':''),'aria-pressed':tk===1,onClick:function(){s1[1](1)}},[IC('user'),T('شؤون العاملين','HR')]),
+  _isHR?h('button',{key:'h',type:'button',className:'att-seg'+(tk===1?' is-on':''),'aria-pressed':tk===1,onClick:function(){s1[1](1)}},[IC('user'),T('شؤون العاملين','HR')]):null,
+  _isMGR?h('button',{key:'m',type:'button',className:'att-seg'+(tk===3?' is-on':''),'aria-pressed':tk===3,onClick:function(){s1[1](3)}},[IC('shield'),T('اعتماد المدير','Manager approval')]):null,
   h('button',{key:'l',type:'button',className:'att-seg'+(tk===2?' is-on':''),'aria-pressed':tk===2,onClick:function(){s1[1](2)}},[IC('list'),T('السجل','Log')])
- ]);
+ ].filter(Boolean));
  var body=null;
  if(tk===0){
   var infoRows=null;
@@ -17170,16 +17428,23 @@ function ADVHUB(){
   body=h('div',{key:'e0'},[body,h('div',{key:'h',className:'xm-blk-h'},T('طلباتي','My requests')),myList.length?myList.map(function(r){return row(r,null)}):h('div',{key:'z',className:'att-sub'},T('مفيش طلبات لسه.','No requests yet.'))]);
  }
  if(tk===1){
-  var pend=L0.filter(function(r){return r.st==='p_asst'||r.st==='p_mgr'});
+  var pend=L0.filter(function(r){return r.st==='p_asst'||r.st==='p_mgr'||r.st==='ok'});
   body=h('div',{key:'b1'},pend.length?pend.map(function(r){
-   var acts=[];
+   var acts=null;
    if(r.st==='p_asst'){
-    acts.push(h(L,{key:'a',kind:'primary',onClick:function(){toMgr(r)}},T('اعتماد وإرسال لمدير الفرع','Approve and send to the branch manager')));
-    acts.push(h(L,{key:'r',kind:'danger',onClick:function(){decide(r,false)}},T('رفض','Reject')));
-   }else{
-    acts.push(h(L,{key:'a',kind:'primary',onClick:function(){decide(r,true)}},T('اعتماد نهائي','Final approval')));
+    acts=[];
+    acts.push(h(L,{key:'a',kind:'primary',onClick:function(){toMgr(r)}},T('اعتماد وإرسال لمدير المنشأة','Approve and send to the facility manager')));
     acts.push(h(L,{key:'r',kind:'danger',onClick:function(){decide(r,false)}},T('رفض','Reject')));
    }
+   return row(r,acts);
+  }):h('div',{key:'z',className:'att-sub'},T('مفيش طلبات معلقة.','Nothing pending.')));
+ }
+ if(tk===3&&_isMGR){
+  var pm=L0.filter(function(r){return r.st==='p_mgr'});
+  body=h('div',{key:'b3'},pm.length?pm.map(function(r){
+   var acts=[];
+   acts.push(h(L,{key:'a',kind:'primary',onClick:function(){decide(r,true)}},T('اعتماد نهائي','Final approval')));
+   acts.push(h(L,{key:'r',kind:'danger',onClick:function(){decide(r,false)}},T('رفض','Reject')));
    return row(r,acts);
   }):h('div',{key:'z',className:'att-sub'},T('مفيش طلبات معلقة.','Nothing pending.')));
  }
@@ -19485,7 +19750,7 @@ try{window.__pfDflt122=function(crit,row,monthly){return PFDFLT06(crit,row,month
  setTimeout(attHeadFix,300);setTimeout(attHeadFix,1200);setTimeout(attHeadFix,3000);
  try{window.addEventListener('resize',attHeadFix)}catch(e){}
  try{window.addEventListener('att:scope',function(){setTimeout(attHeadFix,60)})}catch(e){}
- setInterval(attHeadFix,1500);
+ /* x297: the 1.5s re-run of attHeadFix is removed — it measured its own last write and flipped #xm-daily-host by 12px every cycle. The delayed runs, the resize listener and the att:scope listener stay. */
 setInterval(function(){try{
   var on=!!document.getElementById('xm-perm-view');
   var ts=document.querySelectorAll('.mo-tile');var dd=ddEl();
@@ -19562,6 +19827,11 @@ setInterval(function(){try{
  (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
+/* x285: «إضافة منشأة» is gone from the employee screen. The employee's «منشآتي» card keeps the
+   facility list and its statuses; the join-another-facility box (label, input, hint, message box
+   and «إرسال الطلب» button) is removed, which also closes the only employee-side path to
+   request_join. The owner/manager «إضافة منشأة» in Settings → إعدادات المنشآت is untouched. */
+
 /* x264: a bolt inside the «تحضير سريع» button, next to its word, in the button's own text colour.
    The button widens to fit both; nothing else about it changes. */
 (function(){try{
@@ -19572,4 +19842,67 @@ setInterval(function(){try{
     '#xm-qc-all .xm-qc-bolt{width:15px;height:15px;min-width:15px;display:block;flex:0 0 auto;fill:currentColor;color:inherit;pointer-events:none}'+
     '#xm-qc-all .xm-qc-tx{display:block;white-space:nowrap}';
   (document.head||document.documentElement).appendChild(st);
+}catch(e){}})();
+
+/* x291: the employee's «تسجيل انصراف» button wears the same logo amber (#FDBB5A) as «شهر العرض»
+   and «تحضير سريع». White on #FDBB5A is 1.7:1, unreadable, so the label takes the dark brown
+   the app already uses on its amber button (.xm-qc-all color #5a3c00), which measures 5.9:1.
+   Only the colour changes: size, shape, icon and wording stay exactly as they were. */
+(function(){try{
+ if(window.__x291)return;window.__mpG.__x291=window.__x291=1;
+ var st=document.createElement('style');st.id='xm-x291';
+ st.textContent='html body button.gt-out.gt-out{background:#FDBB5A!important;border-color:#FDBB5A!important;color:#5a3c00!important}'+'html body button.gt-out.gt-out svg{color:#5a3c00!important;stroke:#5a3c00!important}';
+ (document.head||document.documentElement).appendChild(st);
+}catch(e){}})();
+
+/* x303: cross-device loan requests. The request itself goes to the server when the server
+   piece (loan_requests + loan_req_raise / loan_req_list / loan_req_set_status) exists.
+   Every call fails silently when it does not, so the local store keeps working alone. */
+(function(){try{
+ window.__mpG=window.__mpG||{};
+ function lrStore(){try{var d=JSON.parse(localStorage.getItem('attapp:advreq.v1')||'null');if(d&&d.list)return d}catch(e){}return {next:1,list:[]}}
+ function lrSave(d){try{localStorage.setItem('attapp:advreq.v1',JSON.stringify(d))}catch(e){}}
+ window.__mpG.__lrRaise=window.__lrRaise=function(row,org){
+  try{
+   if(!row||!org||typeof sb==='undefined'||!sb)return;
+   sb.rpc('loan_req_raise',{p_org:org,p_req:+row.id,p_emp:(+row.emp||null),p_name:String(row.name||''),p_amount:(+row.amt||0),p_inst:(+row.inst||1),p_ym:String(row.ym||''),p_note:String(row.why||'')})
+    .then(function(res){
+      try{var id=(res&&res.data);if(id==null)return;var d=lrStore();
+       (d.list||[]).forEach(function(x){if(x&&String(x.id)===String(row.id)&&x.sid==null)x.sid=+id});
+       lrSave(d)}catch(e){}
+    },function(){});
+  }catch(e){}
+ };
+ window.__mpG.__lrStatus=window.__lrStatus=function(row,st){
+  try{
+   if(!row||row.sid==null||typeof sb==='undefined'||!sb)return;
+   sb.rpc('loan_req_set_status',{p_id:+row.sid,p_status:String(st)}).then(function(){},function(){});
+  }catch(e){}
+ };
+ window.__mpG.__lrMerge=window.__lrMerge=function(org,ym,cb){
+  try{
+   if(!org||typeof sb==='undefined'||!sb)return;
+   var now=Date.now();
+   if(window.__lrT&&now-window.__lrT<20000)return;
+   window.__mpG.__lrT=window.__lrT=now;
+   sb.rpc('loan_req_list',{p_limit:100}).then(function(res){
+    try{
+     var rows=(res&&res.data)||[];if(!rows.length)return;
+     var d=lrStore(),have={},ch=false;
+     (d.list||[]).forEach(function(x){if(x&&x.sid!=null)have[String(x.sid)]=1});
+     (d.list||[]).forEach(function(x){
+      if(!x||x.sid==null)return;
+      var z=rows.filter(function(r){return String(r.id)===String(x.sid)})[0];
+      if(z&&z.status&&x.st!==z.status){x.st=z.status;ch=true}
+     });
+     rows.forEach(function(z){
+      if(!z||z.id==null||have[String(z.id)])return;
+      d.list.push({id:((+z.emp)||0)*100000+(d.next||1),sid:+z.id,emp:+z.emp,amt:String(z.amount==null?'':z.amount),inst:String(z.inst||1),why:z.note||'',by:'',at:z.created_at||(function(){try{var d=new Date(),z=function(n){return (n<10?'0':'')+n};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}catch(e){return ''}})(),ym:z.ym||ym||'',st:z.status||'p_asst',dec:'',decBy:'',note2:'',srv:1});
+      d.next=(d.next||1)+1;ch=true;
+     });
+     if(ch){lrSave(d);if(cb)setTimeout(cb,0)}
+    }catch(e){}
+   },function(){});
+  }catch(e){}
+ };
 }catch(e){}})();
