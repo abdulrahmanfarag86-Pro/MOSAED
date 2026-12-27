@@ -2264,7 +2264,119 @@ function __c133ORGO(p){
  });
  return h('div',{key:'wrap',className:'pf-ov'},[bar,sticky].concat(cards));
 }
+
+/* x266 (mock-up only): «أداء الموظفين» with the approved card system. */
 function __c133EMP(p){
+ __c133CSS();XMAGCSS();
+ var h=(p&&p.h)||El.createElement, L=(p&&p.L)||function(a){return a};
+ var s1=El.useState(XMAGMO()),ym=s1[0],setYm=s1[1];
+ var s2=El.useState(null),open=s2[0],setOpen=s2[1];
+ var s3=El.useState('pct_desc'),ord=s3[0],setOrd=s3[1];
+ El.useEffect(function(){
+  function cur(){
+   try{
+    var b=document.querySelector('button[data-x224g="pct"][aria-pressed="true"]');
+    var v=b?String(b.getAttribute('data-x224v')||''):'';
+    if(v==='pct_asc'||v==='pct_desc')return v;
+   }catch(e){}
+   return 'pct_desc';
+  }
+  function tick(){var c=cur();setOrd(function(p){return p===c?p:c})}
+  tick();
+  var iv=setInterval(tick,400);
+  document.addEventListener('click',tick,true);
+  return function(){try{clearInterval(iv)}catch(e){}try{document.removeEventListener('click',tick,true)}catch(e){}};
+ },[]);
+ El.useEffect(function(){
+  var iv=setInterval(function(){var c=XMAGMO();if(c!==ym)setYm(c)},700);
+  return function(){try{clearInterval(iv)}catch(e){}};
+ },[ym]);
+ El.useEffect(function(){
+  /* employee-cards screen only: drop the «عدد الموظفين» filter group from the row */
+  try{
+   if(!document.getElementById('xm-emp-filters')){
+    var st=document.createElement('style');st.id='xm-emp-filters';
+    st.textContent='html.xm-emp-cards [data-xm-numgrp]{display:none!important}';
+    (document.head||document.documentElement).appendChild(st);
+   }
+  }catch(e){}
+  try{document.documentElement.classList.add('xm-emp-cards')}catch(e){}
+  function tag(){
+   try{
+    var HIDE=['عدد الموظفين','تاريخ الإنشاء'];
+    var subs=document.querySelectorAll('.att-sub');
+    for(var i=0;i<subs.length;i++){
+     var tx=String(subs[i].textContent||'').replace(/\s+/g,' ').trim();
+     if(HIDE.indexOf(tx)>=0){
+      var g=subs[i].parentElement;
+      if(g&&!g.getAttribute('data-xm-numgrp'))g.setAttribute('data-xm-numgrp','1');
+     }
+    }
+   }catch(e){}
+  }
+  tag();
+  var iv=setInterval(tag,800);
+  return function(){
+   try{clearInterval(iv)}catch(e){}
+   try{document.documentElement.classList.remove('xm-emp-cards')}catch(e){}
+   try{var gs=document.querySelectorAll('[data-xm-numgrp]');for(var i=0;i<gs.length;i++)gs[i].removeAttribute('data-xm-numgrp')}catch(e){}
+  };
+ },[]);
+ El.useEffect(function(){
+  if(open==null)return;
+  function hd(ev){try{var t=ev.target&&ev.target.closest?ev.target.closest('.xback'):null;if(t){ev.preventDefault();ev.stopPropagation();setOpen(null)}}catch(e){}}
+  document.addEventListener('click',hd,true);
+  return function(){try{document.removeEventListener('click',hd,true)}catch(e){}};
+ },[open]);
+ var D=__c133Data(ym);
+ function r1(v){if(v==null||v==='')return null;var n=Number(v);if(!isFinite(n))return null;return Math.round(n)}
+ function rowsFor(id){
+  var out=[];
+  (D.act||[]).forEach(function(c,ix){
+   out.push({id:c.id,name:String(c.name||''),pct:r1(D.critPct(id,c.id)),color:PFCRITCOL(c.id,ix)});
+  });
+  return out;
+ }
+ var cards=(D.emps||[]).map(function(e){
+  var bn='';try{var b=D.branchOf(e);bn=(b&&D.names[b-1])||''}catch(x){}
+  return {id:String(e.id),name:String(e.name||''),pct:r1(D.empPct(e.id)),sub:bn,crit:(D.act||[]).length,rows:rowsFor(e.id)};
+ });
+ /* highest performer(s) carry the big card; ties all get it */
+ var best=null;
+ cards.forEach(function(c){if(c.pct!=null&&(best==null||c.pct>best))best=c.pct});
+ cards.forEach(function(c){c.big=(best!=null&&c.pct===best)});
+ cards.sort(function(a,b){
+  if(a.pct==null&&b.pct==null)return 0;
+  if(a.pct==null)return 1;
+  if(b.pct==null)return -1;
+  return ord==='pct_asc'?(a.pct-b.pct):(b.pct-a.pct);
+ });
+ function sub(c){return (c.sub?c.sub+' · ':'')+String(c.crit)+' '+L('معايير','criteria')}
+ if(open!=null&&cards[open]){
+  var c=cards[open];
+  return h('div',{key:'det',className:'xm-ag-wrap'},[
+   h('div',{key:'g',className:'xm-ag-dg'},[h(PFGAUGE,{key:'g',pct:c.pct,rows:null})]),
+   h('div',{key:'n',className:'xm-ag-dnm'},c.name),
+   h('div',{key:'s',className:'xm-ag-dsub'},sub(c)),
+   h('div',{key:'c',className:'xm-ag-dbox'},[
+    h('div',{key:'t',className:'xm-ag-dttl'},L('المعايير','Criteria')),
+    h('div',{key:'r',className:'xm-ag-drows'},[h(PFGAUGE,{key:'r',pct:c.pct,rows:c.rows})])
+   ])
+  ]);
+ }
+ return h('div',{key:'grid',className:'xm-ag-wrap'},[
+  h('div',{key:'g',className:'xm-ag-grid'},cards.map(function(c,i){
+   return h('div',{key:'c'+(c.id||i),className:'xm-ag-card'+(c.big?' fac':''),role:'button',tabIndex:0,
+    onClick:function(){setOpen(i)},
+    onKeyDown:function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();setOpen(i)}}},[
+    h('div',{key:'g',className:'xm-ag-g'+(c.big?' big':'')},[h(PFGAUGE,{key:'g',pct:c.pct,rows:null})]),
+    h('div',{key:'n',className:'xm-ag-nm'},c.name),
+    h('div',{key:'s',className:'xm-ag-sub'},sub(c))
+   ]);
+  }))
+ ]);
+}
+function __c133EMPO(p){
  __c133CSS();
  var h=(p&&p.h)||El.createElement, L=(p&&p.L)||function(a){return a};
  var s1=El.useState(String(PFTODAY()).slice(0,7)),ym=s1[0],setYm=s1[1];
@@ -11123,7 +11235,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-117-x265';
+ var BUILD='v9-0-118-x266';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -15313,7 +15425,119 @@ function __c133ORGO(p){
  });
  return h('div',{key:'wrap',className:'pf-ov'},[bar,sticky].concat(cards));
 }
+
+/* x266 (mock-up only): «أداء الموظفين» with the approved card system. */
 function __c133EMP(p){
+ __c133CSS();XMAGCSS();
+ var h=(p&&p.h)||El.createElement, L=(p&&p.L)||function(a){return a};
+ var s1=El.useState(XMAGMO()),ym=s1[0],setYm=s1[1];
+ var s2=El.useState(null),open=s2[0],setOpen=s2[1];
+ var s3=El.useState('pct_desc'),ord=s3[0],setOrd=s3[1];
+ El.useEffect(function(){
+  function cur(){
+   try{
+    var b=document.querySelector('button[data-x224g="pct"][aria-pressed="true"]');
+    var v=b?String(b.getAttribute('data-x224v')||''):'';
+    if(v==='pct_asc'||v==='pct_desc')return v;
+   }catch(e){}
+   return 'pct_desc';
+  }
+  function tick(){var c=cur();setOrd(function(p){return p===c?p:c})}
+  tick();
+  var iv=setInterval(tick,400);
+  document.addEventListener('click',tick,true);
+  return function(){try{clearInterval(iv)}catch(e){}try{document.removeEventListener('click',tick,true)}catch(e){}};
+ },[]);
+ El.useEffect(function(){
+  var iv=setInterval(function(){var c=XMAGMO();if(c!==ym)setYm(c)},700);
+  return function(){try{clearInterval(iv)}catch(e){}};
+ },[ym]);
+ El.useEffect(function(){
+  /* employee-cards screen only: drop the «عدد الموظفين» filter group from the row */
+  try{
+   if(!document.getElementById('xm-emp-filters')){
+    var st=document.createElement('style');st.id='xm-emp-filters';
+    st.textContent='html.xm-emp-cards [data-xm-numgrp]{display:none!important}';
+    (document.head||document.documentElement).appendChild(st);
+   }
+  }catch(e){}
+  try{document.documentElement.classList.add('xm-emp-cards')}catch(e){}
+  function tag(){
+   try{
+    var HIDE=['عدد الموظفين','تاريخ الإنشاء'];
+    var subs=document.querySelectorAll('.att-sub');
+    for(var i=0;i<subs.length;i++){
+     var tx=String(subs[i].textContent||'').replace(/\s+/g,' ').trim();
+     if(HIDE.indexOf(tx)>=0){
+      var g=subs[i].parentElement;
+      if(g&&!g.getAttribute('data-xm-numgrp'))g.setAttribute('data-xm-numgrp','1');
+     }
+    }
+   }catch(e){}
+  }
+  tag();
+  var iv=setInterval(tag,800);
+  return function(){
+   try{clearInterval(iv)}catch(e){}
+   try{document.documentElement.classList.remove('xm-emp-cards')}catch(e){}
+   try{var gs=document.querySelectorAll('[data-xm-numgrp]');for(var i=0;i<gs.length;i++)gs[i].removeAttribute('data-xm-numgrp')}catch(e){}
+  };
+ },[]);
+ El.useEffect(function(){
+  if(open==null)return;
+  function hd(ev){try{var t=ev.target&&ev.target.closest?ev.target.closest('.xback'):null;if(t){ev.preventDefault();ev.stopPropagation();setOpen(null)}}catch(e){}}
+  document.addEventListener('click',hd,true);
+  return function(){try{document.removeEventListener('click',hd,true)}catch(e){}};
+ },[open]);
+ var D=__c133Data(ym);
+ function r1(v){if(v==null||v==='')return null;var n=Number(v);if(!isFinite(n))return null;return Math.round(n)}
+ function rowsFor(id){
+  var out=[];
+  (D.act||[]).forEach(function(c,ix){
+   out.push({id:c.id,name:String(c.name||''),pct:r1(D.critPct(id,c.id)),color:PFCRITCOL(c.id,ix)});
+  });
+  return out;
+ }
+ var cards=(D.emps||[]).map(function(e){
+  var bn='';try{var b=D.branchOf(e);bn=(b&&D.names[b-1])||''}catch(x){}
+  return {id:String(e.id),name:String(e.name||''),pct:r1(D.empPct(e.id)),sub:bn,crit:(D.act||[]).length,rows:rowsFor(e.id)};
+ });
+ /* highest performer(s) carry the big card; ties all get it */
+ var best=null;
+ cards.forEach(function(c){if(c.pct!=null&&(best==null||c.pct>best))best=c.pct});
+ cards.forEach(function(c){c.big=(best!=null&&c.pct===best)});
+ cards.sort(function(a,b){
+  if(a.pct==null&&b.pct==null)return 0;
+  if(a.pct==null)return 1;
+  if(b.pct==null)return -1;
+  return ord==='pct_asc'?(a.pct-b.pct):(b.pct-a.pct);
+ });
+ function sub(c){return (c.sub?c.sub+' · ':'')+String(c.crit)+' '+L('معايير','criteria')}
+ if(open!=null&&cards[open]){
+  var c=cards[open];
+  return h('div',{key:'det',className:'xm-ag-wrap'},[
+   h('div',{key:'g',className:'xm-ag-dg'},[h(PFGAUGE,{key:'g',pct:c.pct,rows:null})]),
+   h('div',{key:'n',className:'xm-ag-dnm'},c.name),
+   h('div',{key:'s',className:'xm-ag-dsub'},sub(c)),
+   h('div',{key:'c',className:'xm-ag-dbox'},[
+    h('div',{key:'t',className:'xm-ag-dttl'},L('المعايير','Criteria')),
+    h('div',{key:'r',className:'xm-ag-drows'},[h(PFGAUGE,{key:'r',pct:c.pct,rows:c.rows})])
+   ])
+  ]);
+ }
+ return h('div',{key:'grid',className:'xm-ag-wrap'},[
+  h('div',{key:'g',className:'xm-ag-grid'},cards.map(function(c,i){
+   return h('div',{key:'c'+(c.id||i),className:'xm-ag-card'+(c.big?' fac':''),role:'button',tabIndex:0,
+    onClick:function(){setOpen(i)},
+    onKeyDown:function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();setOpen(i)}}},[
+    h('div',{key:'g',className:'xm-ag-g'+(c.big?' big':'')},[h(PFGAUGE,{key:'g',pct:c.pct,rows:null})]),
+    h('div',{key:'n',className:'xm-ag-nm'},c.name),
+    h('div',{key:'s',className:'xm-ag-sub'},sub(c))
+   ]);
+  }))
+ ]);
+}
+function __c133EMPO(p){
  __c133CSS();
  var h=(p&&p.h)||El.createElement, L=(p&&p.L)||function(a){return a};
  var s1=El.useState(String(PFTODAY()).slice(0,7)),ym=s1[0],setYm=s1[1];
