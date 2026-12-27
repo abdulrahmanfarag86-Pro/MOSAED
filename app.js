@@ -2391,7 +2391,9 @@ function __c133EMP(p){
   var st={width:w+'px',height:ht+'px','--xmg':String(gv/230)};
   /* x276: each card takes the colour of its own top score: an extra 2px frame outside the card's
      existing border. Nothing else changes: border, shadow, halo, background, text and ring untouched. */
-  if(c.pct!=null){st.outline='2px solid '+greenRamp(c.pct);st.outlineOffset='2px'}
+  if(c.pct!=null){var _lv=greenRamp(c.pct);st.outline='2px solid '+_lv;st.outlineOffset='2px';
+   st.background=(function(hx2,a){function p(x){x=x.replace('#','');return [parseInt(x.slice(0,2),16),parseInt(x.slice(2,4),16),parseInt(x.slice(4,6),16)]}
+    var r=p(hx2);return 'rgb('+[0,1,2].map(function(i){return Math.round(r[i]*a+255*(1-a))}).join(',')+')'})(_lv,0.10)}
   return h('div',{key:'c'+(c.id||i),className:'xm-ag-card'+(c.big?' top':''),role:'button',tabIndex:0,
    style:st,
    onClick:function(){setOpen(i)},
@@ -2401,9 +2403,9 @@ function __c133EMP(p){
    h('div',{key:'s',className:'xm-ag-sub'},sub(c))
   ]);
  }
- /* x275: same size for every card (223x262 at 1220). The first row holds everyone on the top score
-    (up to five), centred; any extra ties drop into the normal grid. From the second row on it is
-    five per row (gap 26), RTL, by performance; a short last row stays on the right. */
+ /* x278: same size for every card, six per row (gap 26). The first row holds everyone on the top
+    score (up to six), centred; any extra ties drop into the normal grid. From the second row on it
+    is six per row, RTL, by performance; a short last row stays on the right. */
  var best=null;
  cards.forEach(function(c){if(c.pct!=null&&(best==null||c.pct>best))best=c.pct});
  var bigs=[],smalls=[];
@@ -2411,16 +2413,16 @@ function __c133EMP(p){
   if(best!=null&&c.pct===best)c.big=1;
   (c.big?bigs:smalls).push([c,i]);
  });
- var top=bigs.slice(0,5), over=bigs.slice(5);
+ var top=bigs.slice(0,6), over=bigs.slice(6);
  var rest=over.concat(smalls);
- var baseW=gw>0?((gw-4*26)/5):0;
+ var baseW=gw>0?((gw-5*26)/6):0;
  var baseH=baseW*(342/291);
  var rowsOut=[];
  if(top.length){
   rowsOut.push(h('div',{key:'r0',className:'xm-ag-row xm-ag-row-top'},top.map(function(ci){return cardEl(ci[0],ci[1],baseW,baseH)})));
  }
- for(var k0=0;k0<rest.length;k0+=5){
-  var grp=rest.slice(k0,k0+5);
+ for(var k0=0;k0<rest.length;k0+=6){
+  var grp=rest.slice(k0,k0+6);
   rowsOut.push(h('div',{key:'r'+(1+k0),className:'xm-ag-row'},grp.map(function(ci){return cardEl(ci[0],ci[1],baseW,baseH)})));
  }
  return h('div',{key:'grid',className:'xm-ag-wrap xm-fitg',ref:gref},rowsOut);
@@ -11512,7 +11514,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-121-x277';
+ var BUILD='v9-0-121-x284';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -15829,7 +15831,9 @@ function __c133EMP(p){
   var st={width:w+'px',height:ht+'px','--xmg':String(gv/230)};
   /* x276: each card takes the colour of its own top score: an extra 2px frame outside the card's
      existing border. Nothing else changes: border, shadow, halo, background, text and ring untouched. */
-  if(c.pct!=null){st.outline='2px solid '+greenRamp(c.pct);st.outlineOffset='2px'}
+  if(c.pct!=null){var _lv=greenRamp(c.pct);st.outline='2px solid '+_lv;st.outlineOffset='2px';
+   st.background=(function(hx2,a){function p(x){x=x.replace('#','');return [parseInt(x.slice(0,2),16),parseInt(x.slice(2,4),16),parseInt(x.slice(4,6),16)]}
+    var r=p(hx2);return 'rgb('+[0,1,2].map(function(i){return Math.round(r[i]*a+255*(1-a))}).join(',')+')'})(_lv,0.10)}
   return h('div',{key:'c'+(c.id||i),className:'xm-ag-card'+(c.big?' top':''),role:'button',tabIndex:0,
    style:st,
    onClick:function(){setOpen(i)},
@@ -15839,9 +15843,9 @@ function __c133EMP(p){
    h('div',{key:'s',className:'xm-ag-sub'},sub(c))
   ]);
  }
- /* x275: same size for every card (223x262 at 1220). The first row holds everyone on the top score
-    (up to five), centred; any extra ties drop into the normal grid. From the second row on it is
-    five per row (gap 26), RTL, by performance; a short last row stays on the right. */
+ /* x278: same size for every card, six per row (gap 26). The first row holds everyone on the top
+    score (up to six), centred; any extra ties drop into the normal grid. From the second row on it
+    is six per row, RTL, by performance; a short last row stays on the right. */
  var best=null;
  cards.forEach(function(c){if(c.pct!=null&&(best==null||c.pct>best))best=c.pct});
  var bigs=[],smalls=[];
@@ -15849,16 +15853,16 @@ function __c133EMP(p){
   if(best!=null&&c.pct===best)c.big=1;
   (c.big?bigs:smalls).push([c,i]);
  });
- var top=bigs.slice(0,5), over=bigs.slice(5);
+ var top=bigs.slice(0,6), over=bigs.slice(6);
  var rest=over.concat(smalls);
- var baseW=gw>0?((gw-4*26)/5):0;
+ var baseW=gw>0?((gw-5*26)/6):0;
  var baseH=baseW*(342/291);
  var rowsOut=[];
  if(top.length){
   rowsOut.push(h('div',{key:'r0',className:'xm-ag-row xm-ag-row-top'},top.map(function(ci){return cardEl(ci[0],ci[1],baseW,baseH)})));
  }
- for(var k0=0;k0<rest.length;k0+=5){
-  var grp=rest.slice(k0,k0+5);
+ for(var k0=0;k0<rest.length;k0+=6){
+  var grp=rest.slice(k0,k0+6);
   rowsOut.push(h('div',{key:'r'+(1+k0),className:'xm-ag-row'},grp.map(function(ci){return cardEl(ci[0],ci[1],baseW,baseH)})));
  }
  return h('div',{key:'grid',className:'xm-ag-wrap xm-fitg',ref:gref},rowsOut);
@@ -19514,6 +19518,48 @@ setInterval(function(){try{
   apply();
   setInterval(apply,400);
   try{new MutationObserver(apply).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+}catch(e){}})();
+
+/* x280: the «شهر العرض» label now matches the main tab labels exactly (17px, measured from
+   .att-seg on the live DOM). The tile keeps its height: the 25px icon is still the tallest thing
+   inside it, so 17px/21px fits in the same 44px. Nothing else changes. */
+(function(){try{
+ if(window.__x280)return;window.__mpG.__x280=window.__x280=1;
+ var st=document.createElement('style');st.id='xm-x280';
+ st.textContent='html body #root .mo-tile .mo-lb{font-size:17px!important;line-height:21px!important}';
+ (document.head||document.documentElement).appendChild(st);
+}catch(e){}})();
+
+/* x281: the «شهر العرض» tile wears the logo's own yellow (#FDBB5A, the dominant amber in
+   icons/logo-a.png) instead of #ffd645, on every screen. 8 class reps beat the older rule that
+   copied the «تحضير سريع» button colour onto this tile; :not(.on) leaves the open-state
+   highlight (.mo-tile.on -> #ffe27a) exactly as it was. Nothing else changes. */
+(function(){try{
+ if(window.__x281)return;window.__mpG.__x281=window.__x281=1;
+ var st=document.createElement('style');st.id='xm-x281';
+ st.textContent='html body #root .mo-tile.mo-tile.mo-tile.mo-tile.mo-tile.mo-tile.mo-tile.mo-tile{background:#FDBB5A!important}';
+ (document.head||document.documentElement).appendChild(st);
+}catch(e){}})();
+
+/* x282: the «تحضير سريع» button wears the same logo amber (#FDBB5A) as the «شهر العرض» tile,
+   so the two read as one colour. The button is built with an inline background, so this rule
+   carries !important to win it; nothing else about the button changes. */
+(function(){try{
+ if(window.__x282)return;window.__mpG.__x282=window.__x282=1;
+ var st=document.createElement('style');st.id='xm-x282';
+ st.textContent='html body #root #xm-qc-all,html body #root .xm-qc-all{background:#FDBB5A!important}';
+ (document.head||document.documentElement).appendChild(st);
+}catch(e){}})();
+
+/* x283: one yellow. Every decorative amber in the UI wears the logo's #FDBB5A: the month-picker
+   buttons (#mp-today, .mp-b.primary, --att-amber), the month chip border, the announcements strip
+   border, and the best-employee ring/badge. Data colours (PFG_RAMP gauge, level badges) and
+   warning/status tones are deliberately untouched. */
+(function(){try{
+ if(window.__x283)return;window.__mpG.__x283=window.__x283=1;
+ var st=document.createElement('style');st.id='xm-x283';
+ st.textContent='html body #root{--att-amber:#fdbb5a!important}'+'html body #mp-today{background:#fdbb5a!important;border-color:#fdbb5a!important}'+'html body .mp-b.primary{background:#fdbb5a!important;border-color:#fdbb5a!important}'+'html body #root .mo-tile .mo-tv{border-color:#fdbb5a!important}'+'html body .xt-tk{border-color:#fdbb5a!important}'+'html body .gc-card.pf-best .gc-av{box-shadow:0 0 0 2.5px #fdbb5a,0 3px 10px rgba(120,80,10,.22)!important}'+'html body .gc-card.pf-best .gc-av::after{background:conic-gradient(from 0deg,#fdbb5a 0deg,#fdbb5a 30deg,#fdbb5a 62deg,#ffffff 78deg,#fdbb5a 94deg,#fdbb5a 126deg,#fdbb5a 360deg)!important}'+'html body .pfbest64{background:#fdbb5a!important}';
+ (document.head||document.documentElement).appendChild(st);
 }catch(e){}})();
 
 /* x264: a bolt inside the «تحضير سريع» button, next to its word, in the button's own text colour.
