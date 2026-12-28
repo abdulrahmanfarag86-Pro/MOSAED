@@ -5879,6 +5879,7 @@ function emails(){try{return JSON.parse(LS.getItem('attapp:mp.emails')||'{}')}ca
 function viewMap(){try{return JSON.parse(LS.getItem('attapp:mp.view')||'{}')}catch(e){return{}}}
 function saveEmails(o){LS.setItem('attapp:mp.emails',JSON.stringify(o))}
 function toTime(v,d){v=String(v||'');var m=v.match(/^(\d{1,2}):(\d{2})/);return m?(m[1].length<2?'0'+m[1]:m[1])+':'+m[2]:d}
+function LOCALTODAY07(){var d=new Date(),p=function(n){return (n<10?'0':'')+n};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
 async function renderPanel(){try{await computePQ()}catch(e){}
  var box=$('#cp',cl),m=getMeta(),w=canWrite(),C=cfg().clinics||[],E=emps(),cc=(chkCfg().clinics)||{},en=enMap();
  var cr=await sb.from('clinics').select('*').eq('org_id',ORG.id),CL=cr.data||[];
@@ -6080,7 +6081,24 @@ async function syncEmployees(){window.__mpG.__clinicNoContact=window.__clinicNoC
    if(_ci)row.can_checkin=_ci.checked;if(_cp)row.can_view_perf=_cp.checked;if(_ca)row.can_view_att=_ca.checked;
   }
   var ex=EL.filter(function(x){return x.data&&String(x.data.pid)===String(e.id)})[0];
-  if(ex){var u=await sb.from('employees').update(row).eq('id',ex.id);
+  if(ex){
+   /* x306: an update merges into the existing data; the save owns pid and c only,
+      and never writes an empty value over a cloud value it does not own */
+   try{
+    var _ed=(ex.data&&typeof ex.data==='object')?ex.data:{},_nd={};
+    for(var _k in _ed)_nd[_k]=_ed[_k];
+    _nd.pid=e.id;if(link.c!=null)_nd.c=link.c;
+    var _hs=null;try{_hs=empHomeSlice(e)}catch(_he){_hs=null}
+    if(_hs!=null)_nd.home=_hs;
+    row.data=_nd;
+    if(!row.email)delete row.email;
+    if(!row.name_en)delete row.name_en;
+    if(!row.job_en)delete row.job_en;
+    if(!row.job)delete row.job;
+    if(!row.clinic_id)delete row.clinic_id;
+    delete row.grace_min;   /* the device carries no grace value: never write 0 over the cloud's */
+   }catch(_e306){}
+   var u=await sb.from('employees').update(row).eq('id',ex.id);
    if(u.error&&/column|does not exist|schema/i.test(String(u.error.message||''))){window.__mpG.__empNoPerms=window.__empNoPerms=1;delete row.can_checkin;delete row.can_view_perf;delete row.can_view_att;u=await sb.from('employees').update(row).eq('id',ex.id)}
    if(u.error)throw u.error}
   else{var n=await sb.from('employees').insert(row);if(n.error&&/column|does not exist|schema/i.test(String(n.error.message||''))){window.__mpG.__empNoPerms=window.__empNoPerms=1;delete row.can_checkin;delete row.can_view_perf;delete row.can_view_att;n=await sb.from('employees').insert(row)}if(n.error)throw n.error}}
@@ -11728,7 +11746,7 @@ renderPanel=async function(){await _rpDocs();try{await docsRender()}catch(e){win
 
 /* ---------- v8.5-19: build tag + overlay guard + wheel fallback + ?dbg=1 ---------- */
 (function(){
- var BUILD='v9-0-121-x303';
+ var BUILD='v9-0-121-x307';
 /* ترحيل بنود مالية قديمة: موقوف لحد ما يبقى له سطر ظاهر في إعدادات المالية (طلب المراجع). */
  function tag(){
   try{
@@ -19906,3 +19924,160 @@ setInterval(function(){try{
   }catch(e){}
  };
 }catch(e){}})();
+/* ===== x305: attendance outbox -> attendance_days =====
+   One addition only. The app already keeps every attendance bucket
+   (attapp:a.<ym>.<branch>) in the cloud through its own store sync (app_data),
+   with its own pending list and pull. That path is untouched.
+
+   This adds the structured row: every manual edit that lands in the device
+   store is queued in an outbox and pushed to attendance_days as one row per
+   employee per day. One item per employee+day, so a later edit replaces an
+   earlier one; the push is an upsert on (employee_id, day) so a retry
+   converges instead of adding a row.
+
+   The outbox lives under mp305: so the store sync never sees it.
+*/
+(function(){
+  try{
+    window.__mpG=window.__mpG||{};
+    var LS=window.localStorage;
+    var OBK='mp305:outbox.v1';
+    var SUPA='https://lvchyqtlxffoupvwnpuv.supabase.co';
+    var SKEY='sb_publishable_AAnr22BhFeJChGjmzUfQHQ_ZR21f8oq';
+    var IMPORT_MARK='\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062d\u0636\u0648\u0631 (\u0633\u062d\u0627\u0628\u064a)';
+    var SRC='\u0633\u062d\u0627\u0628\u064a';
+
+    function jget(k,d){try{var v=JSON.parse(LS.getItem(k)||'null');return (v==null)?d:v}catch(e){return d}}
+    function jset(k,v){try{LS.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+    function client(){
+      try{
+        if(window.__sbReal&&window.__sbReal.from)return window.__sbReal;   /* the app's own client, with its session */
+        var lib=window.__SB_MOCK||window.supabase;if(!lib||!lib.createClient)return null;
+        return window.__sbApp||window.__attSB||(window.__mpG.__attSB=window.__attSB=lib.createClient(SUPA,SKEY));
+      }catch(e){return null}
+    }
+    function orgId(){try{return (typeof ORG!=='undefined'&&ORG&&ORG.id)||null}catch(e){return null}}
+    function p2(n){return (n<10?'0':'')+n}
+    function box(){var o=jget(OBK,null);if(!o||typeof o!=='object')o={};if(!o.items||typeof o.items!=='object')o.items={};return o}
+    function boxSave(o){jset(OBK,o)}
+
+    window.__mpG.__attBox=window.__attBox=function(){
+      var o=box(),n=0;for(var k in o.items)n++;
+      return {count:n,items:o.items};
+    };
+
+    function enqueueKey(ym,branch,key,val){
+      var p=String(key).split('.');if(p.length<3)return false;
+      var emp=p[0],day=+p[1],shift=+p[2]||0;
+      if(!emp||!day)return false;
+      var v=String(val==null?'':val);
+      if(v.indexOf(IMPORT_MARK)>=0)return false;      /* cloud import, not a manager edit */
+      var q=v.split(','),raw=String(q[0]||'').trim();
+      if(!raw)return false;                            /* cleared day: nothing to push */
+      var st=/^S[01]$/.test(raw)?'S':raw;
+      var o=box(),rk=emp+'.'+ym+'-'+p2(day),prev=o.items[rk]||null;
+      o.items[rk]={id:'ob'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+        emp:String(emp),day:ym+'-'+p2(day),branch:+branch||0,shift:shift,st:st,
+        i:String(q[1]||'').trim(),o:String(q[2]||'').trim(),
+        late:+(q[3]||0)||0,early:+(q[4]||0)||0,
+        at:new Date().toISOString(),tries:0,replaced:prev?prev.id:null};
+      boxSave(o);
+      return true;
+    }
+    window.__mpG.__attQueue=window.__attQueue=enqueueKey;
+
+    /* outermost write hook: queue only what actually landed in the store */
+    (function(){
+      try{
+        var prevSet=Storage.prototype.setItem;
+        if(prevSet&&prevSet.__x305)return;
+        var hook=function(k,v){
+          var old=null;try{old=LS.getItem(k)}catch(e){}
+          var r=prevSet.call(this,k,v);
+          try{
+            var m=/^attapp:a\.(\d{4}-\d{2})\.(\d+)$/.exec(String(k));
+            if(m&&LS.getItem(k)===String(v)&&String(old)!==String(v)){
+              var a=null,b=null;
+              try{a=JSON.parse(old||'null')}catch(e){a=null}
+              try{b=JSON.parse(v||'null')}catch(e){b=null}
+              if(b&&typeof b==='object'){
+                for(var kk in b){if(!a||String(a[kk])!==String(b[kk]))enqueueKey(m[1],+m[2],kk,b[kk]);}
+              }
+              setTimeout(function(){try{flush()}catch(e){}},0);
+            }
+          }catch(e){}
+          return r;
+        };
+        hook.__x305=1;
+        Storage.prototype.setItem=hook;
+      }catch(e){}
+    })();
+
+    var FLUSHING=false;
+    function empMap(cb){
+      var c=client();if(!c){cb(null);return}
+      try{
+        Promise.resolve(c.from('employees').select('id,data')).then(function(r){
+          var m={};
+          ((r&&r.data)||[]).forEach(function(x){
+            var pid=x&&x.data&&x.data.pid;
+            if(pid!=null&&pid!=='')m[String(pid)]=x.id;
+          });
+          cb(m);
+        },function(){cb(null)});
+      }catch(e){cb(null)}
+    }
+    window.__mpG.__attEmpMap=window.__attEmpMap=empMap;
+
+    function withSession(c,cb){
+      try{
+        var p=(c&&c.auth&&c.auth.getSession)?c.auth.getSession():null;
+        Promise.resolve(p).then(function(x){
+          var u=null;try{u=x&&x.data&&x.data.session&&x.data.session.user?x.data.session.user.id:null}catch(e){}
+          cb(u);
+        },function(){cb(null)});
+      }catch(e){cb(null)}
+    }
+
+    function flush(cb){
+      if(FLUSHING){cb&&cb({busy:true});return}
+      var o=box(),ks=[];for(var k in o.items)ks.push(k);
+      if(!ks.length){cb&&cb({count:0});return}
+      var c=client();if(!c){cb&&cb({offline:true});return}
+      FLUSHING=true;
+      var UID=null;
+      withSession(c,function(u){UID=u;run()});
+      function run(){
+        empMap(function(map){
+          if(!map){FLUSHING=false;cb&&cb({noMap:true});return}
+          var i=0,ok=0,fail=0,nocloud=0;
+          (function step(){
+            if(i>=ks.length){FLUSHING=false;cb&&cb({ok:ok,fail:fail,nocloud:nocloud});return}
+            var rk=ks[i++],o2=box(),it=o2.items[rk];
+            if(!it){step();return}
+            var uuid=map[String(it.emp)];
+            if(!uuid){nocloud++;it.tries=(it.tries||0)+1;it.noCloud=true;boxSave(o2);step();return}
+            it.tries=(it.tries||0)+1;boxSave(o2);
+            var row={org_id:orgId(),employee_id:uuid,day:it.day,branch:it.branch||1,shift:it.shift||0,
+              status:it.st||null,first_in:it.i||null,last_out:it.o||null,
+              late_min:it.late||0,early_min:it.early||0,manual:true,source:SRC,
+              updated_at:new Date().toISOString(),updated_by:UID};
+            var pr;
+            try{pr=c.from('attendance_days').upsert(row,{onConflict:'employee_id,day'})}catch(e){pr=Promise.reject(e)}
+            Promise.resolve(pr).then(function(r){
+              if(r&&r.error){fail++;FLUSHING=false;cb&&cb({ok:ok,fail:fail,nocloud:nocloud,error:String(r.error.message||r.error)});return}
+              var o3=box();delete o3.items[rk];boxSave(o3);ok++;step();
+            },function(e){fail++;FLUSHING=false;cb&&cb({ok:ok,fail:fail,nocloud:nocloud,error:String((e&&e.message)||'network')})});
+          })();
+        });
+      }
+    }
+    window.__mpG.__attFlush=window.__attFlush=flush;
+
+    /* retry: on load, when the device comes back online, and on a slow timer while anything waits */
+    try{window.addEventListener('online',function(){setTimeout(function(){try{flush()}catch(e){}},300)})}catch(e){}
+    try{document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(function(){try{flush()}catch(e){}},500)})}catch(e){}
+    try{setTimeout(function(){try{flush()}catch(e){}},4000)}catch(e){}
+    try{setInterval(function(){var b=box();for(var k in b.items){try{flush()}catch(e){}break}},60000)}catch(e){}
+  }catch(e){}
+})();
